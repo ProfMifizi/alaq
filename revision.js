@@ -3,9 +3,9 @@
      mot à mot HOROV et l'illumination (suivreVerset, suivreArret), playVerse, joueMotVerset,
      lireToutQoran, motBulle, motTap, numAyatHTML, « Lire la sourate » (ouvrirLireSourate),
      les cinq boîtes (BOITES, boiteTap, majParts, partTap), les lanceurs de partie et les
-     écrans Construire (vt*), Réécrire (vw*), Ordonner (st*), Réciter (_rec, recToggle…) ;
+     écrans Construire (vt*), Réécrire (le pas vwrite, joué par le clavier libre), Ordonner (st*), Réciter (_rec, recToggle…) ;
    · le vocabulaire : allReviewWords, dueReviewWords, REV_INT…, startReview (match, vf, mcq,
-     assemble), le stylo ✏️ (openWrite… closeWrite) ;
+     assemble), le stylo ✏️ (openWrite, closeWrite : le clavier des leçons dans une fenêtre) ;
    · la grammaire : NOTIONS_GRAM, gramEcransU8/U9/U10, gramChoisir et sa rotation (alaq_gramvu),
      gramFile, lancerGrammaire, gramMaitrise, gramFaute ;
    · la révision du jour depuis l'accueil : revisionDuJour, la popup (revPop*, à chaque ouverture
@@ -48,8 +48,7 @@
    donnees.js : UNITS, SOURATES, FATIHA, letterKey, strip · generateurs.js : shuffle,
    mcq, weightedShuffle, buildWords · parcours.js : discsFor · assets.js : icoImg ·
    ui/ : renderReviser, renderCours, renderParams · src/player/ (module) : renderStep,
-   advance, ecransNotes · src/ecrans/ (module) : splitUnits, asmAttendu, asmHintOff,
-   tileLabel, isHarakat, ctaOn, ctaOn2, elogeHTML, mascotteStop, mascotteDanse.
+   advance, ecransNotes · src/ecrans/ (module) : splitUnits, ctaOn, ctaOn2, elogeHTML, mascotteStop, mascotteDanse.
    Le banc dresse cette liste lui-même. Dans l'autre sens, index.html, ui/*.js, src/player/ et
    le pont de l'unité 8 appellent ce fichier par ses noms nus, à l'appel.
 
@@ -971,68 +970,37 @@ function vfSuite(){
 function revMissedHas(w){ for(var i=0;i<MISSED.length;i++)if(MISSED[i].revWord===w)return true; return false; }
 
 /* ═══ §3.4 · LE STYLO ✏️ — entraînement libre ═══
-   Aucun palier, aucun cœur, rien dans REVSES. Tuile fausse REFUSÉE (jamais de graphie fausse
-   affichée) ; au 2e raté sur la même lettre, la bonne respire en doré (journal : revision.js · le stylo). */
+   Aucun palier, aucun cœur, rien dans REVSES. Le MÊME clavier que les leçons, monté dans la fenêtre (Myriam, 28/11 : flèches, curseur sur la
+   faute et lettre en rouge partout) ; le bouton de la fenêtre valide (journal : revision.js · le stylo). */
 let WPEN=null;
 function openWrite(ar){
   const w=allReviewWords().filter(function(x){return x.w===ar;})[0]; if(!w)return;
-  const cible=splitUnits(w.w);
-  // Leurres : UNIQUEMENT des lettres des unités DÉJÀ ENSEIGNÉES (règle absolue)
-  const connues=[];
-  knownLetterSet().forEach(function(L){ if(L!=='ء'&&cible.indexOf(L)<0)connues.push(L); });
-  const leurres=shuffle(connues).slice(0,3);
-  WPEN={w:w,cible:cible,tiles:shuffle(cible.concat(leurres)),ch:[],used:{},rate:0,fini:false};
+  const R=window.__alaqExercices, K=window.__alaqClavier;
+  if(!R||!K){ toast('Un instant, l’écriture se charge'); return; }
   var m=document.getElementById('penModal');
   if(!m){m=document.createElement('div');m.className='finish';m.id='penModal';document.body.appendChild(m);}
-  drawWrite(); m.classList.add('on');
+  m.innerHTML='<div class="pen-box"><button class="pen-x" onclick="closeWrite()" aria-label="Fermer">✕</button>'+
+    '<div class="pen-corps"></div><div class="pen-msg" aria-live="polite"></div><div class="pen-btns"></div></div>';
+  m.classList.add('on');
+  WPEN={w:w};
+  const moi=WPEN, corps=m.querySelector('.pen-corps'), msg=m.querySelector('.pen-msg'), pied=m.querySelector('.pen-btns');
+  const bouton=function(txt,cls,fn){ const b=document.createElement('button'); b.type='button'; b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; pied.appendChild(b); return b; };
+  const fin=function(){ if(WPEN!==moi)return; pied.innerHTML=''; bouton('Recommencer','',function(){ openWrite(ar); }); bouton('Fermer','prim',closeWrite); };
+  /* le verdict d'une erreur s'efface dès que l'élève retouche son clavier */
+  corps.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clv-touche,.clv-btn')){ msg.textContent=''; } });
+  const lettres=[]; knownLetterSet().forEach(function(L){ if(L!=='ء')lettres.push(L); });   // leurres : lettres DÉJÀ enseignées (règle absolue)
+  R.monter({ corps:corps, hote:window.__alaqHoteU8,
+    pas:{ type:'clavier-arabe', mode:'production', consigne:'Écris en arabe.', enonce:w.fr, cibleAr:w.w, phrasePleine:w.w, lettres:K.lettresDuMot(w.w),
+      permises:lettres, coeurs:false, jouer:function(f){ jouerMot(w.w,f); } },
+    rater:function(court){ msg.textContent=court; },
+    reussir:fin,
+    cta:{ valider:function(cb){ if(WPEN!==moi)return; pied.innerHTML=''; bouton('VALIDER','prim',function(){ pied.innerHTML=''; cb(); }); }, finir:fin } });
 }
-function drawWrite(){
-  const W=WPEN, m=document.getElementById('penModal'); if(!W||!m)return;
-  const reste=W.cible.length-W.ch.length;
-  m.innerHTML='<div class="pen-box">'+
-    '<button class="pen-x" onclick="closeWrite()" aria-label="Fermer">✕</button>'+
-    '<div class="pen-fr">'+W.w.fr+'</div>'+
-    '<div class="pen-zone'+(W.fini?' ok':'')+'" id="penZone">'+W.ch.join('')+
-      '<span class="ph">'+'·'.repeat(reste)+'</span></div>'+
-    (W.fini?'':'<div class="pen-tiles">'+W.tiles.map(function(t,i){
-      return '<button class="pen-t'+(isHarakat(t)?' htile':'')+'" id="pt'+i+'"'+(W.used[i]?' disabled':'')+
-        ' onclick="penTap('+i+')">'+tileLabel(t)+'</button>';}).join('')+
-      '<button class="pen-t tdel" onclick="penUndo()" aria-label="Effacer">⌫</button></div>')+
-    '<div class="pen-btns">'+(W.fini
-      ?'<button onclick="openWrite(WPEN.w.w)">Recommencer</button><button class="prim" onclick="closeWrite()">Fermer</button>'
-      :'<button onclick="closeWrite()">Fermer</button>')+'</div></div>';
-  if(!W.fini&&W.rate>=2)penHint();
-  if(W.fini)speak(W.w.w);
+function closeWrite(){
+  var m=document.getElementById('penModal'); if(m)m.classList.remove('on');
+  if(WPEN&&window.__alaqExercices)window.__alaqExercices.repos();
+  WPEN=null;
 }
-function penTap(i){
-  const W=WPEN; if(!W||W.fini||W.used[i])return;
-  if(W.tiles[i]!==W.cible[W.ch.length]){        // ✗ mauvaise lettre : REFUSÉE, rien ne s'inscrit
-    W.rate++;
-    const t=document.getElementById('pt'+i), z=document.getElementById('penZone');
-    if(t)t.classList.add('shake'); if(z)z.classList.add('ko');
-    setTimeout(function(){ if(t)t.classList.remove('shake'); if(z)z.classList.remove('ko'); },380);
-    if(W.rate>=2)penHint();
-    return;
-  }
-  W.used[i]=1; W.ch.push(W.tiles[i]); W.rate=0;  // ✓ bonne lettre : on avance, le compteur repart
-  W.fini=(W.ch.length===W.cible.length);
-  drawWrite();
-}
-function penHint(){                              // la bonne tuile respire en doré
-  const W=WPEN; if(!W)return;
-  const attendu=W.cible[W.ch.length];
-  for(var i=0;i<W.tiles.length;i++){
-    if(!W.used[i]&&W.tiles[i]===attendu){ const t=document.getElementById('pt'+i); if(t)t.classList.add('hint'); return; }
-  }
-}
-function penUndo(){
-  const W=WPEN; if(!W||W.fini||!W.ch.length)return;
-  W.ch.pop(); W.rate=0;
-  const k=Object.keys(W.used).filter(function(i){return W.tiles[i]===W.cible[W.ch.length];}).pop();
-  if(k!==undefined)delete W.used[k];
-  drawWrite();
-}
-function closeWrite(){ var m=document.getElementById('penModal'); if(m)m.classList.remove('on'); WPEN=null; }
 
 /* ===== HUB « RÉVISER » : Qorān · vocabulaire · grammaire ===== */
 let curSourate=0;
@@ -1175,6 +1143,8 @@ function formsOf(L,u){ // formes disponibles d'une lettre : isolée puis début/
   const out=[{type:'trace',L:L,u:u}];
   const sp=UNITS[u].strokesPos&&UNITS[u].strokesPos[L];
   if(sp)[1,2,3].forEach(function(p){ if(sp[p])out.push({type:'trace',L:L,u:u,pos:p}); });
+  /* ة, la sœur de ت : enseignée avec elle (buildForms, generateurs.js), elle se révise avec elle — isolée et en fin de mot (Myriam, 28/11) */
+  if(L==='\u062A')out.push({type:'trace',L:'\u0629',u:u},{type:'trace',L:'\u0629',u:u,pos:3});
   return out;
 }
 function startLettersReview(oneL,oneU){
@@ -1512,137 +1482,6 @@ function renderVt(){
       :'<span class="vw" style="color:var(--lock);opacity:.65">···</span>';
     k++;return html;
   }).join(' ');
-}
-/* renderVw = majVwVerse (à chaque frappe) + vwSaisie (au changement de MOT seulement) : sinon
-   le clavier serait rebâti à chaque caractère. */
-function renderVw(){ majVwVerse(); vwSaisie(); }
-function majVwVerse(){
-  const M=window._vw;if(!M)return;
-  const box=document.getElementById('vwVerse');if(!box)return;
-  // le verset : mots écrits en doré · mot en cours (progression + points) · mots à venir estompés
-  box.innerHTML=M.words.map(function(w,i){
-    if(i<M.wi)return '<span style="color:var(--gold)">'+w+'</span>';
-    if(i===M.wi){
-      const done=M.ch.join(''), rest='·'.repeat(Math.max(0,M.units.length-M.ch.length));
-      return '<span style="border-bottom:2px solid var(--gold-d);padding-bottom:2px">'+
-        '<span style="color:var(--cream)">'+done+'</span><span class="ph">'+rest+'</span></span>';
-    }
-    return '<span style="color:var(--lock);opacity:.45">'+w+'</span>';
-  }).join(' ');
-}
-/* Le clavier, reconstruit UNIQUEMENT quand le mot change. */
-function vwSaisie(){
-  const M=window._vw;if(!M)return;
-  const box=document.getElementById('vwClavier');if(!box)return;
-  const K=window.__alaqClavier;
-  if(K){
-    if(M.claviePour!==M.wi){
-      M.claviePour=M.wi; K.poserCSSClavier();
-      box.innerHTML=K.clavierPourMot(M.words[M.wi],{id:'vw',commandes:true,melanger:shuffle,permises:lettresEnseignees()}); // mêmes règles que asmSaisie (25/11) : lettres mélangées, leurres enseignés
-      K.brancherClavier(box,{taper:vwTaperCle,effacer:vwUndo,recommencer:vwResetMot,id:'vw'});
-    }
-    return;
-  }
-  /* ⚠️ REPLI si le module du clavier n'est pas chargé : l'écran reste jouable, jamais blanc.
-     ⚠️ Un seul test : M.tilesFor vaut 0 au premier mot (journal : revision.js · tuiles remélangées). */
-  if(M.tilesFor!==M.wi){
-    M.tilesFor=M.wi;M.shuffled=shuffle(M.units.slice());
-    box.innerHTML='<div class="tiles" id="vwTiles">'+M.shuffled.map(function(ch,k){
-      return '<button class="tile linear-ar'+(isHarakat(ch)?' htile':'')+'" id="vwt'+k+'" onclick="vwTap('+k+')">'+tileLabel(ch)+'</button>';
-    }).join('')+'<button class="tile tdel" onclick="vwUndo()" aria-label="Effacer">⌫</button></div>';
-  }
-}
-/* La touche d'un caractère sur le clavier 'vw' — jumelle d'asmTouche, scopée sur #vwLettres/#vwHarakat. */
-function vwToucheCle(ch){
-  const K=window.__alaqClavier; if(!K)return null;
-  const cle=K.cleDuSigne(ch);
-  const sel=cle?'#vwHarakat .clv-touche':'#vwLettres .clv-touche';
-  return [...document.querySelectorAll(sel)].find(t=>cle?t.dataset.signe===cle:t.dataset.l===ch)||null;
-}
-/* La frappe au clavier : touche fausse REFUSÉE, indice au 2e refus. ⚠️ Aucun cœur perdu :
-   la session tourne sous REVIEW=true, comme vwTap et vtTap. */
-function vwTaperCle(ch){
-  const M=window._vw; if(!M||M.wi>=M.words.length)return;
-  const acceptes=asmAttendu({t:M.units,ch:M.ch});
-  const t=vwToucheCle(ch);
-  if(!acceptes.includes(ch)){
-    if(t){ if(t.classList.contains('miss'))return;
-      t.classList.add('miss'); setTimeout(()=>t.classList.remove('miss'),400); }
-    toc();
-    M.refus=(M.refus||0)+1;
-    if(M.refus>=2){ asmHintOff();
-      const bon=acceptes.map(vwToucheCle).find(Boolean); if(bon)bon.classList.add('hint'); }
-    return;
-  }
-  M.refus=0; asmHintOff();
-  M.ch.push(ch);
-  vwFiniMot();
-}
-/* Le mot est-il complet ? Et le verset ? (sert la voie clavier et le repli) */
-function vwFiniMot(){
-  const M=window._vw; if(!M)return;
-  majVwVerse();
-  if(M.ch.length<M.units.length)return;
-  const msg=document.getElementById('vwMsg');
-  okBeep();M.wi++;M.ch=[];M.refus=0;
-  if(M.wi>=M.words.length){            // verset terminé
-    majVwVerse();
-    if(msg)msg.textContent='';
-    okBeep('final');
-    ctaApresVerset(playVerse(M.vi),ctaOn);
-    const box=document.getElementById('vwClavier'); if(box)box.innerHTML='';
-  } else {
-    M.units=splitUnits(M.words[M.wi]);
-    if(msg)msg.textContent='';
-    majVwVerse();
-    vwSaisie();                        // reconstruit le clavier pour le mot suivant
-  }
-}
-/* ↺ Recommencer au clavier : efface le mot en cours. */
-function vwResetMot(){
-  const M=window._vw; if(!M||!M.ch.length)return;
-  M.ch.length=0; M.refus=0; asmHintOff();
-  renderVw();
-}
-/* Écriture guidée (repli tuiles) : la tuile fausse est REFUSÉE, indice au 2e refus. */
-function vwTap(k){
-  const M=window._vw;if(!M||M.wi>=M.words.length)return;
-  const t=document.getElementById('vwt'+k);if(!t||t.disabled)return;
-  const attendu=M.units[M.ch.length];
-  if(M.shuffled[k]!==attendu){
-    t.classList.remove('miss');void t.offsetWidth;t.classList.add('miss');toc();
-    if((M.refus=(M.refus||0)+1)>=2)M.shuffled.forEach(function(ch,j){
-      const b=document.getElementById('vwt'+j);
-      if(b&&!b.disabled&&ch===attendu)b.classList.add('hint'); });
-    return;
-  }
-  M.refus=0;
-  document.querySelectorAll('#vwTiles .tile.hint').forEach(x=>x.classList.remove('hint'));
-  M.ch.push(M.shuffled[k]);t.disabled=true;t.dataset.used=M.ch.length;
-  renderVw();
-  if(M.ch.length===M.units.length){      // complet donc juste
-    const msg=document.getElementById('vwMsg');
-    okBeep();M.wi++;M.ch=[];M.refus=0;
-    if(M.wi>=M.words.length){            // verset terminé
-      renderVw();
-      if(msg)msg.textContent='';
-      okBeep('final');
-      ctaApresVerset(playVerse(M.vi),ctaOn);
-      document.getElementById('vwTiles').innerHTML='';
-    } else {
-      M.units=splitUnits(M.words[M.wi]);
-      if(msg)msg.textContent='';
-      renderVw();
-    }
-  }
-}
-function vwUndo(){
-  const M=window._vw;if(!M||!M.ch.length)return;
-  const n=M.ch.length;M.ch.pop();M.refus=0;asmHintOff();  // efface aussi .clv-touche.hint
-  [...document.querySelectorAll('#vwTiles .tile')].forEach(function(t){
-    if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;}
-    t.classList.remove('hint');});
-  renderVw();
 }
 function renderSt(){
   const box=document.getElementById('stSlots');if(!box)return;
