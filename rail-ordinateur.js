@@ -30,3 +30,32 @@
   function boot(){ hook('showTab'); hook('refreshStats'); try{window.renderDeskRail();}catch(e){} }
   window.addEventListener('load', function(){ setTimeout(boot, 500); });
 })();
+
+/* ENTRÉE = « CONTINUER » (Myriam, 29/11 : « quand je tape sur entrée sur desktop »). Le bouton qui fait avancer, visible et
+   au premier plan, est touché. ⛔ Liste fermée de libellés : jamais un achat, une suppression, ni un bouton caché derrière
+   une fenêtre. Dans un champ de saisie, Entrée garde son sens (sauf le prénom de l'accueil, qui n'a pas d'action à lui) ;
+   après une navigation par Tab, c'est le bouton qui a le focus. Capture : avant les exercices (un clic de souris laisse
+   le focus sur leur élément, et Entrée le rejouerait). Banc : outils/verifier-entree.mjs */
+(function(){
+  var AVANCE=['CONTINUER','VÉRIFIER','VALIDER','SUIVANT','BADGE SUIVANT','TERMINER','J’AI COMPRIS','CORRIGER MES ERREURS','COMMENCER','C’EST PARTI','C’EST PARTI !'];
+  var parTab=false;
+  function libelle(b){ return (b.textContent||'').replace(/[→›]/g,'').replace(/'/g,'’').replace(/\s+/g,' ').trim().toLocaleUpperCase('fr-FR'); }
+  function devant(b){
+    var r=b.getBoundingClientRect(); if(!r.width||!r.height)return false;
+    var e=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
+    return !!e&&(e===b||b.contains(e));
+  }
+  document.addEventListener('pointerdown',function(){ parTab=false; },true);
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Tab'){ parTab=true; return; }
+    if(ev.key!=='Enter'||ev.defaultPrevented||ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey)return;
+    var a=document.activeElement, saisie=!!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    if(saisie&&a.id!=='obPrenomOnb')return;
+    if(parTab&&!saisie&&a&&a!==document.body)return;
+    var l=[].filter.call(document.querySelectorAll('button'),function(b){ return !b.disabled&&AVANCE.indexOf(libelle(b))>=0&&devant(b); });
+    var b=l.filter(function(x){ return x.classList.contains('cta'); })[0]||l[0];
+    if(!b)return;
+    ev.preventDefault(); ev.stopPropagation();
+    if(!ev.repeat)b.click();          // touche gardée enfoncée : un seul écran à la fois
+  },true);
+})();
