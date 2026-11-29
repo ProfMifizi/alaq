@@ -1663,7 +1663,8 @@ html:not(.clair) #view-reviser .wspk .spk{color:#F2E9DA}
 .pen-box{width:min(420px,96vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 6px 14px;position:relative}
 .pen-x{position:absolute;top:2px;right:4px;background:none;border:none;color:var(--muted);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
 /* le stylo monte le clavier des leçons (Myriam, 28/11) : son corps sans les marges du lecteur, ses touches avec le filet or */
-#penModal .pen-corps.p-body{flex:none;overflow:visible;padding:0;max-width:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+/* ⛔ visé par .p-body, jamais par .pen-corps : le clavier REMPLACE la classe du conteneur en s'installant (les 8 px ne s'appliquaient pas) */
+#penModal .pen-box > .p-body{flex:none;overflow:visible;padding:0;max-width:none;display:flex;flex-direction:column;align-items:center;gap:8px}
 #penModal :where(.clv-touche,.clv-btn){border-width:1.5px;box-shadow:2px 2px 0 rgba(208,135,13,.7)}
 /* la secousse partagée (le tri des mots la réutilise) */
 @keyframes penshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -2073,6 +2074,8 @@ html:not(.clair) #view-cours .vsoon{background:#E7DAC3;border-color:#BFAE92;colo
   /* ---------- CENTRE : la vue active, entre les deux rails ---------- */
   .wrap, .view{ max-width:none; margin:0; padding:var(--view-pad); }
   #home, #view-cours, #view-reviser, #view-prog, #view-params, #view-islam{ margin-left:var(--rail-l); margin-right:var(--rail-r); }
+  /* la carte joueuse (mysteres/carte.js) : sur grand écran elle tient entière (Myriam, 29/11) */
+  .cm{--cm-max:min(420px, max(240px, calc((100vh - 250px) * 2 / 3)))}
   #home > *, #view-cours > *, #view-reviser > *, #view-prog > *, #view-params > *, #view-islam > *{
     max-width:560px; margin-left:auto; margin-right:auto;
   }
@@ -2624,6 +2627,19 @@ html.clair .cta-danger{ color:var(--on-gold) }
    avec son relief (mesuré par _qa_contraste.html) */
 html.clair .cta.cta-danger{ background:var(--coral);box-shadow:0 5px 0 var(--coral-d) }
 html.clair .cta.cta-danger:active{ box-shadow:0 2px 0 var(--coral-d) }
+
+/* supprimer son compte (squelette.js · #supprCompte) : calé en haut, le clavier de l'iPhone couvre le bas */
+#supprCompte{justify-content:flex-start;overflow-y:auto;padding-top:calc(var(--edge,0px) + 56px)}
+#supprCompte h2{margin:0 0 12px}
+.suppr-txt{max-width:320px;margin:0 0 22px;color:var(--cream);font-family:var(--ui);font-size:15px;font-weight:700;line-height:1.45;text-align:center}
+.suppr-lib{font-family:var(--ui);font-size:13.5px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.suppr-lib b{color:var(--cream)}
+.suppr-mot{width:100%;max-width:300px;box-sizing:border-box;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:18px;
+  color:var(--cream);font-family:var(--ui);font-size:18px;font-weight:900;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+#supprCompte .cta.cta-danger[disabled]{background:var(--coral);color:#1a1410;box-shadow:none;opacity:.4;cursor:not-allowed}
+html.clair #supprCompte .cta.cta-danger[disabled]{color:var(--on-gold);box-shadow:none}
+.compte-suppr{display:block;margin:22px auto 8px;min-height:44px;padding:8px 14px;background:none;border:none;color:var(--muted);
+  font-family:var(--ui);font-size:13.5px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 html.clair .lg-hamza .hz.lit{ background:#FBE9C4;border-color:var(--gold);color:#8A4A00 }
 html.clair .lg-cell.avail{ background:#FBEFD8;color:var(--gold2) }
 html.clair .lum{ background:linear-gradient(180deg,#FFFDF8,#F4EBDA);border:1px solid #C9AF7C }
@@ -2992,6 +3008,7 @@ html.clair .isl-bientot{color:#7E4808}
 .plus-feuille.on{display:block}
 .plus-item{display:flex;align-items:center;gap:16px;width:100%;background:none;border:none;border-bottom:1px solid var(--line);color:var(--cream);font-family:var(--ui);font-size:19px;font-weight:900;padding:16px 22px;text-align:left;cursor:pointer}
 .plus-item:last-child{border-bottom:none}
+.plus-item[hidden]{display:none}
 .plus-item img{width:34px;height:34px;object-fit:contain}
 @media (min-width:700px){
   .plus-feuille{left:var(--rail-l);right:auto;bottom:24px;width:260px;border:1.5px solid var(--gold-d);border-radius:16px;margin:0}

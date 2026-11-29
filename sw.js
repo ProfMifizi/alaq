@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v315-2026-11-29';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v316-2026-11-29';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -27,13 +27,20 @@ const IMGCACHE='alaq-images-v'+IMGV;
    ⛔ Hors de CORE : addAll est atomique, le CDN ferait échouer toute l'installation.
    (journal : sw.js · le bundle supabase pré-caché) */
 const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js';
-const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','squelette.js','assets.js','trace-lettres.js','donnees.js','generateurs.js','son.js','progression.js','parcours.js','ui/accueil.js','ui/navigation.js','ui/parametres.js','ui/reviser.js','revision.js','signalements.js','constance.js','comptes.js','bulles-tutoriels.js','coque.js','rail-ordinateur.js','ciel-v1.js','ciel-v2.js','coran.js','serie-mots.js','rappels.js','mysteres-chargeur.js','mysteres/diya.css','mysteres/carte.css','mysteres/couche.css','mysteres/diya.js','mysteres/carte-donnees.js','mysteres/carte.js','mysteres/donnees.js','mysteres/couche.js','content/unites.js','confidentialite.html','conditions.html','polices/polices.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icone-alaq-192.png','icone-alaq-512.png','icone-alaq-apple-180.png','polices/scheherazade-new-sws-v1.woff2'];
+const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','squelette.js','assets.js','trace-lettres.js','donnees.js','generateurs.js','son.js','progression.js','parcours.js','ui/accueil.js','ui/navigation.js','ui/parametres.js','ui/reviser.js','revision.js','signalements.js','constance.js','comptes.js','bulles-tutoriels.js','coque.js','rail-ordinateur.js','ciel-v1.js','ciel-v2.js','coran.js','serie-mots.js','rappels.js','mysteres-chargeur.js','mysteres/diya.css','mysteres/carte.css','mysteres/couche.css','mysteres/diya.js','mysteres/carte-donnees.js','mysteres/carte.js','mysteres/donnees.js','mysteres/couche.js','content/unites.js','confidentialite.html','conditions.html','polices/polices.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icone-alaq-192.png','icone-alaq-512.png','icone-alaq-apple-180.png','icone-diya-192-v1.png','polices/scheherazade-new-sws-v1.woff2'];
 /* Chemins du cœur résolus contre l'URL du sw (racine en prod, sous-dossier en local), dérivés
    à l'exécution : ce que le build ajoute à CORE (le paquet u8) y entre tout seul. */
 const COEUR=new Set(CORE.filter(u=>u!=='.'&&u!=='index.html').map(u=>new URL(u,self.location.href).pathname));
 const RACINE_SW=new URL('.',self.location.href).pathname;   // '/' en prod, '/dist/' ou '/alaq-vercel-static/' en local
 const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques sont vides
 /* la carte du profil et la Boutique (Myriam, 26/11 : « range les images ») */
+"images-app-alaq/mysteres/carte-manga/level-1.webp",
+"images-app-alaq/mysteres/carte-manga/level-2.webp",
+"images-app-alaq/mysteres/carte-manga/level-3.webp",
+"images-app-alaq/mysteres/carte-manga/level-4.webp",
+"images-app-alaq/mysteres/carte-manga/level-5.webp",
+"images-app-alaq/mysteres/carte-manga/level-6.webp",
+"images-app-alaq/mysteres/carte-manga/level-7.webp",
 "images-app-alaq/mysteres/carte/coin-epi.webp",
 "images-app-alaq/mysteres/carte/etiquette-vide.webp",
 "images-app-alaq/mysteres/carte/fond-aube.webp",
@@ -153,6 +160,8 @@ const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques so
 "images-app-alaq/icone-menu-reviser.png",
 "images-app-alaq/icone-menu-profil.png",
 "images-app-alaq/icone-menu-parametres.png",
+"images-app-alaq/icone-menu-info-v1.png",
+"images-app-alaq/icone-menu-sortie-v1.png",
 "images-app-alaq/icone-disq8-a-bilan.png",
 "images-app-alaq/icone-disq7-c-bilan.png",
 "images-app-alaq/icone-disq8-a-decouvrir.png",
@@ -900,10 +909,14 @@ async function coeurUnParUn(c,err){
 let _preFait=false;
 /* Six téléchargements à la fois, et ce qui est déjà en cache est sauté : la liste entière d'un
    coup concurrençait Supabase, les polices et la récitation. */
+/* ⛔ Une version neuve n'obtient la main QUE quand celle-ci n'a plus de travail en cours, skipWaiting compris : un
+   pré-chargement de centaines de fichiers la faisait attendre, fermetures comprises. Dès qu'elle s'annonce, on s'arrête.
+   (journal : sw.js · la mise à jour retenue par le pré-chargement) */
+const _releveAttendue=()=>!!(self.registration&&(self.registration.installing||self.registration.waiting));
 async function enFile(liste,c,n){
   let i=0;
   const ouvrier=async()=>{
-    while(i<liste.length){
+    while(i<liste.length&&!_releveAttendue()){
       const u=liste[i++];
       try{ if(await c.match(u))continue; await c.add(u); }catch(_){ } // un 404 ne doit rien casser
     }
@@ -911,10 +924,11 @@ async function enFile(liste,c,n){
   await Promise.all(Array.from({length:n},ouvrier));
 }
 async function precacheLourd(){
-  if(_preFait)return; _preFait=true;
+  if(_preFait||_releveAttendue())return; _preFait=true;
   await pecherSupabase();   // deuxième chance si le CDN était injoignable à l'installation
   await enFile(IMAGES,await caches.open(IMGCACHE),6); // les images dans LEUR cache versionné
   await enFile(AUDIOS,await caches.open(MEDIA),6);
+  if(_releveAttendue())_preFait=false;   // interrompu : si la version neuve échoue, la prochaine demande reprend
 }
 self.addEventListener('message',e=>{ if(e.data==='precache')e.waitUntil(precacheLourd()); });
 self.addEventListener('activate',e=>{
@@ -1382,7 +1396,7 @@ self.addEventListener('activate',e=>{
 });
 /* LES RAPPELS QUOTIDIENS (web push). Le serveur (Edge Function push-envoyer) envoie JSON {titre, corps, url, tag} ; le texte
    est écrit là-bas, jamais ici. ⛔ TOUJOURS afficher une notification : sur iOS un push silencieux fait RÉVOQUER l'abonnement
-   — une charge illisible ou vide montre donc quand même « Alaq ». L'icône est le logo doré (jamais une cloche : Muslim), pas
+   — une charge illisible ou vide montre donc quand même « Alaq ». L'icône est Diya (Myriam, 29/11 ; jamais une cloche : Muslim), pas
    d'emoji. Le plan et l'abonnement vivent dans rappels.js. Garde : outils/verifier-sw-horsligne.mjs (S6).
    (journal : sw.js · les rappels, étape 2) */
 self.addEventListener('push',e=>{
@@ -1391,7 +1405,7 @@ self.addEventListener('push',e=>{
   if(!d||typeof d!=='object')d={};
   e.waitUntil(self.registration.showNotification(String(d.titre||'Alaq').slice(0,120),{
     body:String(d.corps||'Ta leçon du jour t’attend').slice(0,240),
-    icon:new URL('icone-alaq-192.png',self.location.href).href,
+    icon:new URL('icone-diya-192-v1.png',self.location.href).href,   // Android seulement : l'iPhone impose l'icône de l'app
     tag:String(d.tag||'alaq-rappel'),
     renotify:true,   // un rappel d'hier resté sans réponse est REMPLACÉ, et celui d'aujourd'hui sonne quand même
     lang:'fr',

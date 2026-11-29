@@ -6,7 +6,7 @@
      (SOLAIRES_14, LUNAIRES_14, estSolaire — lues aussi par badgeSolaire de revision.js et
      par les résumés de grammaire de ui/reviser.js) ;
    · les tutoriels (moteur letterTut, coach marks) : letterTut, maybeShowLetterTut, homeTut,
-     maybeShowHomeTut, vocabTut, maybeShowVocabTut, coursTut, maybeShowCoursTut — un simple
+     _tutCompteurs, tutoRejouer, _tutAttente, _tutPret, maybeShowHomeTut, vocabTut, maybeShowVocabTut, coursTut, maybeShowCoursTut — un simple
      drapeau S.tut… 0→1, jamais une progression (saveLocal, pas save) ;
    · le micro (reconnaissance vocale, lecture à voix haute) : normReco, recoMatch, startReco,
      recoSelf, recoSkip — repli immédiat si SpeechRecognition manque (Safari/iOS).
@@ -23,7 +23,7 @@
    AU CHARGEMENT : LUNAIRES_14 lit ALPHABET (donnees.js, déjà chargé). Rien d'autre n'agit.
    À L'APPEL seulement : sayLetterName, speak, toc (son.js) · shuffle, joinsL, formGlyph,
    letterKey (donnees.js) · icoImg (assets.js) · ctaOn, advance (src/player / src/ecrans,
-   modules) · objectifFilet, S, saveLocal (index.html).
+   modules) · objectifFilet, S, saveLocal (index.html) · showTab (ui/navigation.js) · LM (mysteres/couche.js, facultatif).
    Lu par : src/player/index.js (bulStart, bulStop, hamzaRailHTML, hamzaTap, roleTap, startReco,
    recoSkip — en bare-call, résolus au global comme les ~110 autres noms qu'il consulte à l'appel) ·
    revision.js (badgeSolaire lit SOLAIRES_14/LUNAIRES_14/estSolaire, letterGridHTML appelle
@@ -427,14 +427,48 @@ function maybeShowLetterTut(){
   S.tutLetters=1;saveLocal();
   letterTut();
 }
+/* Le tuto d'accueil, sept étapes (Myriam, 28/11) : un NOUVEL élève (S.tutNeuf, posé à la fin de l'inscription) le voit au
+   retour sur l'accueil après sa première leçon ; chacun le rejoue par « Rejouer le tuto » (menu Plus). Ses textes sont les siens. */
 function homeTut(){ letterTut([
-  {t:function(){return document.querySelector('.unit-head');},ti:'Ton parcours',tx:'Voici ta sourate et ton unité. Le bandeau reste en haut quand tu descends. Touche le ☰ pour changer de sourate.'},
-  {t:function(){return document.querySelector('.node .bubble')||document.querySelector('.bubble');},ti:'Les leçons',tx:'Chaque bulle est une leçon. Touche la première pour commencer, bismillah !'},
-  {t:function(){return document.getElementById('botnav');},ti:'Le menu',tx:'En bas : Apprendre · Cours · Réviser · Progrès.'}
+  {t:function(){return document.querySelector('.unit-head');},ti:'Ton parcours',tx:'Ta sourate et ton unité. Le parchemin ouvre le sommaire.'},
+  {t:function(){return document.querySelector('.unit-head [data-lm^="indices-unite"]');},ti:'Les indices',tx:'Chaque leçon réussie dévoile un indice du mystère.'},
+  {t:function(){return document.querySelector('.node .bubble')||document.querySelector('.bubble');},ti:'Les leçons',tx:'Chaque disque est une leçon. Continue avec le suivant, bismillah !'},
+  {t:_tutCompteurs,ti:'Tes compteurs',tx:'L’épi : tes jours d’affilée.<br>La goutte : tes qatarāt.<br>La lampe : ton niveau.'},
+  {t:function(){return document.getElementById('bn-cours');},ti:'Cours',tx:'Le livre : les vidéos et les résumés.'},
+  {t:function(){return document.getElementById('bn-reviser');},ti:'Réviser',tx:'Le puits : reviens chaque jour revoir tes mots et le Coran.'},
+  {t:function(){return document.getElementById('bn-islam');},ti:'Le Coran',tx:'Le pilier : lis le Coran et repère tes erreurs de récitation.'}
 ]); }
+/* les compteurs : en haut sur téléphone ; sur ordinateur, ces compteurs sont cachés et vivent dans la colonne de droite */
+function _tutCompteurs(){
+  var vu=function(s){ var e=document.querySelector(s); return e&&e.getClientRects().length?e:null; };
+  var haut=vu('.topbar .stats'); if(haut)return haut;
+  var a=vu('#deskrail .dr-rank'), b=vu('#deskrail .dr-stats'); if(!a||!b)return a||b;
+  return {scrollIntoView:function(){}, getBoundingClientRect:function(){ var p=a.getBoundingClientRect(), q=b.getBoundingClientRect(),
+    l=Math.min(p.left,q.left), t=Math.min(p.top,q.top), r=Math.max(p.right,q.right), bas=Math.max(p.bottom,q.bottom);
+    return {left:l, top:t, right:r, bottom:bas, width:r-l, height:bas-t}; }};
+}
+function tutoRejouer(){ showTab('home'); window.scrollTo(0,0); setTimeout(homeTut,350); }
+/* le tuto passe APRÈS tout ce qui suit une leçon (7 épis, compte, rappel, indice neuf, badge) : il attend l'accueil au repos,
+   et la couche des Mystères (ses carrés d'indices) quelques secondes au plus */
+var _tutAttente=0;
+function _tutPret(){
+  var h=document.getElementById('home');
+  if(!h||h.style.display==='none'||!document.querySelector('.unit-head'))return false;
+  if(document.querySelector('body > .on, .rq-voile, #revPopVoile, .disc-tip'))return false;
+  return !(window.LM&&LM.enAttente&&LM.enAttente());
+}
 /* saveLocal : ce tuto part au simple rendu de l'accueil, et save() y redaterait la progression avant que
    cloudPull arbitre. (journal : index.html · les tutos et save) */
-function maybeShowHomeTut(){ if(!S.onboarded)return; if(S.tutHome)return; if(!document.querySelector('.unit-head'))return; S.tutHome=1;saveLocal(); homeTut(); }
+function maybeShowHomeTut(){
+  if(!S.onboarded||S.tutHome||!S.tutNeuf||_tutAttente||!Object.keys(S.done||{}).length)return;
+  var essais=0;
+  (function attendre(){
+    _tutAttente=0;
+    if(S.tutHome||!S.tutNeuf)return;
+    if((window.LM||essais>12)&&_tutPret()){ S.tutHome=1; saveLocal(); homeTut(); return; }
+    if(++essais<240)_tutAttente=setTimeout(attendre,500);
+  })();
+}
 /* Le tuto de la liste de vocabulaire (moteur letterTut) : une fois (S.tutVocab), le « ? » le rejoue. */
 function vocabTut(){ letterTut([
   {t:function(){return document.querySelector('#view-reviser .wspk');},ti:'Écouter',

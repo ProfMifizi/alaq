@@ -189,7 +189,7 @@ function vitrineArrivee(){
     if(!b||!b.neuf)return false;
     S.prenom=b.prenom;
     S.onb={source:b.onb.source,intention:b.onb.intention,niveau:b.onb.niveau,objectif:b.onb.objectif,ts:Date.now()};
-    S.onboarded=1; S.tutHome=1; save();
+    S.onboarded=1; S.tutNeuf=1; save();   /* nouvel élève : le tuto d'accueil après cette leçon */
     obAccountPending=!CLOUD.user;   /* le compte est proposé après cette première leçon */
     (function attendreLeLecteur(essai){
       if(typeof window.startDisque==='function'&&typeof window.renderStep==='function'){

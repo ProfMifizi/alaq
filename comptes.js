@@ -2,6 +2,8 @@
    · le compte (Supabase, code par e-mail) : cloudCardHTML, cloudMailInput / cloudCodeInput,
      cloudSendCode (la sonde « compte existant ? », mémorisée dans window._cloudProbe),
      cloudApplyVerdict, cloudVerify, cloudLogout ;
+   · la suppression du compte : supprCompteOuvrir, supprCompteFermer, supprCompteMot, supprCompteSaisie, supprimerCompte,
+     et l'arrivée par le lien de la politique de confidentialité (#supprimer-compte) : arriveeSuppression, versLaSuppression ;
    · le verrou de déconnexion : VERROU_CONNEXION, verrouConnexion, verrouLibere, obLoginOpen / obLoginClose / obInscrire, obPasMoi ;
      et la connexion laissée en plan (« J'ai déjà un compte » sans se connecter : le repère d'appareil alaq_cnx rouvre la page de connexion) ;
    · l'onboarding : onbStart, onbShow, onbNext, onbBack, onbExistingAccount, onbLaunchLesson, la
@@ -32,7 +34,7 @@
    AU CHARGEMENT : deux instructions agissent, et ne lisent que le DOM — la délégation des clics
    posée sur document et l'appui long posé sur #brand. ⛔ Rien d'un autre script.
    À L'APPEL seulement — et cette liste EST le contrat, gardée par le banc :
-   S, DEF, save, SB, CLOUD, SYNC, _syncT, cloudPull, _avecGarde, _sessionMienne (progression.js)
+   S, DEF, save, SB, CLOUD, SYNC, _syncT, _sessionLue, cloudPull, _avecGarde, _rpcDe, _sessionMienne (progression.js)
    · maybeGhufranPrompt (constance.js) · renderHome
    (ui/accueil.js) · showTab (ui/navigation.js) · renderProg (ui/parametres.js)
    · rappelAvantDeconnexion, rappelRendre (rappels.js) · startDisque (src/player, module) · toast, returnFromPlayer, lecteurPret,
@@ -45,7 +47,7 @@
    verrouLibere), constance.js et src/player (showObAccount), ui/parametres.js
    (nomChoisiHTML, cloudCardHTML, et openPrenom / cloudLogout dans le HTML
    qu'il produit), la fin du grand script d'index.html (onbStart,
-   obLoginOpen), et les seize gestes du HTML statique.
+   obLoginOpen, arriveeSuppression), et les seize gestes du HTML statique.
 
    ⚠️ Le mode vitrine (vitrine.js, l'app dans le téléphone de www.alaq.fr) : onbLaunchLesson, onbExistingAccount
    et cloudVerify y rendent la main à window.__alaqVitrine — ni leçon, ni compte, ni nuage dans le cadre.
@@ -182,6 +184,62 @@ async function cloudLogout(){
   try{ if(!(typeof SYNC.redemarre==='function'&&SYNC.redemarre())){ localStorage.setItem('alaq2','{"_fresh":1}'); localStorage.setItem('alaq_cnx','1'); } }catch(e){}   // déconnectée : au prochain démarrage, la page de connexion (alaq_cnx), pas l'onboarding
   try{ if(_rendu)await Promise.race([_rendu,new Promise(function(r){ setTimeout(r,2500); })]); }catch(e){}
   location.reload();
+}
+/* SUPPRIMER SON COMPTE (Myriam, 29/11). Deux temps contre le toucher par erreur : la fenêtre, puis le mot SUPPRIMER à
+   taper. Le serveur (src/supabase/supprimer-compte.sql) efface le compte et tout ce qui lui appartient, et refuse si un
+   contrat signé doit être conservé. ⛔ La demande part sous le jeton VÉRIFIÉ puis ÉPINGLÉ (_rpcDe) : jamais le compte
+   d'un autre onglet. Rien n'est touché sur l'appareil tant que le serveur n'a pas répondu « supprime ». */
+function supprCompteOuvrir(){
+  var m=document.getElementById('supprCompte'); if(!m)return;
+  var i=document.getElementById('supprMot'); if(i)i.value='';
+  supprCompteSaisie(); m.classList.add('on');
+}
+function supprCompteFermer(){ var m=document.getElementById('supprCompte'); if(m)m.classList.remove('on'); }
+function supprCompteMot(){ var i=document.getElementById('supprMot'); return !!i&&String(i.value||'').trim().toUpperCase()==='SUPPRIMER'; }
+function supprCompteSaisie(){ var b=document.getElementById('supprBtn'); if(b)b.disabled=!supprCompteMot(); }
+async function supprimerCompte(){
+  var b=document.getElementById('supprBtn');
+  if(!supprCompteMot()||(b&&b.disabled))return;
+  if(!SB||!CLOUD.user){ toast('Connexion indisponible hors ligne'); return; }
+  try{ if(SYNC.redemarre()||SYNC.ailleurs()){ location.reload(); return; } }catch(e){}
+  var uid=CLOUD.user.id, r=null;
+  if(b)b.disabled=true;
+  try{ clearTimeout(_syncT); }catch(e){}
+  try{ r=await _rpcDe(uid,'supprimer_mon_compte',{},20000,'suppression du compte'); }catch(e){ r={error:e}; }
+  var statut=r&&!r.error&&r.data&&r.data.statut;
+  if(statut==='contrat'){ supprCompteFermer(); toast('Écris à alaq.app@gmail.com'); return; }
+  if(statut!=='supprime'){ toast('Suppression impossible pour le moment'); supprCompteSaisie(); return; }
+  var delai=function(ms){ return new Promise(function(ok){ setTimeout(ok,ms); }); };
+  var rendu=null; try{ if(typeof rappelRendre==='function')rendu=rappelRendre(); }catch(e){}
+  try{ SYNC.compteSupprime(uid); }catch(e){}
+  CLOUD.user=null;   // ce compte n'existe plus
+  try{ if(rendu)await Promise.race([rendu,delai(2500)]); }catch(e){}
+  try{ await Promise.race([SB.auth.signOut({scope:'local'}),delai(3000)]); }catch(e){}
+  try{ SYNC.oublierSession(); localStorage.removeItem('alaq_rappel'); }catch(e){}
+  location.reload();
+}
+/* #supprimer-compte : le lien de la politique de confidentialité (app et www.alaq.fr), lu par la fin de coque.js. Le Profil
+   devant « Supprimer mon compte » si un compte est connecté, sinon la page de connexion. L'onglet Profil d'abord : l'accueil
+   caché, ni la popup de révision ni le tuto ne passent par-dessus. Partie ailleurs entre-temps, elle n'est pas ramenée. */
+function arriveeSuppression(){
+  showTab('prog');
+  var la=false; try{ la=SYNC.sessionPresente(); }catch(e){}
+  var charge=document.readyState==='complete'; document.addEventListener('DOMContentLoaded',function(){ charge=true; });
+  (function attendre(n){
+    try{
+      if(CLOUD.user){ versLaSuppression(0); return; }
+      /* plus rien à attendre : pas de session gardée, session lue et refusée, pas de client, ou 8 s passées */
+      if((!la&&charge)||_sessionLue||(charge&&!SB)||n>=160){ obLoginOpen(); return; }
+    }catch(e){ return; }
+    setTimeout(function(){ attendre(n+1); },50);
+  })(0);
+}
+/* la couche des Mystères repeint le Profil en arrivant : on l'attend (6 s au plus) avant de défiler jusqu'au bouton */
+function versLaSuppression(n){
+  var v=document.getElementById('view-prog'); if(!v||v.style.display==='none')return;
+  if(!window.LM&&n<60){ setTimeout(function(){ versLaSuppression(n+1); },100); return; }
+  showTab('prog');
+  var b=v.querySelector('.compte-suppr'); if(b)b.scrollIntoView({block:'center'});
 }
 function cloudCardHTML(mode){
   const inp='width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font-family:var(--ui);font-size:15px';
@@ -356,7 +414,7 @@ function onbLaunchLesson(){
   if(window.__alaqVitrine){ window.__alaqVitrine.lecon(); return; }   // mode vitrine (vitrine.js) : la leçon se joue en plein écran
   var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
   S.onb={source:ONB.data.source||'', intention:ONB.data.intention||[], niveau:ONB.data.niveau||'', objectif:ONB.data.objectif||'', ts:Date.now()};
-  S.onboarded=1; S.tutHome=1; save();
+  S.onboarded=1; S.tutNeuf=1; S.tutHome=0; save();     // le tuto d'accueil au retour de cette 1re leçon (bulles-tutoriels.js)
   document.getElementById('onb').classList.remove('on');
   obAccountPending=!CLOUD.user;                       // proposer le compte après cette 1re leçon si non connectée
   var L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
@@ -392,7 +450,7 @@ function openPrenom(){
     '<button class="sm-close" onclick="closePrenom()" aria-label="Fermer">✕</button>'+
     '<h2 style="margin:8px 0 2px">Ton nom</h2>'+
     '<p class="succ-desc" style="margin:8px 0 14px">La <b style="color:var(--gold2)">kunya</b> <span class="arw" style="font-size:16px">كُنْيَة</span> est le nom d’affection en islam : <span class="arw" style="font-size:16px">أمّ</span> ou <span class="arw" style="font-size:16px">أبو</span> suivi d’un prénom comme Umm Salama, Abū Bakr. Tu peux aussi tout simplement écrire ton prénom.</p>'+
-    '<input id="prenomIn" type="text" maxlength="24" autocomplete="given-name" placeholder="Ton prénom ou ta kunya" value="'+escHTML(S.prenom||'')+'" style="width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font-family:var(--ui);font-size:16px;text-align:center">'+
+    '<input id="prenomIn" type="text" maxlength="16" autocomplete="given-name" placeholder="Ton prénom ou ta kunya" value="'+escHTML(S.prenom||'')+'" style="width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font-family:var(--ui);font-size:16px;text-align:center">'+
     '<button class="cbtn" style="margin-top:12px" onclick="savePrenom()">Enregistrer</button>'+
     '</div>';
   m.classList.add('on');

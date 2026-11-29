@@ -26,6 +26,7 @@
    · bulles-tutoriels.js  les bulles, la grille des 28 lettres (hamza, solaire/lunaire), les
                           tutoriels (letterTut), le micro (startReco)
    · vitrine.js           le mode vitrine (l'app dans le téléphone de www.alaq.fr) et les arrivées
+                          #supprimer-compte : arriveeSuppression (comptes.js)
                           #bienvenue et #retour : vitrineArrivee, appelée à la fin de ce script
 
    Restent ici, entre autres : l'état du joueur (let), l'hôte de l'unité 8, « Plus de cœurs », escHTML,
@@ -220,20 +221,20 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='ecriture-libre-28nov';
+const BUILD='retours-29nov';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-11-29T05:50';
+const BUILD_DATE='2026-11-29T20:45';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
    de sw.js ; verifier-version.mjs exige les mêmes nombres dans package.json, iOS et Android.
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
-const VERSION='3.33';
-const BUILD_NUM=315;
+const VERSION='3.34';
+const BUILD_NUM=316;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -453,7 +454,7 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){
   }else{
     /* une installation qui échoue n'est jamais silencieuse : un ticket part */
     try{navigator.serviceWorker.register('sw.js')
-      .then(function(reg){ try{suivreLesMisesAJour(reg);}catch(e){} })
+      .then(function(reg){ try{suivreLesMisesAJour(reg);}catch(e){} verifierPuisPrecharger(reg); })
       .catch(function(err){try{tikEnvoyer('sw',String(err&&err.message||err).slice(0,300))}catch(e){}});}catch(e){}
   }
 }
@@ -481,6 +482,16 @@ function _ticketMajRatee(){
     try{ navigator.storage.estimate().then(function(x){ envoyer(Math.round(x.usage/1048576)+' Mo sur '+Math.round(x.quota/1048576)+' Mo'); },function(){ envoyer(''); }); }
     catch(e){ envoyer(''); }
   },1500);
+}
+/* À CHAQUE OUVERTURE : on demande d'abord s'il existe une version neuve, et on ne pré-charge les médias que s'il n'y en
+   a pas — un pré-chargement en cours retient la nouvelle (voir sw.js). Hors ligne, la demande échoue et on continue. */
+function verifierPuisPrecharger(reg){
+  const precharger=function(){
+    if(reg.active&&(reg.installing||reg.waiting))return;   // une mise à jour arrive : rien pour l'ancienne (à la 1re installation, rien à retenir)
+    try{navigator.serviceWorker.ready.then(function(r){r.active&&r.active.postMessage('precache');});}catch(e){}
+  };
+  _majVerifiee=Date.now();
+  try{reg.update().catch(function(){}).then(precharger);}catch(e){precharger();}
 }
 function suivreLesMisesAJour(reg){
   const sw=navigator.serviceWorker; let controlee=!!sw.controller;
@@ -523,8 +534,6 @@ document.addEventListener('DOMContentLoaded',function(){
   try{cloudInit();}catch(e){}
   try{contentPull();}catch(e){} // le contenu des tables, une fois SB prêt
   try{rappelDemarrer();}catch(e){} // les rappels (rappels.js) : le plan de la visite, sitôt le nuage lu — jamais avant le premier rendu
-  // au 1er lancement le SW ne contrôle pas encore la page : 'ready' attend qu'il soit actif
-  try{navigator.serviceWorker.ready.then(function(r){r.active&&r.active.postMessage('precache');});}catch(e){}
 });
 try{if(!window.__alaqVitrine&&navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){} // demande au navigateur de NE PAS purger le stockage (connexion + progression)
 
@@ -537,6 +546,10 @@ showTab('home');
 if(location.hash==='#connexion'){
   try{history.replaceState(null,'',location.pathname);}catch(e){}
   setTimeout(function(){ try{ if(CLOUD.user){showTab('home');toast('Bon retour');} else obLoginOpen(); }catch(e){} },200);
+} else if(location.hash==='#supprimer-compte'){
+  /* le lien de la politique de confidentialité (app et www.alaq.fr) vers le bouton du Profil */
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  arriveeSuppression();
 } else if(location.hash==='#u9'){
   /* Raccourci de test pour Myriam : ouvre U9-D1 sans passer par l'accueil, sans toucher S.done.
      ⚠️ on attend que les modules soient publiés (__alaqU9 et le lecteur), jamais un délai fixe : trop

@@ -1,4 +1,4 @@
-/* GÉNÉRÉ par outils/preparer-mysteres-prod.py (source : _apercu-carte-joueuse-v9/carte.js) — ne pas retoucher à la main */
+/* GÉNÉRÉ par outils/preparer-mysteres-prod.py (source : _apercu-carte-joueuse-v9/carte.js + src/cartes/carte-manga.js) — ne pas retoucher à la main */
 /* La carte joueuse v9 (24/11/2026) — UN seul code pour la préview de la carte ET pour le Profil de la préview de l'app (v10).
    Quatre sections : ① le prénom et « Niveau X : mot arabe • translittération » ; ② l'image carrée à gauche et six lignes à droite ; ③ la phrase d'encouragement et la citation ; ④ quatre disques dorés, l'icône par-dessus le cercle.
    Dépend de : window.DIYA (diya.js), window.CARTE_STATIONS / CARTE_COULEURS (_apercu-carte-joueuse-v1/donnees.js, GÉNÉRÉ depuis l'app), window.CARTE_CORAN (_apercu-carte-joueuse-v2/citations.js, GÉNÉRÉ).
@@ -155,6 +155,142 @@ C.png = function(){
   }).then(function(im){
     var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; var x = cv.getContext('2d'); x.drawImage(im, 0, 0);
     return new Promise(function(ok){ setTimeout(function(){ x.drawImage(im, 0, 0); ok(); }, 60); }).then(function(){ return new Promise(function(ok, ko){ cv.toBlob(function(b){ b ? ok(b) : ko(new Error('PNG vide')); }, 'image/png'); }); });
+  });
+};
+})();
+
+/* LA CARTE JOUEUR « MANGA » (Myriam, 29/11) — le dessin par niveau de son kit (code/notes/cartes-joueur) : le fond porte le
+   cadre, l'illustration, les cartouches et les icônes ; on n'écrit que le texte, aux mêmes zones que son moteur src/card.js
+   (repère 1024 × 1536). Ajouté à la fin de mysteres/carte.js par outils/preparer-mysteres-prod.py : il remplace le dessin,
+   l'export en image et le toucher de l'ancienne carte. Les noms et les phrases des niveaux viennent de l'app (CARTE_STATIONS
+   pour les noms, RANKS[i].desc pour la phrase) : une seule source. */
+(function(){
+'use strict';
+if(typeof window === 'undefined') return;   // outils/verifier-modules.mjs importe tout src/ hors du navigateur
+var C = window.CARTE;
+if(!C) return;
+var L = 1024, H = 1536, IMG = 'images-app-alaq/mysteres/carte-manga/', POLICE = 'Nunito';
+var CREME = '#FDF9F1', FONCE = '#362B24';
+/* par niveau : la couleur du texte posé sur le fond, et les retours à la ligne de la phrase (config/levels.json du kit) */
+var NIVEAUX = [
+  { encre: CREME, lignes: ['Chaque acte ne vaut', 'que par son intention.'] },
+  { encre: FONCE, lignes: ['Le savoir est le fruit,', 'l’élan en est la graine.'] },
+  { encre: FONCE, lignes: ['Le savoir est le trésor,', 'l’effort en est la clé.'] },
+  { encre: CREME, lignes: ['L’élan ouvre la voie,', 'mais seule la persévérance', 'mène au bout.'] },
+  { encre: CREME, lignes: ['Le savoir s’acquiert avec l’effort', 'et mûrit avec la patience.'] },
+  { encre: CREME, lignes: ['La constance dans l’effort', 'est le secret de la réussite.'] },
+  { encre: CREME, lignes: ['La connaissance est', 'la lumière qui dissipe', 'les ténèbres de l’ignorance.'] }
+];
+/* [centre x, centre y, largeur, hauteur, corps maximal, corps minimal, lignes, graisse]
+   prenom : UNE ligne (Myriam, 29/11 : « ça dépasse ») : deux lignes montaient sur l'étoile du haut, et au-delà de x ≈ 770 on touche l'épi */
+var ZONES = {
+  niveau: [112, 136, 160, 140, 120, 80, 1, 900], prenom: [515, 128, 480, 110, 100, 40, 1, 900],
+  sourate: [512, 215, 480, 54, 34, 18, 1, 800], parcours: [512, 284, 660, 56, 34, 18, 1, 800],
+  rang: [512, 1074, 510, 80, 62, 38, 1, 900], phrase: [512, 1204.5, 680, 143, 46, 30, 3, 800],
+  grainesNom: [315, 1353, 318, 30, 25, 25, 1, 900], graines: [315, 1397, 318, 78, 68, 24, 1, 900],
+  motsNom: [805, 1353, 322, 30, 25, 25, 1, 900], mots: [805, 1397, 322, 78, 68, 24, 1, 900],
+  adresse: [512, 1481, 470, 58, 40, 40, 1, 800]
+};
+var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var nb = function(n){ return Number(n || 0).toLocaleString('fr-FR').replace(/[\u00A0\u0020\u202F]/g, '\u202F'); };   // milliers : espace fine insécable (consigne du kit)
+var toile = null;
+function mesure(){ return toile || (toile = document.createElement('canvas').getContext('2d')); }
+function large(t, corps, graisse){ var x = mesure(); x.font = graisse + ' ' + corps + 'px ' + POLICE + ', sans-serif'; return x.measureText(t).width; }
+function ligneDeBase(t, corps, graisse, cy){
+  var x = mesure(); x.font = graisse + ' ' + corps + 'px ' + POLICE + ', sans-serif';
+  var m = x.measureText(t), a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+  return cy + ((a == null ? corps * .75 : a) - (d == null ? corps * .2 : d)) / 2;
+}
+function couper(t, largeur, corps, graisse){
+  var lignes = [], l = '';
+  t.split(' ').forEach(function(mot){
+    var essai = l ? l + ' ' + mot : mot;
+    if(l && large(essai, corps, graisse) > largeur){ lignes.push(l); l = mot; } else l = essai;
+  });
+  if(l) lignes.push(l);
+  return lignes;
+}
+/* le plus grand corps qui tient ; au corps minimal, un texte trop long (un très long surnom) est raccourci, jamais une carte vide */
+function ajuste(texte, zone, imposees, corpsFixe){
+  var z = ZONES[zone], max = corpsFixe || z[4], min = corpsFixe || z[5], corps, lignes;
+  var tient = function(ls, c){ return ls.length <= z[6] && ls.every(function(l){ return large(l, c, z[7]) <= z[2] + .5; }) && ls.length * c * 1.12 <= z[3] + .5; };
+  for(corps = max; corps >= min; corps--){
+    lignes = imposees || (z[6] > 1 ? couper(texte, z[2], corps, z[7]) : [texte]);
+    if(tient(lignes, corps)) break;
+  }
+  if(corps < min){
+    corps = min;
+    var court = texte;
+    while(court.length > 1 && large(court + '…', corps, z[7]) > z[2]) court = court.slice(0, -1);
+    lignes = [court + '…'];
+  }
+  var pas = corps * 1.12, premier = z[1] - (lignes.length - 1) * pas / 2;
+  return { zone: zone, x: z[0], corps: corps, graisse: z[7], lignes: lignes, y: lignes.map(function(l, i){ return ligneDeBase(l, corps, z[7], premier + i * pas); }) };
+}
+function contenu(E){
+  var i = E.station, s = window.CARTE_STATIONS[i];
+  var phrase = (typeof RANKS !== 'undefined' && RANKS[i]) ? RANKS[i].desc : NIVEAUX[i].lignes.join(' ');
+  return {
+    niveau: String(i + 1), prenom: String(E.nom || 'Toi').trim() || 'Toi', sourate: 'Sourate : ' + E.sourate,
+    parcours: 'unité ' + E.unite + ' • disque ' + E.lecon + ' (dars ' + E.lecon + ')',
+    rang: s.tr.toLocaleUpperCase('fr-FR'), phrase: phrase, grainesNom: 'GRAINES', graines: nb(E.graines),
+    motsNom: 'MOTS ACQUIS', mots: nb(E.mots), adresse: 'alaq.fr'
+  };
+}
+function blocs(E){
+  var c = contenu(E), n = NIVEAUX[E.station];
+  /* les deux cartouches crème partagent le même corps, même pour une longue sourate (consigne du kit) */
+  var corps = Math.min(ajuste(c.sourate, 'sourate').corps, ajuste(c.parcours, 'parcours').corps);
+  return Object.keys(c).map(function(k){
+    var b = ajuste(c[k], k, k === 'phrase' && n.lignes.join(' ') === c.phrase ? n.lignes : null, (k === 'sourate' || k === 'parcours') ? corps : 0);
+    b.encre = (k === 'sourate' || k === 'parcours' || k === 'adresse') ? FONCE : n.encre;
+    return b;
+  });
+}
+function fond(E){ return IMG + 'level-' + (E.station + 1) + '.webp'; }
+function dessin(E){
+  return '<svg viewBox="0 0 ' + L + ' ' + H + '" aria-hidden="true" focusable="false" style="display:block;width:100%;height:auto;letter-spacing:normal;text-transform:none">'
+    + '<image href="' + fond(E) + '" width="' + L + '" height="' + H + '"/>'
+    + blocs(E).map(function(b){
+        return '<text data-zone="' + b.zone + '" text-anchor="middle" style="font-family:' + POLICE + ',sans-serif;font-size:' + b.corps + 'px;font-weight:' + b.graisse + ';fill:' + b.encre + '">'
+          + b.lignes.map(function(l, i){ return '<tspan x="' + b.x + '" y="' + b.y[i].toFixed(1) + '">' + esc(l) + '</tspan>'; }).join('') + '</text>';
+      }).join('') + '</svg>';
+}
+function libelle(E){
+  var c = contenu(E), s = window.CARTE_STATIONS[E.station];
+  return 'Carte de ' + c.prenom + ' : niveau ' + c.niveau + ', ' + s.tr + '. ' + c.sourate + ', unité ' + E.unite + ', disque ' + E.lecon + '. '
+    + c.graines + ' graines, ' + c.mots + ' mots acquis. ' + c.phrase;
+}
+/* les mesures sont justes une fois Nunito chargée (les accents « ā », « ṣ » viennent d'un second fichier) */
+function polices(E){
+  var c = contenu(E), tout = Object.keys(c).map(function(k){ return c[k]; }).join(' ');
+  if(!document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.all(['800', '900'].map(function(g){ return document.fonts.load(g + ' 40px ' + POLICE, tout); })).catch(function(){});
+}
+var derniere = null;
+C.html = function(E){
+  derniere = E;
+  return '<div class="cm" id="carte" data-niveau="' + (E.station + 1) + '" role="img" aria-label="' + esc(libelle(E)) + '" style="width:100%;max-width:var(--cm-max,420px);margin:0 auto;border-radius:4.6%/3.1%;overflow:hidden;aspect-ratio:2/3">' + dessin(E) + '</div>';
+};
+C.ajuster = function(racine){
+  var el = (racine || document).querySelector('.cm'), E = derniere;
+  if(el && E) polices(E).then(function(){ if(el.isConnected && derniere === E) el.innerHTML = dessin(E); });
+};
+C.brancher = function(){};
+/* l'image partagée : le fond puis le même texte, dessinés sur une toile (un SVG avec images et polices embarquées échoue sur iPhone) */
+C.png = function(){
+  var E = derniere;
+  if(!E) return Promise.reject(new Error('aucune carte'));
+  return polices(E).then(function(){
+    return new Promise(function(ok, ko){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ ko(new Error('fond introuvable')); }; im.src = fond(E); });
+  }).then(function(im){
+    var cv = document.createElement('canvas'); cv.width = L; cv.height = H;
+    var x = cv.getContext('2d'); x.drawImage(im, 0, 0, L, H); x.textAlign = 'center';
+    blocs(E).forEach(function(b){
+      x.font = b.graisse + ' ' + b.corps + 'px ' + POLICE + ', sans-serif'; x.fillStyle = b.encre;
+      b.lignes.forEach(function(l, i){ x.fillText(l, b.x, b.y[i]); });
+    });
+    return new Promise(function(ok, ko){ cv.toBlob(function(blob){ blob ? ok(blob) : ko(new Error('PNG vide')); }, 'image/png'); });
   });
 };
 })();

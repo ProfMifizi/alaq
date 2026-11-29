@@ -285,13 +285,13 @@ function yesterday(){ return _addDays(today(),-1); } // la veille DANS LE MÊME 
 
 /* ===== Rang de constance : 50% constance · 30% révision · 20% apprentissage ===== */
 const RANKS=[
- {ar:'النية',    tr:'An-Niyya',    fr:'l’intention', min:0,   epi:0,  desc:'Tout commence par l’intention. Tu t’es lancée sur le chemin — bismillah.'},
- {ar:'الهمّة',   tr:'Al-Himma',    fr:'l’élan',      min:10,  epi:7,  desc:'L’élan du cœur : l’envie sincère qui te met en mouvement.'},
- {ar:'الاجتهاد', tr:'Al-Ijtihād',  fr:'l’effort',    min:25,  epi:14, desc:'L’effort régulier. Tu t’exerces, jour après jour.'},
- {ar:'المثابرة', tr:'Al-Muthābara',fr:'l’assiduité', min:50,  epi:21, desc:'L’assiduité : tu reviens fidèlement, même un peu chaque jour.'},
- {ar:'الصبر',    tr:'Aṣ-Ṣabr',     fr:'la patience', min:100, epi:28, desc:'La patience dans la durée, malgré la fatigue. On tient bon.'},
- {ar:'الاستقامة',tr:'Al-Istiqāma', fr:'la constance',min:200, epi:56, desc:'La constance ancrée : la régularité est devenue une habitude.'},
- {ar:'النور',    tr:'An-Nūr',      fr:'la lumière',  min:300, epi:84, desc:'La lumière : la lecture du Livre t’illumine. Garde cette station en restant constante — entretiens par la révision.'},
+ {ar:'النية',    tr:'An-Niyya',    fr:'l’intention', min:0,   epi:0,  desc:'Chaque acte ne vaut que par son intention.'},
+ {ar:'الهمّة',   tr:'Al-Himma',    fr:'l’élan',      min:10,  epi:7,  desc:'Le savoir est le fruit, l’élan en est la graine.'},
+ {ar:'الاجتهاد', tr:'Al-Ijtihād',  fr:'l’effort',    min:25,  epi:14, desc:'Le savoir est le trésor, l’effort en est la clé.'},
+ {ar:'المثابرة', tr:'Al-Muthābara',fr:'l’assiduité', min:50,  epi:21, desc:'L’élan ouvre la voie, mais seule la persévérance mène au bout.'},
+ {ar:'الصبر',    tr:'Aṣ-Ṣabr',     fr:'la patience', min:100, epi:28, desc:'Le savoir s’acquiert avec l’effort et mûrit avec la patience.'},
+ {ar:'الاستقامة',tr:'Al-Istiqāma', fr:'la constance',min:200, epi:56, desc:'La constance dans l’effort est le secret de la réussite.'},
+ {ar:'النور',    tr:'An-Nūr',      fr:'la lumière',  min:300, epi:84, desc:'La connaissance est la lumière qui dissipe les ténèbres de l’ignorance.'},
 ];
 /* Un rang demande des points ET un nombre d'épis (Myriam, 24/11 : « points ET épi minimum »). C'est le MEILLEUR épi qui compte,
    jamais l'épi du jour : une absence retire déjà 15 % des points (ABSENCE_TAUX) — si l'épi en cours comptait aussi, un seul jour
@@ -315,9 +315,10 @@ function rankFor(score,serie){
   }
   return {idx:idx, rank:cu, next:nx, prog:prog};
 }
-/* La lampe (mishkât, 24:35) : l'icône du rang, du gris de la pierre à la lumière — au 7e rang elle rayonne. */
-const RANK_COLORS=['#ab9d8a','#c0673a','#c9973f','#c6d0da','#e5c25e','#f39b26','#fff0c2'];
-/* 1 pierre chaude · 2 cuivre · 3 laiton · 4 argent · 5 or pâle · 6 or vif · 7 lumière (halo) */
+/* La lumière de la lanterne (mishkât, 24:35), une couleur par rang (Myriam, 29/11) : les teintes des cartes joueur,
+   éclaircies pour se voir sur le fond sombre comme sur le clair.
+   1 rouge · 2 orange · 3 jaune · 4 vert · 5 bleu · 6 bleu foncé · 7 violet */
+const RANK_COLORS=['#e0404f','#f08a24','#f5cf3a','#3fa662','#3c95de','#4555cc','#9a52cf'];
 function lampSVG(color,size){
   size=size||20;
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 32 32">'+

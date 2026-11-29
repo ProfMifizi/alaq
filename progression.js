@@ -1180,6 +1180,28 @@ var SYNC={
   ailleurs:function(){ try{ return !!(_sessionDAutrui()||_disqueDAutrui()); }catch(e){ return false; } },
   /* cloudLogout, juste avant de rendre le disque vierge (voir _garderCeQuiNEstPasParti). */
   mettreDeCote:function(){ _garderCeQuiNEstPasParti(); },
+  /* comptes.js, après la suppression du compte au serveur : la page se tait et rien de ce compte ne reste sur l'appareil
+     (sa file, ses copies, ses marques). Les réglages d'affichage restent, et les entrées d'un AUTRE compte aussi. */
+  compteSupprime:function(uid){
+    try{ _condamner(); }catch(e){}
+    try{ _desarmerMetronome(); _soldeAPoser=null; }catch(e){}
+    try{
+      var autre=function(x){ return x&&x.uid&&x.uid!==uid; };
+      _OB={ f:_OB.f.filter(autre), r:_OB.r.filter(autre) }; _ecrire(OB_CLE,JSON.stringify(_OB));
+      delete _CONNU[uid]; _ecrire(CONNU_CLE,JSON.stringify(_CONNU));
+    }catch(e){}
+    try{
+      var garde=['alaq_theme','alaq_gtexte','alaq_snd','alaq_coran_trad','alaq_coran_tj','alaq_coran_ecriture','alaq_dictee_tachkil',OB_CLE,CONNU_CLE];
+      /* appareil partagé : la copie écartée d'un AUTRE compte et son effacement en attente restent à lui */
+      var e=_lire('alaq2_ecarte',null), a=e&&(e._uid||e._uidVu); if(a&&a!==uid)garde.push('alaq2_ecarte');
+      var pg=localStorage.getItem(PURGE_CLE); if(pg&&pg!==uid)garde.push(PURGE_CLE);
+      var cles=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&/^alaq/.test(k)&&garde.indexOf(k)<0)cles.push(k); }
+      cles.forEach(function(k){ localStorage.removeItem(k); });
+      localStorage.setItem('alaq2','{"_fresh":1}');
+    }catch(e){}
+  },
+  /* la session d'un compte qui n'existe plus, si signOut n'a pas pu la retirer */
+  oublierSession:function(){ try{ localStorage.removeItem(_CLE_SESSION); }catch(e){} },
   /* comptes.js : une session est-elle dans le stockage (même illisible — hors ligne, jeton expiré, getSession rend null) ? */
   sessionPresente:function(){ try{ return !!_idSession(); }catch(e){ return false; } },
   /* « Ce n'est pas moi » (le verrou, comptes.js) : l'appareil est RENDU, rien n'est effacé. La page se tait (son diff

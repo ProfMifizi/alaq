@@ -319,13 +319,13 @@ function profilB(){
     const succes = Array.from(v.children).find(e => e.classList.contains('ccard') && /Succès/.test((e.querySelector('h3') || {}).textContent || ''));
     /* la connexion (déconnectée) et la sortie (connectée) restent : sans elles, plus aucun moyen de se connecter ni de sortir */
     const compte = Array.from(v.children).filter(e => e.classList.contains('ccard') && /Mon compte/.test((e.querySelector('h3') || {}).textContent || ''));
-    const connectee = !!v.querySelector('.acct-out');
+    const suppr = v.querySelector('.compte-suppr');                                  // le lien posé par ui/parametres.js quand un compte est connecté
     v.replaceChildren();
     v.insertAdjacentHTML('beforeend', tabs(o) + profilUtilisateur() + carteJoueuse(st));
     try{ CARTE.ajuster(v); const cw = v.querySelector('.cw'); if(cw) CARTE.brancher(cw); }catch(e){ console.error('LM carte', e); }
     if(succes) v.appendChild(succes);
     compte.forEach(e => v.appendChild(e));
-    if(connectee) v.insertAdjacentHTML('beforeend', '<button class="lm-lien" data-lm="deconnexion">Se déconnecter</button>');
+    if(suppr) v.appendChild(suppr);
   } else { v.innerHTML = tabs(o) + (o === 'indices' ? pageIndices() : pageCollection()); }
 }
 
@@ -386,7 +386,7 @@ function tuile(hb){
     (poss ? '<span class="lm9-deja">Déjà achetée</span>' : '<span class="lm10-et" aria-hidden="true"><img class="lm10-et-i" src="'+IMG_CARTE+'etiquette-vide.webp" alt=""><span class="lm10-et-p">'+grain()+'<b>'+hb.prix+'</b></span></span>')+'</button>';
 }
 function tuileFond(f){
-  const poss = aFond(f.id), eq = P.fondCarte === f.id || P.fondProfil === f.id;
+  const poss = aFond(f.id), eq = P.fondProfil === f.id;
   return '<button class="lm7-t lm9-t lm12-f'+(eq ? ' eq' : '')+(poss ? ' poss' : '')+'" data-lm="produit:fond-'+f.id+'" aria-label="'+esc(f.nom)+', '+(poss ? 'déjà acheté' : f.prix+' graines')+'"><span class="lm12-fimg"><img src="'+IMG_CARTE+'fond-'+f.id+'.webp" alt=""></span>'+
     (poss ? '<span class="lm9-deja">'+(f.prix === 0 ? 'Offert' : 'Déjà acheté')+'</span>' : '<span class="lm10-et" aria-hidden="true"><img class="lm10-et-i" src="'+IMG_CARTE+'etiquette-vide.webp" alt=""><span class="lm10-et-p">'+grain()+'<b>'+f.prix+'</b></span></span>')+'</button>';
 }
@@ -437,11 +437,10 @@ function blocCouleurs(cible){
 function contenuPopup(q){
   if(q.type === 'produit' && /^fond-/.test(q.id)){
     const f = CARTE.fondDeBoutique(q.id.slice(5)); if(!f) return {label:'', html:''};
-    const poss = aFond(f.id), sc = fondCarteEff() === f.id, sp = fondProfilEff() === f.id;
+    const poss = aFond(f.id), sp = fondProfilEff() === f.id;
     const manque = P.graines < f.prix;
     const act = poss
-      ? '<button class="cta lm7-pop-cta'+(sc ? ' lm7-fait' : '')+'" data-lm="fond-pour-carte:'+f.id+'"'+(sc ? ' disabled' : '')+'>'+(sc ? '✓ SUR MA CARTE' : 'POUR MA CARTE')+'</button>'+
-        '<button class="cta lm7-pop-cta lm12-2'+(sp ? ' lm7-fait' : '')+'" data-lm="fond-pour-profil:'+f.id+'"'+(sp ? ' disabled' : '')+'>'+(sp ? '✓ SUR MON PROFIL' : 'POUR MON PROFIL')+'</button>'
+      ? '<button class="cta lm7-pop-cta'+(sp ? ' lm7-fait' : '')+'" data-lm="fond-pour-profil:'+f.id+'"'+(sp ? ' disabled' : '')+'>'+(sp ? '✓ SUR MON PROFIL' : 'POUR MON PROFIL')+'</button>'
       : manque ? '<p class="lm7-pop-manque">Il te manque '+(f.prix - P.graines)+' graines.</p><button class="cta lm7-pop-cta lm7-achat" disabled>ACHETER '+bouton(f.prix)+'</button>'
       : boutonAchat('fond-'+f.id, f.prix);
     return {label:f.nom, html:'<span class="lm12-pop-fond"><img src="'+IMG_CARTE+'fond-'+f.id+'.webp" alt=""></span><h2 class="lm7-pop-t">'+esc(f.nom)+'</h2>'+(f.quand ? '<p class="lm7-pop-q">'+esc(f.quand)+'</p>' : '')+'<p class="lm7-pop-d">'+esc(f.note || '')+'</p>'+act};
@@ -479,7 +478,7 @@ function contenuPopup(q){
   }
   if(q.type === 'modifier'){
     const prenom = q.id === 'prenom', lib = prenom ? 'Surnom' : 'Mail', val = prenom ? (S.prenom || '') : P.mail;
-    return {label:'Modifier ' + lib.toLowerCase(), html:'<h2 class="lm7-pop-t">'+lib+'</h2><label class="lm-sr" for="lmChamp">'+lib+'</label><input class="lm7-input" id="lmChamp" type="'+(prenom ? 'text' : 'email')+'" value="'+esc(val)+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="'+(prenom ? 24 : 80)+'" data-champ="'+q.id+'"><p class="lm7-erreur" id="lmErreur" role="alert"></p><button class="cta lm7-pop-cta" data-lm="enregistrer:'+q.id+'">ENREGISTRER</button>'};
+    return {label:'Modifier ' + lib.toLowerCase(), html:'<h2 class="lm7-pop-t">'+lib+'</h2><label class="lm-sr" for="lmChamp">'+lib+'</label><input class="lm7-input" id="lmChamp" type="'+(prenom ? 'text' : 'email')+'" value="'+esc(val)+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="'+(prenom ? 16 : 80)+'" data-champ="'+q.id+'"><p class="lm7-erreur" id="lmErreur" role="alert"></p><button class="cta lm7-pop-cta" data-lm="enregistrer:'+q.id+'">ENREGISTRER</button>'};
   }
   if(q.type === 'zoom'){
     const u = +q.id;
@@ -846,6 +845,7 @@ function fermerIndices(){ const e = D.getElementById('lmIndices'); if(e) e.class
 function gene(){
   if(D.querySelector('.finish.on:not(#lmObjetNeuf)')) return true;     // y compris un badge : le premier arrivé passe, l'autre attend
   for(const id of ['player', 'onb', 'coran', 'film']){ const e = D.getElementById(id); if(e && e.classList.contains('on')) return true; }
+  const tu = D.getElementById('letterTut'); if(tu && tu.style.display === 'block') return true;
   return !!D.querySelector('.rq-voile, #revPopVoile, .disc-tip') || popupOuvert();
 }
 function guet(){
@@ -913,7 +913,6 @@ function agir(a, x, y){
     case 'objet-placer': { vus(+x)[+y] = true; try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); P.vue = +x; ouvrir('indices', 'home'); P.vue = +x; return rerendre(); }
     case 'objet-placer-tous': { const premier = dus()[0]; dus().forEach(o => { vus(o.u)[o.k] = true; }); try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); P.vue = premier ? premier.u : null; ouvrir('indices', 'home'); P.vue = premier ? premier.u : null; return rerendre(); }
     case 'rang': try{ showRank(); }catch(e){} return;
-    case 'deconnexion': try{ cloudLogout(); }catch(e){} return;
     case 'objet-ok-tous': { dus().forEach(o => { vus(o.u)[o.k] = true; }); try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); majBandeauxVisibles(); return; }
   }
 }
@@ -962,6 +961,7 @@ function onglet(){
 }
 const LMAPI = {
   env,
+  enAttente(){ return dus().length; },
   etat(){ const u = uniteCourante(); return {unite:UNITS[u].no, recoltes:cnt(rec(u)), poses:cnt(poses(u)), graines:P.graines, cartes:nCartes(), tenue:tenue(), ecran:onglet(), page:P.page, onglet:P.onglet}; },
   reglerFilm,
   ouvrirHalte(){ try{ window.__alaqRecit.ouvrir({quandFerme(){}}); }catch(e){ console.error('LM halte', e); } },

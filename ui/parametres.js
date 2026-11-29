@@ -232,6 +232,8 @@ function renderProg(){
               '<img src="badges/'+b[0]+'.png" onerror="this.onerror=null;this.src=\'badges/ecusson-vierge.png\'">'+
               '</button>';}).join('')+
      '</div></div>';
+  /* tout en bas : supprimer son compte (Myriam, 29/11). « Se déconnecter » vit dans le menu Plus. */
+  if(SB&&CLOUD.user)h+='<button class="compte-suppr" onclick="supprCompteOuvrir()">Supprimer mon compte</button>';
   // La carte « Ton parcours » (déclaration hissée : appelée plus haut, juste sous l'encadré du rang)
   function parcoursCardHTML(){
     const ready=UNITS.map((U,i)=>({U,i})).filter(o=>o.U.ready);
@@ -293,5 +295,7 @@ function renderIslam(){
 function plusToggle(on){
   const f=document.getElementById('plusFeuille'), vo=document.getElementById('plusVoile'), b=document.getElementById('bn-plus'); if(!f)return;
   const ouvrir=(on===undefined)?!f.classList.contains('on'):!!on;
+  /* « Se déconnecter » : seulement avec un compte (sans lui, rien à quitter) */
+  const so=document.getElementById('plusSortie'); if(so&&ouvrir)so.hidden=!(SB&&CLOUD.user);
   f.classList.toggle('on',ouvrir); if(vo)vo.classList.toggle('on',ouvrir); if(b)b.setAttribute('aria-expanded',ouvrir?'true':'false');
 }

@@ -149,6 +149,17 @@
   <button class="cta" style="max-width:300px;background:none;color:var(--cream);border:2px solid var(--line);margin-top:10px" onclick="cancelReset()">ANNULER</button>
 </div>
 `,
+    /* supprimer son compte (comptes.js · supprimerCompte) : le mot à taper évite le toucher par erreur */
+    `
+<div class="finish" id="supprCompte">
+  <h2>Supprimer ton compte ?</h2>
+  <p class="suppr-txt">Progression, graines, achats et carte seront effacés. C’est définitif.</p>
+  <label class="suppr-lib" for="supprMot">Écris <b>SUPPRIMER</b> pour confirmer</label>
+  <input class="suppr-mot" id="supprMot" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="12" oninput="supprCompteSaisie()">
+  <button class="cta cta-danger" id="supprBtn" style="max-width:300px" disabled onclick="supprimerCompte()">SUPPRIMER</button>
+  <button class="cta" style="max-width:300px;background:none;color:var(--cream);border:2px solid var(--line);margin-top:10px" onclick="supprCompteFermer()">ANNULER</button>
+</div>
+`,
     /* plus de Qatarāt */
     `
 <div class="finish" id="noHearts">
@@ -176,7 +187,7 @@
     <section class="obs" data-obs="1">
       <div style="flex:1"></div>
       <h1>Comment t'appelles-tu ?</h1>
-      <input class="ob-in" id="obPrenomOnb" type="text" autocomplete="given-name" placeholder="Ton prénom" oninput="onbPrenomInput(this.value)">
+      <input class="ob-in" id="obPrenomOnb" maxlength="16" type="text" autocomplete="given-name" placeholder="Ton prénom" oninput="onbPrenomInput(this.value)">
       <div style="flex:1"></div>
       <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
     </section>
@@ -360,6 +371,8 @@
 <div class="plus-feuille" id="plusFeuille" role="menu">
   <button class="plus-item" role="menuitem" onclick="plusToggle(false);showTab('prog')"><img data-ico="menu-profil" src="images-app-alaq/icone-menu-profil.png" alt=""><span>Profil</span></button>
   <button class="plus-item" role="menuitem" onclick="plusToggle(false);showTab('params')"><img data-ico="menu-parametres" src="images-app-alaq/icone-menu-parametres.png" alt=""><span>Paramètres</span></button>
+  <button class="plus-item" role="menuitem" onclick="plusToggle(false);tutoRejouer()"><img data-ico="menu-info" src="images-app-alaq/icone-menu-info-v1.png" alt=""><span>Rejouer le tuto</span></button>
+  <button class="plus-item" id="plusSortie" role="menuitem" onclick="plusToggle(false);cloudLogout()" hidden><img data-ico="menu-sortie" src="images-app-alaq/icone-menu-sortie-v1.png" alt=""><span>Se déconnecter</span></button>
 </div>
 `,
     /* le menu bas, cinq onglets (ui/navigation.js) */
