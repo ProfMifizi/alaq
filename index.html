@@ -40,6 +40,18 @@
   if(localStorage.getItem('alaq_gtexte')==='1')h.classList.add('gtexte');
   h.classList.add('gros');   // les écrans de glisser sont en grand pour tout le monde
 }catch(e){}})();
+/* ⛔ jamais la plateforme avant la page de connexion ou l'accueil de bienvenue : sans session gardée, un voile de la couleur
+   de ces pages (app.css · html.voile-entree) couvre l'app dès le premier affichage. Levé par obLoginOpen et onbStart
+   (comptes.js), sinon par coque.js une fois la session lue ; seul après 8 s. Une élève connectée n'est jamais voilée.
+   (journal : index.html · la plateforme entrevue avant la connexion) */
+(function(){try{
+  if(window.__alaqVitrine)return;
+  var lire=function(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+  var s=lire('sb-ykggxipgirgjwhhxmhbn-auth-token'); if(s&&s.user&&s.user.id)return;
+  var d=lire('alaq2');
+  if(/^#(connexion|retour|supprimer-compte|bienvenue=)/.test(location.hash)||localStorage.getItem('alaq_cnx')==='1'
+     ||!d||!d.onboarded||d._uid||d._uidVu)document.documentElement.classList.add('voile-entree');
+}catch(e){}})();
 </script>
   <script type="module" crossorigin src="./u8/u8.js"></script>
   <link rel="stylesheet" crossorigin href="./u8/u8.css">

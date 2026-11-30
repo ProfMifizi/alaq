@@ -221,12 +221,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='mystere2-29nov';
+const BUILD='voile-30nov';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-11-30T02:50';
+const BUILD_DATE='2026-11-30T07:25';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -234,7 +234,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=319;
+const BUILD_NUM=320;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -522,6 +522,8 @@ setInterval(function(){ try{
 }catch(e){} },15000);
 /* Supabase est en defer, et un script defer s'exécute avant DOMContentLoaded : window.supabase est là.
    ⚠️ SB est un let de progression.js : le réassigner ici écrit la même liaison, pas une copie. */
+var _pageLue=false;       // DOMContentLoaded passé : le client existe (le lien #connexion l'attend)
+var _voileAttendu=false;  // un écran va s'ouvrir tout seul et lèvera lui-même le voile d'entrée (index.html)
 document.addEventListener('DOMContentLoaded',function(){
   /* ⛔ LA MÊME GARDE QU'EN HAUT DE progression.js : le client se crée à DEUX endroits
      (ici, en rattrapage si le bundle differé n'était pas prêt) — n'en garder qu'un
@@ -529,9 +531,12 @@ document.addEventListener('DOMContentLoaded',function(){
   try{ if(window.supabase&&!SB&&!(typeof _posteDeDeveloppement==='function'&&_posteDeDeveloppement()&&!window.__alaqNuageLocal))
     SB=window.supabase.createClient(SUPA_URL,SUPA_ANON,
     {auth:{persistSession:true,autoRefreshToken:true}}); }catch(e){}
+  _pageLue=true;
   /* mode vitrine (vitrine.js) : le client ne sert qu'à la session — ni nuage lu, ni contenu, ni pré-chargement */
   if(window.__alaqVitrine)return;
-  try{cloudInit();}catch(e){}
+  /* la session lue, verrouConnexion (comptes.js) a ouvert la connexion s'il le fallait (elle lève le voile) : sinon le voile tombe là */
+  var apresLaSession=function(){ if(!_voileAttendu)try{ document.documentElement.classList.remove('voile-entree'); }catch(e){} };
+  try{ Promise.resolve(cloudInit()).then(apresLaSession,apresLaSession); }catch(e){ apresLaSession(); }
   try{contentPull();}catch(e){} // le contenu des tables, une fois SB prêt
   try{rappelDemarrer();}catch(e){} // les rappels (rappels.js) : le plan de la visite, sitôt le nuage lu — jamais avant le premier rendu
 });
@@ -542,13 +547,23 @@ try{if(!window.__alaqVitrine&&navigator.storage&&navigator.storage.persist)navig
 refreshStats();
 showTab('home');
 /* alaq.fr ▸ « J'ai déjà un compte » arrive sur app.alaq.fr#connexion : l'écran de
-   connexion s'ouvre directement, sans traverser l'accueil ni l'onboarding. */
+   connexion s'ouvre directement, sans traverser l'accueil ni l'onboarding.
+   ⛔ Il attend le client et la session (8 s au plus) : à 200 ms ils n'étaient pas toujours là, et la carte restait
+   « Connexion indisponible ». (journal : coque.js · le lien #connexion ouvrait la carte sans client) */
 if(location.hash==='#connexion'){
   try{history.replaceState(null,'',location.pathname);}catch(e){}
-  setTimeout(function(){ try{ if(CLOUD.user){showTab('home');toast('Bon retour');} else obLoginOpen(); }catch(e){} },200);
+  _voileAttendu=true;
+  var _essaisCnx=0;
+  setTimeout(function attendre(){ try{
+    if(CLOUD.user){ document.documentElement.classList.remove('voile-entree'); showTab('home'); toast('Bon retour'); return; }
+    var pret=_pageLue&&(window.__alaqVitrine||!SB||_sessionLue||!SYNC.sessionPresente());
+    if(!pret&&++_essaisCnx<160){ setTimeout(attendre,50); return; }
+    if(!document.getElementById('obLogin').classList.contains('on'))obLoginOpen();   // déjà ouverte par le verrou : ne pas la refaire
+  }catch(e){} },200);
 } else if(location.hash==='#supprimer-compte'){
   /* le lien de la politique de confidentialité (app et www.alaq.fr) vers le bouton du Profil */
   try{history.replaceState(null,'',location.pathname);}catch(e){}
+  _voileAttendu=true;
   arriveeSuppression();
 } else if(location.hash==='#u9'){
   /* Raccourci de test pour Myriam : ouvre U9-D1 sans passer par l'accueil, sans toucher S.done.
@@ -564,4 +579,5 @@ if(location.hash==='#connexion'){
   })(0);
 } else if(typeof vitrineArrivee==='function'&&vitrineArrivee()){
   /* vitrine.js a pris l'arrivée en charge : le cadre du site (mode vitrine), #bienvenue=<charge> ou #retour */
-} else if(!S.onboarded&&localStorage.getItem('alaq_cnx')!=='1'){ setTimeout(function(){try{onbStart();}catch(e){}},120); } // 1er lancement : parcours de bienvenue (déconnectée sur un appareil déjà servi : la page de connexion s'ouvre à la place, comptes.js · verrouConnexion)
+  _voileAttendu=true;
+} else if(!S.onboarded&&localStorage.getItem('alaq_cnx')!=='1'){ _voileAttendu=true; setTimeout(function(){try{onbStart();}catch(e){}},120); } // 1er lancement : parcours de bienvenue (déconnectée sur un appareil déjà servi : la page de connexion s'ouvre à la place, comptes.js · verrouConnexion)

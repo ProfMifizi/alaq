@@ -195,8 +195,9 @@ function vitrineArrivee(){
       if(typeof window.startDisque==='function'&&typeof window.renderStep==='function'){
         var L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
         try{ startDisque(L.u,L.i); }catch(e){}
+        try{ document.documentElement.classList.remove('voile-entree'); }catch(e){}   /* la leçon est là : le voile d'entrée tombe */
       } else if(essai<100){ setTimeout(function(){ attendreLeLecteur(essai+1); },50); }
-      else{ try{ lecteurPret(); }catch(e){} }   /* le lecteur n'est pas venu : l'accueil reste, le message dit de recharger */
+      else{ try{ document.documentElement.classList.remove('voile-entree'); lecteurPret(); }catch(e){} }   /* le lecteur n'est pas venu : l'accueil reste, le message dit de recharger */
     })(0);
     return true;
   }

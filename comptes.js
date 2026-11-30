@@ -277,7 +277,8 @@ function cloudCodeInput(){
   if(b)b.disabled=(((c||{}).value||'').replace(/\D/g,'').length<6);
 }
 
-function onbStart(){ ONB={step:0,data:{}}; document.getElementById('onb').classList.add('on'); onbShow(); var v=document.getElementById('obVideo'); if(v){try{v.play();}catch(e){}} }
+function onbStart(){ ONB={step:0,data:{}}; document.getElementById('onb').classList.add('on'); onbShow(); var v=document.getElementById('obVideo'); if(v){try{v.play();}catch(e){}}
+  try{ document.documentElement.classList.remove('voile-entree'); }catch(e){} }
 function onbShow(){
   var all=document.querySelectorAll('#onb [data-obs]');
   for(var i=0;i<all.length;i++)all[i].classList.toggle('on', +all[i].getAttribute('data-obs')===ONB.step);
@@ -377,6 +378,7 @@ function obLoginOpen(){
     .forEach(function(id){ var o=document.getElementById(id); if(o&&(!mien||!mien.contains(o))){ var c=o.closest('#obAccountCard,.ccard'); if(c)c.innerHTML=''; } });
   var c=document.getElementById('obLoginCard'); if(c)c.innerHTML=cloudCardHTML('login');
   document.getElementById('obLogin').classList.add('on'); document.getElementById('obLogin').classList.remove('cx-code');
+  try{ document.documentElement.classList.remove('voile-entree'); }catch(e){}   // la page est là : le voile d'index.html tombe
   var i=document.getElementById('cloudEmail'); if(i)setTimeout(function(){try{i.focus();}catch(_){}} ,120);
 }
 function obLoginClose(){

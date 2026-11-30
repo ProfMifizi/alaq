@@ -710,6 +710,13 @@
   .finish.on{display:flex}
   .finish .big{font-family:var(--ar);font-size:80px;color:var(--gold)}
   .finish h2{font-size:26px;font-weight:900;margin:10px 0 26px}
+  /* Le voile d'entrée (posé par index.html) : le fond des pages de connexion et de bienvenue, rien de la plateforme avant
+     elles. Levé par le JS ; l'animation le lève seule après 8 s si rien ne vient (script absent, réseau muet). */
+  html.voile-entree::after{content:'';position:fixed;inset:0;z-index:2147483647;background:var(--bg);
+    background-image:radial-gradient(circle at 50% 0%, #3a302b 0, #2c2624 38%, var(--bg) 75%);
+    animation:voile-seul 0s linear 8s forwards}
+  html.clair.voile-entree::after{background-image:radial-gradient(circle at 50% 0%, #FFFDF7 0, #FBF6EB 38%, var(--bg) 75%)}
+  @keyframes voile-seul{to{visibility:hidden}}
   /* ===== Onboarding de bienvenue + série 7 épis ===== */
   .onb{position:fixed;inset:0;z-index:70;background:var(--bg);
     background-image:radial-gradient(circle at 50% 0%, #3a302b 0, #2c2624 38%, var(--bg) 75%);
