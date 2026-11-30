@@ -174,7 +174,7 @@ const cnt = a => a.filter(Boolean).length;
 function uniteCourante(){ let der = 0; for(let u=0; u<UNITS.length; u++){ if(!UNITS[u].ready) continue; der = u; if(!unitValidated(u)) return u; } return der; }
 function unitesAvecObjets(){ const r = []; for(let u=0; u<UNITS.length; u++) if(UNITS[u].ready && RECIT[u] && cnt(rec(u)) > 0) r.push(u); return r; }
 function dus(){ const r = []; unitesAvecObjets().forEach(u => { const a = rec(u), v = vus(u); for(let k=0; k<NB; k++) if(a[k] && !v[k]) r.push({u, k}); }); return r; }
-const nCartes = () => Object.keys(P.collectees).filter(u => P.collectees[u]).length + (P.recitBonus ? 1 : 0);
+const nCartes = () => Object.keys(P.collectees).filter(u => P.collectees[u] && RECIT[u]).length + (P.recitBonus ? 1 : 0);
 const totalIndices = () => { let n = 0; for(let u=0; u<UNITS.length; u++) if(UNITS[u].ready && RECIT[u]) n += cnt(rec(u)); return n; };
 /* le mystère EN COURS : celui qu'on a demandé (le bandeau d'une unité), s'il n'est pas déjà résolu ; sinon le premier qui a des objets sans carte gardée ; sinon l'unité courante */
 function uniteEnCours(){
@@ -353,7 +353,7 @@ function pageIndices(){
   return h + '</section>' + resolus() + '</div>';
 }
 function resolus(){
-  const us = []; for(let u=0; u<UNITS.length; u++) if(P.collectees[u]) us.push(u);
+  const us = []; for(let u=0; u<UNITS.length; u++) if(P.collectees[u] && RECIT[u]) us.push(u);
   let h = '<section class="lm7-sect" aria-labelledby="lm7H2"><h2 class="lm7-h2" id="lm7H2">Mystères résolus</h2>';
   if(!us.length) return h + '<p class="lm7-vide">Les mystères résolus apparaîtront ici.</p></section>';
   const groupes = [];
