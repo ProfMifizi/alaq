@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v321-2026-11-30';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v322-2026-11-30';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -17,7 +17,7 @@ const HORS_CORAN='alaq-coran-hors';   // coran.js : les sourates téléchargées
 /* IMGCACHE : versionné à part. ⚠️ Une image retouchée garde souvent son nom et reste en
    cache à vie : incrémenter IMGV, et activate jette l'ancien cache d'images.
    (journal : sw.js · images retouchées trois fois sous le même nom) */
-const IMGV=17;
+const IMGV=19;
 const IMGCACHE='alaq-images-v'+IMGV;
 /* LE BUNDLE supabase-js, PRÉ-CACHÉ. Sans lui SB reste nul : ni connexion ni synchro. Il était rangé
    dans MEDIA au premier passage RÉUSSI au réseau seulement — donc le premier démarrage HORS LIGNE
