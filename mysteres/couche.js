@@ -57,6 +57,9 @@ const OBJ = [
 const M2 = window.DV5_M2 || null;
 const SCENES = { 0: {obj: OBJ, base: DV.base, positions: DV.positions, emplacements: DV.emplacements, couverture: 'couverture-v3', bulle: 7, lieu: 'la cour de nuit'} };
 if(M2) SCENES[1] = {obj: M2.objets, base: M2.base, positions: M2.positions, emplacements: M2.emplacements, couverture: 'couverture', bulle: -1, lieu: M2.lieu};
+/* v21 (30/11) : le mystère n° 3, rattaché à l'unité 3 */
+const M3 = window.DV5_M3 || null;
+if(M3) SCENES[2] = {obj: M3.objets, base: M3.base, positions: M3.positions, emplacements: M3.emplacements, couverture: 'couverture', bulle: -1, lieu: M3.lieu};
 const SC = u => SCENES[u] || SCENES[0];
 const objDe = (u, i) => SC(u).obj[i];
 const objSrc = (u, i) => SC(u).base + (i === SC(u).bulle ? 'bulle-icone' : objDe(u, i).id) + '.webp';
@@ -69,6 +72,7 @@ CARTE.cfg.objBase = DV.base; CARTE.cfg.policesBase = 'polices/'; CARTE.cfg.image
 /* ——— le récit : des DIAPOS (une image, l'arabe du hadith, sa traduction), coupées ENTRE deux phrases du hadith ; les images retouchées (ombre plus petite, porte en arche) sont les par défaut ——— */
 const RECIT = { 0: DV.recit };
 if(M2) RECIT[1] = M2.recit;
+if(M3) RECIT[2] = M3.recit;
 const IMAGES_RECIT = () => 'images-app-alaq/mysteres/recit-1/';
 const imagesDe = u => u === 0 ? IMAGES_RECIT() : RECIT[u].base_images;
 const DUREE_DIAPO = d => d.voix ? Math.round(d.voix.duree * 1000) + 1400 : 4500 + d.ar.length * 28;     // avec la voix : sa durée + 1,4 s de souffle ; sans : le temps de lire (6 à 9 s)
@@ -269,7 +273,7 @@ function inventaire(u){
 }
 function ficheHTML(u){
   const R = RECIT[u];
-  return '<article class="lm-fiche"><div class="lm-fiche-img">'+scene(u, 'cover')+'</div><div class="lm-fiche-t"><p class="lm-eyebrow">Unité '+UNITS[u].no+'</p><h3>'+esc(R.titre)+'</h3><p>'+esc(R.narrateur)+'</p><p class="lm5-src">'+esc(typo(R.source))+'</p></div></article>'+(R.morale ? '<p class="lm5-morale">'+esc(R.morale)+(R.attribution ? '<span class="lm5-attr">'+esc(R.attribution)+'</span>' : '')+'</p>' : '');
+  return '<article class="lm-fiche"><div class="lm-fiche-img">'+scene(u, 'cover')+'</div><div class="lm-fiche-t"><p class="lm-eyebrow">Unité '+UNITS[u].no+'</p><h3>'+esc(R.titre)+'</h3><p>'+esc(R.narrateur)+'</p><p class="lm5-src">'+esc(typo(R.source))+'</p></div></article>'+(R.morale ? '<p class="lm5-morale">'+esc(R.morale)+(R.attribution ? '<span class="lm5-attr">'+esc(R.attribution)+'</span>' : '')+'</p>' : '')+'<p class="lm21-imag">Les lieux et les gestes sont imaginés.</p>';      // v21 : toutes les histoires (Myriam, 30/11)
 }
 const entete = () => '<button class="lm-back" data-lm="retour" aria-label="Retour à '+(LBL[P.depuis] || 'Profil')+'">'+(LBL[P.depuis] || 'Profil')+'</button>';
 
@@ -656,9 +660,21 @@ const montre = e => { e.classList.add('on'); const b = e.querySelector('.cta') |
 /* l'arabe en grand (UNE taille pour toute l'histoire ; seules les phrases les plus longues rapetissent, jamais sous 20 px), le français dessous ; la case FR cache la traduction, comme dans les haltes */
 function sousTitres(d){
   /* v9 : chaque mot est une case (les soudures insécables restent dans leur mot) : il s'allume quand sa voix arrive */
-  const mots = String(d.ar).split(' ').filter(Boolean).map(m => '<span class="lm9-w">'+esc(m)+'</span>').join(' ');
-  return '<p class="lm7-ar" dir="rtl" lang="ar">'+mots+'</p>'+(P.frSous ? '<p class="lm7-fr">'+esc(d.fr)+'</p>' : '');
+  let mots = String(d.ar).split(' ').filter(Boolean).map(m => '<span class="lm9-w">'+esc(m)+'</span>');
+  /* v21 : quand la donnée dit où couper (« | »), chaque proposition forme un bloc qui passe à la ligne entier */
+  const c = d.coupes || {};
+  const coupeAr = c.ar || (d.coupes ? propositions(d.ar) : '');      // sans coupe écrite, l'arabe se coupe après la ponctuation (règle de la page relue)
+  if(coupeAr){
+    const tailles = coupeAr.split('|').map(x => x.split(' ').filter(Boolean).length);
+    if(tailles.reduce((a, b) => a + b, 0) === mots.length){ let k = 0; mots = tailles.map(n => '<span class="lm21-bloc">'+mots.slice(k, k += n).join(' ')+'</span>'); }
+  }
+  const fr = c.fr ? c.fr.split('|').map(x => '<span class="lm21-bloc">'+esc(x.trim())+'</span>').join(' ') : esc(d.fr);
+  return '<p class="lm7-ar" dir="rtl" lang="ar">'+mots.join(' ')+'</p>'+(P.frSous ? '<p class="lm7-fr">'+fr+'</p>' : '');
 }
+/* v21 : des cœurs dorés montent autour d'Abū Hurayra sur la dernière image du n° 3 (choix de Myriam, 30/11) */
+const COEUR = 'M12 21.4C5.2 16.2 1 12.2 1 7.3 1 3.8 3.7 1 7.1 1c2 0 3.8 1 4.9 2.6C13.1 2 14.9 1 16.9 1 20.3 1 23 3.8 23 7.3c0 4.9-4.2 8.9-11 14.1z';
+const coeursHTML = d => '<div class="lm21-coeurs'+(d.coeurs ? ' on' : '')+'" id="lmCoeurs" aria-hidden="true">'+[[24,70,0],[48,66,.5],[28,57,1],[46,55,1.6],[36,48,2.1],[22,62,2.7],[50,74,1.9],[38,72,.9]].map(h => '<svg viewBox="0 0 24 22" style="left:'+h[0]+'%;top:'+h[1]+'%;animation-delay:'+h[2]+'s"><path d="'+COEUR+'"/></svg>').join('')+'</div>';
+const propositions = t => { const out = []; let c = []; String(t).split(' ').filter(Boolean).forEach(w => { c.push(w); if(/[،:.؟]$/.test(w) && c.length > 2){ out.push(c.join(' ')); c = []; } }); if(c.length) out.push(c.join(' ')); return out.join('|'); };
 /* la zone des sous-titres a une hauteur FIXE (l'image ne saute pas d'une diapo à l'autre) : si le texte est plus long, l'arabe et le français rapetissent par pas, jamais sous 20 et 14,5 px */
 function ajusterSous(){
   const s = $('#lmLegende'); if(!s) return;
@@ -670,6 +686,8 @@ function ajusterSous(){
     if(a <= amin && (!fr || f <= 14.5)) break;
     a = Math.max(amin, a - 1); ar.style.fontSize = a + 'px'; if(fr){ f = Math.max(14.5, f - 0.5); fr.style.fontSize = f + 'px'; }
   }
+  /* v21 : un bloc plus long qu'une ligne redevient du texte courant */
+  s.querySelectorAll('.lm21-bloc').forEach(x => { x.style.display = ''; if(x.offsetHeight > 1.5 * parseFloat(getComputedStyle(x.parentElement).lineHeight)) x.style.display = 'inline'; });
 }
 const sousTitresMaj = d => { const l = $('#lmLegende'); if(!l) return; l.innerHTML = sousTitres(d); ajusterSous(); boucleMots(); };
 /* v9 : les mots de l'arabe s'allument au fil de la lecture. Ici l'horloge est celle de la diapo (la voix de Myriam n'est pas encore enregistrée : avec elle, ce sera l'horloge de l'audio, comme dans la halte) ; chaque mot pèse ses lettres */
@@ -707,7 +725,7 @@ function filmHTML(u){
   const R = RECIT[u], d = R.slides[shot];
   const imgs = R.images.map(n => '<img class="lm5-plan'+(n === d.img ? ' on' : '')+'" data-img="'+n+'" src="'+imagesDe(u)+n+'.webp" alt="">').join('');
   return '<div class="lm7-prog" aria-hidden="true"><i id="lmProg" style="width:'+Math.round((shot+1)/R.slides.length*100)+'%"></i></div><button class="lm-x" data-lm="fermer-film" aria-label="Fermer">✕</button><label class="lm7-fr-opt"><input type="checkbox" id="lmFr"'+(P.frSous ? ' checked' : '')+'><span>FR</span></label>'+
-    '<div class="lm5-film'+(playing ? '' : ' is-paused')+'" id="lm5Film" data-lm="pause">'+imgs+'</div>'+
+    '<div class="lm5-film'+(playing ? '' : ' is-paused')+'" id="lm5Film" data-lm="pause">'+imgs+coeursHTML(d)+'</div>'+
     '<p class="lm-pas" id="lmPas">'+(shot+1)+'/'+R.slides.length+'</p><div class="lm7-sub" id="lmLegende" aria-live="polite">'+sousTitres(d)+'</div>'+
     '<div class="lm-film-actions"><button class="lm-sec" id="lmPause" data-lm="pause">'+(playing ? 'Pause' : 'Reprendre')+'</button><button class="lm-sec" data-lm="suite">Suite</button></div>';
 }
@@ -725,6 +743,7 @@ function avancer(){
   if(shot >= R.slides.length - 1){ ecranRecompense(filmU); return; }
   shot++; const d = R.slides[shot]; restant = DUREE_DIAPO(d);
   e.querySelectorAll('.lm5-plan').forEach(i => i.classList.toggle('on', i.dataset.img === d.img));
+  const cr = $('#lmCoeurs'); if(cr) cr.classList.toggle('on', !!d.coeurs);
   sousTitresMaj(d); mascPoser(d); $('#lmPas').textContent = (shot+1)+'/'+R.slides.length; const pg = $('#lmProg'); if(pg) pg.style.width = Math.round((shot+1)/R.slides.length*100)+'%';
   if(playing){ planifier(); voixDemarrer(d); } else voixArreter();
 }

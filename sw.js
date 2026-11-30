@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v322-2026-11-30';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v324-2026-11-30';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -82,6 +82,17 @@ const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques so
 "images-app-alaq/mysteres/indices-2/panier.webp",
 "images-app-alaq/mysteres/indices-2/pierre.webp",
 "images-app-alaq/mysteres/indices-2/porte.webp",
+"images-app-alaq/mysteres/indices-3/attestation.webp",
+"images-app-alaq/mysteres/indices-3/coeur.webp",
+"images-app-alaq/mysteres/indices-3/coupe.webp",
+"images-app-alaq/mysteres/indices-3/couverture.webp",
+"images-app-alaq/mysteres/indices-3/cruche.webp",
+"images-app-alaq/mysteres/indices-3/decor.webp",
+"images-app-alaq/mysteres/indices-3/doua.webp",
+"images-app-alaq/mysteres/indices-3/fenetre.webp",
+"images-app-alaq/mysteres/indices-3/porte.webp",
+"images-app-alaq/mysteres/indices-3/robe.webp",
+"images-app-alaq/mysteres/indices-3/voile.webp",
 "images-app-alaq/icone-isl-pilier-v1.png",
 "images-app-alaq/icone-isl-plus-v1.png",
 "images-app-alaq/icone-isl-coran-v1.png",

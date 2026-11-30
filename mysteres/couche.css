@@ -1,4 +1,4 @@
-/* GÉNÉRÉ par outils/preparer-mysteres-prod.py (source : _apercu-secrets-diya-v20/couche.css) — ne pas retoucher à la main */
+/* GÉNÉRÉ par outils/preparer-mysteres-prod.py (source : _apercu-secrets-diya-v21/couche.css) — ne pas retoucher à la main */
 /* Couche « Les Mystères de Diya » — préview v7 (la v6 plus le bloc « v7 » tout en bas ; les rubriques de la v5 qui ne servent plus sont laissées, inertes). Posée par l'atelier dans la VRAIE app (iframe) : rien de ceci n'est dans src/.
    Jetons de l'app seulement (var(--bg), --panel, --line, --gold2…) pour suivre les deux thèmes ; seules les couleurs de la
    SCÈNE (illustration provisoire) et du sceau (un objet doré) sont fixes. Texte : 13 px au minimum. */
@@ -599,12 +599,21 @@ html .lm7-neuf .lm7-c:not(.on){border-color:rgba(242,233,218,.62)}
 /* la morale ajoute des lignes : sur un écran court, la carte rétrécit pour que CONSERVER reste visible */
 @media (max-height:900px){#lmRecompense:has(.lm5-morale) .lm-fiche{max-width:250px}#lmRecompense .lm5-morale{font-size:15px;margin-bottom:10px}}
 @media (max-height:760px){#lmRecompense:has(.lm5-morale) .lm-fiche{max-width:200px}#lmRecompense:has(.lm5-morale)>.lm-eyebrow{display:none}}
-
-/* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
-#lmFilm .lm-masc{position:absolute;left:50%;top:84%;width:calc(var(--s,.34) * 52%);transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;z-index:2;pointer-events:none}
-#lmFilm .lm-masc svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
-/* sur un écran large (ordinateur, tablette), l'histoire garde le format d'un téléphone, centré : sans cela l'image 9:16 s'étire sur toute la largeur (Myriam, 30/11) */
+/* v21 : les coupes de sous-titre et les cœurs du mystère n° 3 */
+.lm21-bloc{display:inline-block}
+.lm21-imag{margin:8px 0 12px;font-size:13px;line-height:1.35;color:var(--muted);text-align:center}
+.lm21-coeurs{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:1}
+.lm21-coeurs.on{display:block}
+.lm21-coeurs svg{position:absolute;width:8%;fill:#E9A92E;opacity:0;animation:lm21Monte 3.4s ease-in infinite}
+.is-paused .lm21-coeurs svg{animation-play-state:paused}
+@keyframes lm21Monte{0%{opacity:0;transform:translateY(20%) scale(.5)}18%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:translateY(-260%) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.lm21-coeurs svg{animation:none;opacity:1}}
+/* v21 : sur un écran large (ordinateur, tablette), l'histoire garde le format d'un téléphone, centré : sans cela l'image 9:16 s'étire sur toute la largeur (Myriam, 30/11) */
 @media (min-aspect-ratio:3/4){
   #lmFilm.surimp{--col:min(100vw, calc(100vh * .5625));left:calc(50% - var(--col) / 2);right:auto;width:var(--col);overflow:hidden}
   #lmFilm.surimp::after{content:'';position:fixed;inset:0;z-index:-1;background:#0c0a08}
 }
+
+/* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
+#lmFilm .lm-masc{position:absolute;left:50%;top:84%;width:calc(var(--s,.34) * 52%);transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;z-index:2;pointer-events:none}
+#lmFilm .lm-masc svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
