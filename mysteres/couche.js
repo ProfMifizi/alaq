@@ -2,7 +2,7 @@
    Elle ENVELOPPE les vraies fonctions de rendu (renderHome, renderIslam, renderProg, showTab, setBanner) et ajoute ses écrans : les neuf indices d'une unité, la scène à compléter, l'histoire, la collection,
    le Profil en trois volets avec la carte joueuse, le disque qui change de tenue et d'arrière-plan. Script classique chargé À LA DEMANDE par mysteres-chargeur.js (chez tout le monde).
    ÉTAT : ce qui se garde vit dans S.louma (créé au premier besoin, jamais dans DEF : doReset ne recharge pas la page), l'état d'écran vit ici. L'attribution des indices est DÉRIVÉE des disques faits
-   (S.done) : objet k de l'unité u = disque k ; seule l'unité 1 a son histoire (« Le visiteur de la nuit »), les autres montrent leurs neuf carrés vides et « Mystère à venir ». LA BOUTIQUE EST OUVERTE : l'achat se fait chez le SERVEUR (acheter_diya), jamais sur le téléphone. */
+   (S.done) : objet k de l'unité u = disque k ; les unités 1 (« Le visiteur de la nuit ») et 2 (« La coupe de lait ») ont leur histoire, les autres montrent leurs neuf carrés vides et « Mystère à venir ». LA BOUTIQUE EST OUVERTE : l'achat se fait chez le SERVEUR (acheter_diya), jamais sur le téléphone. */
 (function(){
 'use strict';
 if(window.LM) return;
@@ -53,17 +53,24 @@ const OBJ = [
   {id:'bulle',    nom:'La bulle de protection'},
   {id:'sandales', nom:'Les sandales et le turban'}
 ];
-const objSrc = o => DV.base + (o.id === 'bulle' ? 'bulle-icone' : o.id) + '.webp';
-const objImg = i => '<img src="'+objSrc(OBJ[i])+'" alt="">';
+/* ——— v20 (29/11) : chaque unité a SON mystère (ses neuf objets, son décor, ses emplacements, sa couverture). La bulle en deux couches n'existe que dans le premier. ——— */
+const M2 = window.DV5_M2 || null;
+const SCENES = { 0: {obj: OBJ, base: DV.base, positions: DV.positions, emplacements: DV.emplacements, couverture: 'couverture-v3', bulle: 7, lieu: 'la cour de nuit'} };
+if(M2) SCENES[1] = {obj: M2.objets, base: M2.base, positions: M2.positions, emplacements: M2.emplacements, couverture: 'couverture', bulle: -1, lieu: M2.lieu};
+const SC = u => SCENES[u] || SCENES[0];
+const objDe = (u, i) => SC(u).obj[i];
+const objSrc = (u, i) => SC(u).base + (i === SC(u).bulle ? 'bulle-icone' : objDe(u, i).id) + '.webp';
+const objImg = (u, i) => '<img src="'+objSrc(u, i)+'" alt="">';
 const IMG_CARTE = 'images-app-alaq/mysteres/carte/';
 const IMG_VENIR = () => 'images-app-alaq/mysteres/indices/venir.webp';
 const venirHTML = u => '<div class="lm-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><img class="lm-venir-img" src="'+IMG_VENIR()+'" alt=""></div>';
 CARTE.cfg.objBase = DV.base; CARTE.cfg.policesBase = 'polices/'; CARTE.cfg.images = IMG_CARTE; CARTE.cfg.cssUrl = 'mysteres/carte.css';       // la carte vit ici dans l'app : ses images et ses polices ont d'autres adresses que dans sa préview
-const IBULLE = 7;                               // la bulle est en DEUX couches : l'arc arrière SOUS la natte, le dôme et l'arc avant PAR-DESSUS
 
 /* ——— le récit : des DIAPOS (une image, l'arabe du hadith, sa traduction), coupées ENTRE deux phrases du hadith ; les images retouchées (ombre plus petite, porte en arche) sont les par défaut ——— */
 const RECIT = { 0: DV.recit };
+if(M2) RECIT[1] = M2.recit;
 const IMAGES_RECIT = () => 'images-app-alaq/mysteres/recit-1/';
+const imagesDe = u => u === 0 ? IMAGES_RECIT() : RECIT[u].base_images;
 const DUREE_DIAPO = d => d.voix ? Math.round(d.voix.duree * 1000) + 1400 : 4500 + d.ar.length * 28;     // avec la voix : sa durée + 1,4 s de souffle ; sans : le temps de lire (6 à 9 s)
 /* la voix de Sara : une prise = une clé de SONS (son.js) ; rien n'est assemblé à la lecture. Une diapo peut avoir PLUSIEURS parties, sur le même élément audio :
    la 16 = Sara, le verset d'al-Ḥuṣarī STREAMÉ (jamais copié : son adresse est dans la donnée, coupé à `de` + `duree`), Sara. Les horaires des cases sont sur la ligne du temps de la diapo entière. */
@@ -189,7 +196,7 @@ let sel = null, shot = 0, playing = false, restant = 6000, debut = 0, timer = nu
 /* ——— les neuf petits carrés : un contour pointillé, serré ; l'image de l'indice quand il est débloqué ——— */
 function carres(u, cls){
   const a = rec(u);
-  return '<span class="lm7-neuf'+(cls ? ' '+cls : '')+'" aria-hidden="true">'+OBJ.map((o, i) => '<span class="lm7-c'+(a[i] ? ' on' : '')+'">'+(a[i] ? objImg(i) : '')+'</span>').join('')+'</span>';
+  return '<span class="lm7-neuf'+(cls ? ' '+cls : '')+'" aria-hidden="true">'+SC(u).obj.map((o, i) => '<span class="lm7-c'+(a[i] ? ' on' : '')+'">'+(a[i] ? objImg(u, i) : '')+'</span>').join('')+'</span>';
 }
 
 /* ——— les morceaux d'écran ——— */
@@ -232,36 +239,37 @@ function bandeauIslam(){
 }
 
 /* ——— la scène : le DÉCOR vide, les emplacements en pointillé (la silhouette de l'objet), les objets posés ——— */
-const posOf = id => DV.positions[id];
-const stylePos = id => { const p = posOf(id); return 'left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%'; };
-const hauteurPct = id => { const e = DV.emplacements[id], p = posOf(id); return p[2] * 0.8 * e.h / e.w; };     // la scène est un 4:5 : 1 % de large = 0,8 % de haut
-function slot(o, cls){
-  const e = DV.emplacements[o.id], p = posOf(o.id);
-  return '<svg class="lm5-slot'+(cls || '')+'" data-slot="'+o.id+'" viewBox="0 0 '+e.w+' '+e.h+'" preserveAspectRatio="none" aria-hidden="true" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+hauteurPct(o.id)+'%"><path d="'+e.d+'"/></svg>';
+const posOf = (u, id) => SC(u).positions[id];
+const stylePos = (u, id) => { const p = posOf(u, id); return 'left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%'; };
+const hauteurPct = (u, id) => { const e = SC(u).emplacements[id], p = posOf(u, id); return p[2] * 0.8 * e.h / e.w; };     // la scène est un 4:5 : 1 % de large = 0,8 % de haut
+function slot(u, o, cls){
+  const e = SC(u).emplacements[o.id], p = posOf(u, o.id);
+  return '<svg class="lm5-slot'+(cls || '')+'" data-slot="'+o.id+'" viewBox="0 0 '+e.w+' '+e.h+'" preserveAspectRatio="none" aria-hidden="true" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+hauteurPct(u, o.id)+'%"><path d="'+e.d+'"/></svg>';
 }
 function scene(u, mode){
-  if(mode === 'cover') return '<div class="lm-scene lm5 is-complete" role="img" aria-label="La couverture de l’histoire"><img class="lm5-couv" src="'+DV.base+'couverture-v3.webp" alt=""></div>';
+  if(mode === 'cover') return '<div class="lm-scene lm5 is-complete" role="img" aria-label="La couverture de l’histoire"><img class="lm5-couv" src="'+SC(u).base+SC(u).couverture+'.webp" alt=""></div>';
   const pk = poses(u), assembly = mode === 'assembly';
-  let h = '<div class="lm-scene lm5" id="lm5Scene" role="group" aria-label="Scène illustrée : la cour de nuit, avec les emplacements des indices"><img class="lm5-decor" src="'+DV.base+'decor.webp" alt="">';
-  if(pk[IBULLE]) h += '<img class="lm5-obj lm5-dos" src="'+DV.base+'bulle-dos-forte.webp" alt="" style="'+stylePos('bulle')+'">';       // l'arc arrière : SOUS la natte
-  OBJ.forEach((o, i) => {
-    if(pk[i]) h += '<img class="lm5-obj'+(i === IBULLE ? ' lm5-avant' : '')+'" src="'+DV.base+(i === IBULLE ? 'bulle-avant-forte' : o.id)+'.webp" alt="" style="'+stylePos(o.id)+'">';
-    else if(assembly) h += slot(o, sel === i ? ' pret' : '');
+  let h = '<div class="lm-scene lm5" id="lm5Scene" role="group" aria-label="Scène illustrée : '+SC(u).lieu+', avec les emplacements des indices"><img class="lm5-decor" src="'+SC(u).base+'decor.webp" alt="">';
+  const ib = SC(u).bulle;
+  if(ib >= 0 && pk[ib]) h += '<img class="lm5-obj lm5-dos" src="'+SC(u).base+'bulle-dos-forte.webp" alt="" style="'+stylePos(u, 'bulle')+'">';       // l'arc arrière : SOUS la natte
+  SC(u).obj.forEach((o, i) => {
+    if(pk[i]) h += '<img class="lm5-obj'+(i === ib ? ' lm5-avant' : '')+'" src="'+SC(u).base+(i === ib ? 'bulle-avant-forte' : o.id)+'.webp" alt="" style="'+stylePos(u, o.id)+'">';
+    else if(assembly) h += slot(u, o, sel === i ? ' pret' : '');
   });
   return h + '</div>';
 }
 function inventaire(u){
   /* seuls les objets À PLACER sont dans le casier (jamais de bande qui défile : un doigt qui tire un objet en diagonale ne doit pas faire défiler la page) ; les emplacements encore vides de la scène disent ce qui reste à gagner */
-  const r = rec(u), p = poses(u), liste = OBJ.map((o, i) => i).filter(i => r[i] && !p[i]);
+  const r = rec(u), p = poses(u), liste = SC(u).obj.map((o, i) => i).filter(i => r[i] && !p[i]);
   if(!liste.length) return '';
   return '<div class="lm-inv" role="group" aria-label="Les indices à placer">'+liste.map(i => {
-    const o = OBJ[i];
-    return '<button class="lm-o dispo" data-lm="choisir:'+i+'" aria-pressed="'+(sel===i)+'" aria-label="Indice '+(i+1)+' : '+esc(o.nom)+', à placer" data-i="'+i+'">'+objImg(i)+'</button>';
+    const o = objDe(u, i);
+    return '<button class="lm-o dispo" data-lm="choisir:'+i+'" aria-pressed="'+(sel===i)+'" aria-label="Indice '+(i+1)+' : '+esc(o.nom)+', à placer" data-i="'+i+'">'+objImg(u, i)+'</button>';
   }).join('')+'</div>';
 }
 function ficheHTML(u){
   const R = RECIT[u];
-  return '<article class="lm-fiche"><div class="lm-fiche-img">'+scene(u, 'cover')+'</div><div class="lm-fiche-t"><p class="lm-eyebrow">Unité '+UNITS[u].no+'</p><h3>'+esc(R.titre)+'</h3><p>'+esc(R.narrateur)+'</p><p class="lm5-src">'+esc(typo(R.source))+'</p></div></article>';
+  return '<article class="lm-fiche"><div class="lm-fiche-img">'+scene(u, 'cover')+'</div><div class="lm-fiche-t"><p class="lm-eyebrow">Unité '+UNITS[u].no+'</p><h3>'+esc(R.titre)+'</h3><p>'+esc(R.narrateur)+'</p><p class="lm5-src">'+esc(typo(R.source))+'</p></div></article>'+(R.morale ? '<p class="lm5-morale">'+esc(R.morale)+(R.attribution ? '<span class="lm5-attr">'+esc(R.attribution)+'</span>' : '')+'</p>' : '');
 }
 const entete = () => '<button class="lm-back" data-lm="retour" aria-label="Retour à '+(LBL[P.depuis] || 'Profil')+'">'+(LBL[P.depuis] || 'Profil')+'</button>';
 
@@ -370,7 +378,7 @@ function pageCollection(){
   if(!cartes.length && !P.recitBonus && !halte){
     h += '<div class="lm-vide"><span class="lm-m lm5-vm">'+masc(88, true)+'</span><p>Ta scène deviendra ta première carte.</p><button class="lm-sec" data-lm="onglet:indices">Voir mes indices</button></div>';
   }
-  h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile" data-lm="film-revoir:'+u+'" aria-label="Revoir l’histoire : '+esc(RECIT[u].titre)+'"><img class="lm7-couv" src="'+DV.base+'couverture-v3.webp" alt="">'+titreSur(RECIT[u].titre)+'</button>').join('')+
+  h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile" data-lm="film-revoir:'+u+'" aria-label="Revoir l’histoire : '+esc(RECIT[u].titre)+'"><img class="lm7-couv" src="'+SC(u).base+SC(u).couverture+'.webp" alt="">'+titreSur(RECIT[u].titre)+'</button>').join('')+
     (halte ? '<button class="lm7-tuile" data-lm="halte" aria-label="Revoir la halte : La porte de la naissance"><img class="lm7-couv" src="images-app-alaq/recit-naissance/0.1.jpg" alt="">'+titreSur('La porte de la naissance')+'</button>' : '')+
     (P.recitBonus ? '<button class="lm7-tuile lm7-tuile-livre" data-lm="bientot" aria-label="'+esc(BONUS.titre)+'">'+LIVRE+'</button>' : '')+
     venir.map(u => '<div class="lm7-tuile lm7-tuile-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><img class="lm7-couv" src="'+IMG_VENIR()+'" alt=""><span class="lm-venir-leg"><b>'+UNITS[u].no+'</b><i>À venir</i></span></div>').join('')+'</div>';
@@ -482,7 +490,7 @@ function contenuPopup(q){
   }
   if(q.type === 'zoom'){
     const u = +q.id;
-    return {label:'Unité ' + UNITS[u].no + ' : les neuf indices', html:'<h2 class="lm7-pop-t">Unité '+UNITS[u].no+'</h2><div class="lm7-tab33">'+OBJ.map((o, i) => '<span class="lm7-case"><img src="'+objSrc(o)+'" alt="'+esc(o.nom)+'"></span>').join('')+'</div>'+(RECIT[u] ? '<button class="cta lm7-pop-cta" data-lm="film-revoir:'+u+'">VOIR L’HISTOIRE</button>' : '')};
+    return {label:'Unité ' + UNITS[u].no + ' : les neuf indices', html:'<h2 class="lm7-pop-t">Unité '+UNITS[u].no+'</h2><div class="lm7-tab33">'+SC(u).obj.map((o, i) => '<span class="lm7-case"><img src="'+objSrc(u, i)+'" alt="'+esc(o.nom)+'"></span>').join('')+'</div>'+(RECIT[u] ? '<button class="cta lm7-pop-cta" data-lm="film-revoir:'+u+'">VOIR L’HISTOIRE</button>' : '')};
   }
   if(q.type === 'partage') return {label:'Partager ma carte', html:'<h2 class="lm7-pop-t">Partager ma carte</h2><img class="lm9-apercu" id="lm9Img" alt="Aperçu de l’image qui serait partagée"><p class="lm9-txt" id="lm9Txt">'+esc(derniereCarte ? CARTE.texte(derniereCarte) : '')+'</p><div class="lm9-actions"><button class="cta lm7-pop-cta" data-lm="partage-envoi">Envoyer…</button><a class="lm-sec lm9-creme" id="lm9Dl" download="carte-alaq.png" href="#">Enregistrer l’image</a><button class="lm-sec lm9-creme" data-lm="partage-copie">Copier le texte</button></div><p class="lm9-msg" id="lm9Msg" role="status" aria-live="polite"></p>'};
   if(q.type === 'bientot') return {label:BONUS.titre, html:'<span class="lm7-pop-livre">'+LIVRE+'</span><h2 class="lm7-pop-t">'+esc(BONUS.titre)+'</h2><p class="lm7-pop-d">'+esc(BONUS.qui)+' · bientôt dans l’app.</p>'};
@@ -586,12 +594,12 @@ function rerendre(){
 /* ——— poser les objets ——— */
 function poser(k){
   const u = uniteEnCours(); if(!rec(u)[k] || poses(u)[k]) return;
-  poses(u)[k] = true; sel = null; rerendre(); annonce('Indice déposé : ' + OBJ[k].nom + '. ' + cnt(poses(u)) + ' sur 9.');
+  poses(u)[k] = true; sel = null; rerendre(); annonce('Indice déposé : ' + objDe(u, k).nom + '. ' + cnt(poses(u)) + ' sur 9.');
   if(cnt(poses(u)) === NB && RECIT[u] && !P.collectees[u]) setTimeout(() => lancerFilm(u), 900);   // le dernier placement déclenche l'histoire
 }
 /* « sur son emplacement » : dans sa boîte élargie d'un quart, et au moins à 7 % de la largeur du centre (la lanterne ne fait que 5 %) */
-function zone(k, px, py){
-  const p = posOf(OBJ[k].id), mx = Math.max(p[2] * 0.5 * 1.25, 7), my = Math.max(hauteurPct(OBJ[k].id) * 0.5 * 1.25, 7 * 0.8);
+function zone(u, k, px, py){
+  const id = objDe(u, k).id, p = posOf(u, id), mx = Math.max(p[2] * 0.5 * 1.25, 7), my = Math.max(hauteurPct(u, id) * 0.5 * 1.25, 7 * 0.8);
   return Math.abs(px - p[0]) <= mx && Math.abs(py - p[1]) <= my;
 }
 const pct = (e, sc) => { const r = sc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; };
@@ -602,7 +610,7 @@ let drag = null, apresDrag = false;
 function leverDoigt(e){ return e.clientY - (drag && drag.t === 'touch' ? 46 : 0); }
 D.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('.lm-o.dispo'); if(!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  drag = {i:+b.dataset.i, b, x0:e.clientX, y0:e.clientY, actif:false, clone:null, t:e.pointerType};
+  drag = {u:uniteEnCours(), i:+b.dataset.i, b, x0:e.clientX, y0:e.clientY, actif:false, clone:null, t:e.pointerType};
 });
 D.addEventListener('pointermove', e => {
   if(!drag) return;
@@ -610,13 +618,13 @@ D.addEventListener('pointermove', e => {
   if(!drag.actif){
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if(dx * dx + dy * dy < 49) return;
     const r = sc.getBoundingClientRect(), c = D.createElement('img');
-    c.className = 'lm5-glisse'; c.alt = ''; c.src = objSrc(OBJ[drag.i]); c.style.width = Math.max(44, posOf(OBJ[drag.i].id)[2] / 100 * r.width) + 'px';
+    c.className = 'lm5-glisse'; c.alt = ''; c.src = objSrc(drag.u, drag.i); c.style.width = Math.max(44, posOf(drag.u, objDe(drag.u, drag.i).id)[2] / 100 * r.width) + 'px';
     D.body.appendChild(c); drag.clone = c; drag.actif = true; sel = drag.i; drag.br = drag.b.getBoundingClientRect();
-    const s = sc.querySelector('.lm5-slot[data-slot="'+OBJ[drag.i].id+'"]'); if(s) s.classList.add('pret');
+    const s = sc.querySelector('.lm5-slot[data-slot="'+objDe(drag.u, drag.i).id+'"]'); if(s) s.classList.add('pret');
   }
   const y = leverDoigt(e); drag.clone.style.left = e.clientX + 'px'; drag.clone.style.top = y + 'px';
-  const q = pct({clientX:e.clientX, clientY:y}, sc), s = sc.querySelector('.lm5-slot[data-slot="'+OBJ[drag.i].id+'"]');
-  if(s) s.classList.toggle('cible', zone(drag.i, q[0], q[1]));
+  const q = pct({clientX:e.clientX, clientY:y}, sc), s = sc.querySelector('.lm5-slot[data-slot="'+objDe(drag.u, drag.i).id+'"]');
+  if(s) s.classList.toggle('cible', zone(drag.u, drag.i, q[0], q[1]));
   e.preventDefault();
 }, {passive:false});
 function finDrag(e, annule){
@@ -625,8 +633,8 @@ function finDrag(e, annule){
   apresDrag = true; setTimeout(() => { apresDrag = false; }, 60);               // le clic qui suit un vrai glisser ne doit rien faire
   const sc = sceneDeLaPage(); d.clone.classList.add('vole');
   const q = sc && !annule ? pct({clientX:e.clientX, clientY:e.clientY - (d.t === 'touch' ? 46 : 0)}, sc) : null;
-  if(sc && q && zone(d.i, q[0], q[1])){
-    const r = sc.getBoundingClientRect(), p = posOf(OBJ[d.i].id);
+  if(sc && q && zone(d.u, d.i, q[0], q[1])){
+    const r = sc.getBoundingClientRect(), p = posOf(d.u, objDe(d.u, d.i).id);
     d.clone.style.left = (r.left + p[0] / 100 * r.width) + 'px'; d.clone.style.top = (r.top + p[1] / 100 * r.height) + 'px'; d.clone.style.width = (p[2] / 100 * r.width) + 'px';
     setTimeout(() => { d.clone.remove(); poser(d.i); }, 200);
   } else {
@@ -697,7 +705,7 @@ function reglerFilm(){
 }
 function filmHTML(u){
   const R = RECIT[u], d = R.slides[shot];
-  const imgs = R.images.map(n => '<img class="lm5-plan'+(n === d.img ? ' on' : '')+'" data-img="'+n+'" src="'+IMAGES_RECIT()+n+'.webp" alt="">').join('');
+  const imgs = R.images.map(n => '<img class="lm5-plan'+(n === d.img ? ' on' : '')+'" data-img="'+n+'" src="'+imagesDe(u)+n+'.webp" alt="">').join('');
   return '<div class="lm7-prog" aria-hidden="true"><i id="lmProg" style="width:'+Math.round((shot+1)/R.slides.length*100)+'%"></i></div><button class="lm-x" data-lm="fermer-film" aria-label="Fermer">✕</button><label class="lm7-fr-opt"><input type="checkbox" id="lmFr"'+(P.frSous ? ' checked' : '')+'><span>FR</span></label>'+
     '<div class="lm5-film'+(playing ? '' : ' is-paused')+'" id="lm5Film" data-lm="pause">'+imgs+'</div>'+
     '<p class="lm-pas" id="lmPas">'+(shot+1)+'/'+R.slides.length+'</p><div class="lm7-sub" id="lmLegende" aria-live="polite">'+sousTitres(d)+'</div>'+
@@ -833,7 +841,7 @@ function ouvrirIndices(u){
   const e = ecran('lmIndices', 'finish'), a = rec(u), n = cnt(a);
   let h = '<button class="lm7-fermer" data-lm="indices-fermer" aria-label="Fermer">✕</button><p class="lm-eyebrow">'+titre()+'</p>';
   if(!RECIT[u]) h += '<h2 class="bn-titre">Mystère à venir</h2>' + venirHTML(u);
-  else h += '<div class="lm-gros">'+n+'</div><h2 class="bn-titre" style="margin-top:0!important">'+(n > 1 ? 'indices' : 'indice')+' déjà à toi</h2><div class="lm-minis lm-minis-resume" aria-hidden="true">'+a.map((on, k) => '<span class="lm-mini'+(on ? ' on' : '')+'">'+(on ? objImg(k) : '')+'</span>').join('')+'</div>'
+  else h += '<div class="lm-gros">'+n+'</div><h2 class="bn-titre" style="margin-top:0!important">'+(n > 1 ? 'indices' : 'indice')+' déjà à toi</h2><div class="lm-minis lm-minis-resume" aria-hidden="true">'+a.map((on, k) => '<span class="lm-mini'+(on ? ' on' : '')+'">'+(on ? objImg(u, k) : '')+'</span>').join('')+'</div>'
     + (P.collectees[u] ? '<button class="cta bn-cta" data-lm="indices-film:'+u+'">VOIR L’HISTOIRE</button>' : n ? '<button class="cta bn-cta" data-lm="indices-placer:'+u+'">LES PLACER</button>' : '');
   e.innerHTML = h; e.classList.add('on');
   let b = e.querySelector('.cta'); if(!b){ e.setAttribute('tabindex', '-1'); b = e; }      // sans bouton d'action, le focus va à l'écran : aucun anneau sur la croix
@@ -855,11 +863,11 @@ function guet(){
   const d = dus(); if(!d.length) return;
   const e = ecran('lmObjetNeuf', 'finish');
   if(d.length > 1){
-    e.innerHTML = '<p class="lm-eyebrow">'+titre()+'</p><div class="lm-gros">'+d.length+'</div><h2 class="bn-titre" style="margin-top:0!important">indices déjà à toi</h2><div class="lm-minis lm-minis-resume" aria-hidden="true">'+d.map(o => '<span class="lm-mini on">'+objImg(o.k)+'</span>').join('')+'</div><button class="cta bn-cta" data-lm="objet-ok-tous">CONTINUER</button><button class="lm-lien" data-lm="objet-placer-tous">Les placer</button>';
+    e.innerHTML = '<p class="lm-eyebrow">'+titre()+'</p><div class="lm-gros">'+d.length+'</div><h2 class="bn-titre" style="margin-top:0!important">indices déjà à toi</h2><div class="lm-minis lm-minis-resume" aria-hidden="true">'+d.map(o => '<span class="lm-mini on">'+objImg(o.u, o.k)+'</span>').join('')+'</div><button class="cta bn-cta" data-lm="objet-ok-tous">CONTINUER</button><button class="lm-lien" data-lm="objet-placer-tous">Les placer</button>';
     montre(e);
   } else {
     const {u, k} = d[0];
-    e.innerHTML = '<div class="bn-lab">Nouvel indice</div><div class="succ-big bn-img pop">'+objImg(k)+'</div><h2 class="bn-titre">'+cnt(rec(u))+'/9</h2><button class="cta bn-cta" data-lm="objet-ok:'+u+':'+k+'">CONTINUER</button><button class="lm-lien" data-lm="objet-placer:'+u+':'+k+'">Le placer</button>';
+    e.innerHTML = '<div class="bn-lab">Nouvel indice</div><div class="succ-big bn-img pop">'+objImg(u, k)+'</div><h2 class="bn-titre">'+cnt(rec(u))+'/9</h2><button class="cta bn-cta" data-lm="objet-ok:'+u+':'+k+'">CONTINUER</button><button class="lm-lien" data-lm="objet-placer:'+u+':'+k+'">Le placer</button>';
     montre(e); try{ confettiBurst(); }catch(x){}
   }
 }
@@ -923,7 +931,7 @@ D.addEventListener('click', e => {
   /* un objet choisi se dépose en touchant son emplacement en pointillé ; ailleurs sur la scène : il est reposé */
   if(!b && sel !== null){
     const sc = e.target.closest('#lm5Scene');
-    if(sc){ const q = pct(e, sc); if(zone(sel, q[0], q[1])) poser(sel); else { sel = null; rerendre(); annonce('Pas ici : cherche la silhouette en pointillé de cet indice.'); } return; }
+    if(sc){ const q = pct(e, sc); if(zone(uniteEnCours(), sel, q[0], q[1])) poser(sel); else { sel = null; rerendre(); annonce('Pas ici : cherche la silhouette en pointillé de cet indice.'); } return; }
   }
   if(!b || b.disabled) return;
   const [a, x, y] = b.dataset.lm.split(':'); agir(a, x, y);
