@@ -142,7 +142,7 @@ const SONS_ECRITS={
   'عُلَمَاءُ':'mot-oulama',
   'أَمْرٌ':'mot-amr',
   'رَبِيعٌ':'mot-rabi',
-  'عُمْرٌ':'mot-umr',
+  'عُمُرٌ':'mot-umur',
   'a':'voyelle-a',
   'i':'voyelle-i',
   'ou':'voyelle-ou',

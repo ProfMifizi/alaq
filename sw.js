@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v324-2026-11-30';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v326-2026-12-01';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -453,6 +453,7 @@ const AUDIOS=[
 "audios-app-alaq/mot-ayn.mp3",
 "audios-app-alaq/mot-aynul-himar.mp3",
 "audios-app-alaq/mot-bab.mp3",
+"audios-app-alaq/mot-umurul-bint.mp3",
 "audios-app-alaq/mot-babu-albayti-alkabiru.mp3",
 "audios-app-alaq/mot-babu-baytiki.mp3",
 "audios-app-alaq/mot-babul-bayt.mp3",
@@ -683,8 +684,7 @@ const AUDIOS=[
 "audios-app-alaq/mot-uhibbu.mp3",
 "audios-app-alaq/mot-umm.mp3",
 "audios-app-alaq/mot-ummuna.mp3",
-"audios-app-alaq/mot-umr.mp3",
-"audios-app-alaq/mot-umrul-bint.mp3",
+"audios-app-alaq/mot-umur.mp3",
 "audios-app-alaq/mot-uqad.mp3",
 "audios-app-alaq/mot-wa-iyyaka.mp3",
 "audios-app-alaq/mot-walad.mp3",

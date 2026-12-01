@@ -836,7 +836,7 @@ var EXAM_TYPES=['sens','dictee','son','ecrire','corrige'];
 var EXAM_MOTS_ECARTES=[];
 var EXAM_ECRANS=[12,12,16,16,20,20,20];
 /* réutilisés dans les leçons de grammaire (unités 8 à 11) : tirés d'abord pour « écris » et « corrige » */
-var EXAM_PRIORITE='mot-lin mot-yawm mot-umm mot-rabb mot-ayn mot-bab mot-alamoun mot-umr mot-din mot-iyyaka mot-naabudu mot-annas mot-maalik mot-bismi mot-alhamdu nom-arrahman-v2 nom-arrahim-v2 mot-sirat mot-mustaqim mot-nastain mot-anamta mot-ghayr mot-allah mot-ihdina mot-alladhina mot-alayhim mot-almaghdoubou mot-addalloun'.split(' ');
+var EXAM_PRIORITE='mot-lin mot-yawm mot-umm mot-rabb mot-ayn mot-bab mot-alamoun mot-umur mot-din mot-iyyaka mot-naabudu mot-annas mot-maalik mot-bismi mot-alhamdu nom-arrahman-v2 nom-arrahim-v2 mot-sirat mot-mustaqim mot-nastain mot-anamta mot-ghayr mot-allah mot-ihdina mot-alladhina mot-alayhim mot-almaghdoubou mot-addalloun'.split(' ');
 /* désignent Allah ou s'adressent à Lui : jamais écrits faux, ni cible ni leurre de « Que veut dire ce mot ? » */
 var EXAM_SACRES='mot-rabb mot-iyyaka mot-maalik mot-malik nom-arrahman-v2 nom-arrahim-v2 mot-ahad mot-anamta mot-assamad mot-allah mot-ihdina mot-huwa mot-ilah'.split(' ');
 /* UNE graphie fautive par mot, relue par le vérificateur d'arabe : [la forme, ce qui y est faux] — elle se MONTRE, jamais ne s'entend */
