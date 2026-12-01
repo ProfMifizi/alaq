@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v326-2026-12-01';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v327-2026-12-01';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -70,7 +70,7 @@ const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques so
 "images-app-alaq/mysteres/indices/porte.webp",
 "images-app-alaq/mysteres/indices/sacs.webp",
 "images-app-alaq/mysteres/indices/sandales.webp",
-"images-app-alaq/mysteres/indices/venir.webp",
+"images-app-alaq/mysteres/indices/venir-v2.webp",
 "images-app-alaq/mysteres/indices-2/abri.webp",
 "images-app-alaq/mysteres/indices-2/bol.webp",
 "images-app-alaq/mysteres/indices-2/couverture.webp",

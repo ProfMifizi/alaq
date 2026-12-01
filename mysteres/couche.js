@@ -65,7 +65,7 @@ const objDe = (u, i) => SC(u).obj[i];
 const objSrc = (u, i) => SC(u).base + (i === SC(u).bulle ? 'bulle-icone' : objDe(u, i).id) + '.webp';
 const objImg = (u, i) => '<img src="'+objSrc(u, i)+'" alt="">';
 const IMG_CARTE = 'images-app-alaq/mysteres/carte/';
-const IMG_VENIR = () => 'images-app-alaq/mysteres/indices/venir.webp';
+const IMG_VENIR = () => 'images-app-alaq/mysteres/indices/venir-v2.webp';
 const venirHTML = u => '<div class="lm-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><img class="lm-venir-img" src="'+IMG_VENIR()+'" alt=""></div>';
 CARTE.cfg.objBase = DV.base; CARTE.cfg.policesBase = 'polices/'; CARTE.cfg.images = IMG_CARTE; CARTE.cfg.cssUrl = 'mysteres/carte.css';       // la carte vit ici dans l'app : ses images et ses polices ont d'autres adresses que dans sa préview
 
