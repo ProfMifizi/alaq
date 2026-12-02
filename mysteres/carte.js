@@ -187,7 +187,7 @@ var ZONES = {
   niveau: [112, 136, 160, 140, 120, 80, 1, 900], prenom: [515, 128, 480, 110, 100, 40, 1, 900],
   sourate: [512, 215, 480, 54, 34, 18, 1, 800], parcours: [512, 284, 660, 56, 34, 18, 1, 800],
   rang: [512, 1074, 510, 80, 62, 38, 1, 900], phrase: [512, 1204.5, 680, 143, 46, 30, 3, 800],
-  grainesNom: [315, 1353, 318, 30, 25, 25, 1, 900], graines: [315, 1397, 318, 78, 68, 24, 1, 900],
+  joursNom: [315, 1353, 318, 30, 25, 25, 1, 900], jours: [315, 1397, 318, 78, 68, 24, 1, 900],
   motsNom: [805, 1353, 322, 30, 25, 25, 1, 900], mots: [805, 1397, 322, 78, 68, 24, 1, 900],
   adresse: [512, 1481, 470, 58, 40, 40, 1, 800]
 };
@@ -233,7 +233,8 @@ function contenu(E){
   return {
     niveau: String(i + 1), prenom: String(E.nom || 'Toi').trim() || 'Toi', sourate: 'Sourate : ' + E.sourate,
     parcours: 'unité ' + E.unite + ' • disque ' + E.lecon + ' (dars ' + E.lecon + ')',
-    rang: s.tr.toLocaleUpperCase('fr-FR'), phrase: phrase, grainesNom: 'GRAINES', graines: nb(E.graines),
+    rang: s.tr.toLocaleUpperCase('fr-FR'), phrase: phrase,
+    joursNom: E.epi > 1 ? 'JOURS D’AFFILÉE' : 'JOUR D’AFFILÉE', jours: nb(E.epi),   // la série EN COURS (Myriam, 02/12), pas le record
     motsNom: 'MOTS ACQUIS', mots: nb(E.mots), adresse: 'alaq.fr'
   };
 }
@@ -247,7 +248,7 @@ function blocs(E){
     return b;
   });
 }
-function fond(E){ return IMG + 'level-' + (E.station + 1) + '.webp'; }
+function fond(E){ return IMG + 'level-' + (E.station + 1) + '-v2.webp'; }   // nom neuf à chaque fond changé : le téléphone garde une image sous son nom
 function dessin(E){
   return '<svg viewBox="0 0 ' + L + ' ' + H + '" aria-hidden="true" focusable="false" style="display:block;width:100%;height:auto;letter-spacing:normal;text-transform:none">'
     + '<image href="' + fond(E) + '" width="' + L + '" height="' + H + '"/>'
@@ -259,7 +260,7 @@ function dessin(E){
 function libelle(E){
   var c = contenu(E), s = window.CARTE_STATIONS[E.station];
   return 'Carte de ' + c.prenom + ' : niveau ' + c.niveau + ', ' + s.tr + '. ' + c.sourate + ', unité ' + E.unite + ', disque ' + E.lecon + '. '
-    + c.graines + ' graines, ' + c.mots + ' mots acquis. ' + c.phrase;
+    + c.jours + ' ' + c.joursNom.toLocaleLowerCase('fr-FR') + ', ' + c.mots + ' mots acquis. ' + c.phrase;
 }
 /* les mesures sont justes une fois Nunito chargée (les accents « ā », « ṣ » viennent d'un second fichier) */
 function polices(E){

@@ -48,7 +48,7 @@
 <div class="topbar">
   <div class="brand" id="brand"><img class="blogo" id="blogo" alt="ALAQ" src="icone-alaq-192.png"></div>
   <div class="stats">
-    <div class="stat"><img class="tbic" data-ico="tb-epi" src="images-app-alaq/icone-tb-epi-v1.png" alt=""> <span id="st-streak">0</span></div>
+    <div class="stat"><img class="tbic" data-ico="tb-epi" src="images-app-alaq/icone-tb-epi-v2.png" alt=""> <span id="st-streak">0</span></div>
     <div class="stat" onclick="showHearts()" style="cursor:pointer" role="button" tabindex="0" aria-label="Tes Qatarāt"><img class="tbic" data-ico="tb-coeur" src="images-app-alaq/icone-tb-goutte-v1.png" alt=""> <span id="st-hearts">7</span></div>
     <div class="stat" onclick="showRank()" style="cursor:pointer;display:flex;align-items:center"><span id="st-lamp" style="display:flex"></span></div>
   </div>

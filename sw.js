@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v327-2026-12-01';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v328-2026-12-02';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -34,13 +34,13 @@ const COEUR=new Set(CORE.filter(u=>u!=='.'&&u!=='index.html').map(u=>new URL(u,s
 const RACINE_SW=new URL('.',self.location.href).pathname;   // '/' en prod, '/dist/' ou '/alaq-vercel-static/' en local
 const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques sont vides
 /* la carte du profil et la Boutique (Myriam, 26/11 : « range les images ») */
-"images-app-alaq/mysteres/carte-manga/level-1.webp",
-"images-app-alaq/mysteres/carte-manga/level-2.webp",
-"images-app-alaq/mysteres/carte-manga/level-3.webp",
-"images-app-alaq/mysteres/carte-manga/level-4.webp",
-"images-app-alaq/mysteres/carte-manga/level-5.webp",
-"images-app-alaq/mysteres/carte-manga/level-6.webp",
-"images-app-alaq/mysteres/carte-manga/level-7.webp",
+"images-app-alaq/mysteres/carte-manga/level-1-v2.webp",
+"images-app-alaq/mysteres/carte-manga/level-2-v2.webp",
+"images-app-alaq/mysteres/carte-manga/level-3-v2.webp",
+"images-app-alaq/mysteres/carte-manga/level-4-v2.webp",
+"images-app-alaq/mysteres/carte-manga/level-5-v2.webp",
+"images-app-alaq/mysteres/carte-manga/level-6-v2.webp",
+"images-app-alaq/mysteres/carte-manga/level-7-v2.webp",
 "images-app-alaq/mysteres/carte/coin-epi.webp",
 "images-app-alaq/mysteres/carte/etiquette-vide.webp",
 "images-app-alaq/mysteres/carte/fond-aube.webp",
@@ -105,7 +105,7 @@ const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques so
 "images-app-alaq/icone-porte-v1.png",
 "images-app-alaq/icone-main-glisse-v2.png",
 "images-app-alaq/icone-ciel-dromadaire-v1.png",
-"images-app-alaq/icone-tb-epi-v1.png",
+"images-app-alaq/icone-tb-epi-v2.png",
 "images-app-alaq/epi-pousse-anime-v1.webp",
 "images-app-alaq/icone-tb-coeur-v1.png",
 "images-app-alaq/icone-loupe-v1.png",

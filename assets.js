@@ -13,7 +13,7 @@ const LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDA
    et data-ico="nom" sur les <img> statiques. ⚠️ Une image retouchée garde sa clé mais change
    de fichier (un nom déjà servi reste en cache), puis IMGV s'incrémente dans sw.js. */
 var ICONES={
-  'tb-epi':'icone-tb-epi-v1.png',
+  'tb-epi':'icone-tb-epi-v2.png',
   'tb-coeur':'icone-tb-goutte-v1.png', /* la goutte des Qatarāt ; la clé garde son ancien nom (journal : assets.js · la goutte et le puits Zamzam) */
   'loupe':'icone-loupe-v1.png',
   'oeil':'icone-oeil-v1.png',   /* l'encadré « observe » (Myriam, 15/10 : un œil, pas une loupe) */
