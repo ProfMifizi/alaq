@@ -81,7 +81,7 @@ const DUREE_DIAPO = d => d.voix ? Math.round(d.voix.duree * 1000) + 1400 : 4500 
 const voixPartiesDe = d => d.voix ? (d.voix.parties || [{ src: d.voix.src, duree: d.voix.duree }]) : [];
 Object.keys(RECIT).forEach(u => RECIT[u].slides.forEach(d => voixPartiesDe(d).forEach((p, k) => { if(p.src && typeof inscrireLeSon === 'function') inscrireLeSon('mystere:' + u + ':' + d.n + (k ? ':' + k : ''), p.src); })));
 let VOIX = null, voixDe = null;                                     // la façade de la voix (même interface qu'un élément audio) et la diapo dont elle porte la voix
-let AUD = null, vParts = [], vK = 0, vDeb = [], vVeille = 0, vFini = false;   // l'élément audio (un seul), les parties de la diapo, la partie en cours, leurs débuts, le guet du flux, la fin
+let AUD = null, vParts = [], vK = 0, vDeb = [], vVeille = 0, vFini = false, vEveil = false;   // l'élément audio (un seul), les parties de la diapo, la partie en cours, leurs débuts, le guet du flux, la fin, le silence du réveil
 const voixUrl = (d, k) => { try{ const p = voixPartiesDe(d)[k || 0]; if(!p) return null; return p.flux || (typeof urlDe === 'function' ? urlDe('mystere:' + filmU + ':' + d.n + (k ? ':' + k : '')) : null); }catch(x){ return null; } };
 function voixFacade(){
   return {
@@ -110,7 +110,7 @@ function voixLancer(k, localS){
 function voixDemarrer(d, depuisMs){
   if(!d || !d.voix) return;
   try{
-    if(!AUD){ AUD = new Audio(); AUD.preload = 'auto'; AUD.addEventListener('playing', voixPartie); AUD.addEventListener('ended', voixSuivante); AUD.addEventListener('error', voixSuivante); VOIX = voixFacade(); }
+    voixCreer(); vEveil = false;
     AUD.pause(); clearInterval(vVeille); voixDe = d; vParts = voixPartiesDe(d); vFini = false;
     let cum = 0; vDeb = vParts.map(p => { const x = cum; cum += p.duree; return x; });
     const t = Math.max(0, (depuisMs || 0) / 1000); let k = 0;
@@ -119,6 +119,15 @@ function voixDemarrer(d, depuisMs){
     const s = RECIT[filmU].slides[shot + 1]; const u2 = s && s.voix && voixUrl(s, 0);
     if(u2 && !/^https?:/.test(u2)){ const a = new Audio(); a.preload = 'auto'; a.src = u2; }   // la suivante se charge d'avance (jamais un flux)
   }catch(x){}
+}
+/* l'élément audio, créé une fois ; tant qu'il joue le silence du réveil (vEveil), ses événements ne comptent pas */
+function voixCreer(){
+  if(AUD) return;
+  AUD = new Audio(); AUD.preload = 'auto';
+  AUD.addEventListener('playing', () => { if(!vEveil) voixPartie(); });
+  AUD.addEventListener('ended', () => { if(!vEveil) voixSuivante(); });
+  AUD.addEventListener('error', () => { if(!vEveil) voixSuivante(); });
+  VOIX = voixFacade();
 }
 /* la voix démarre vraiment (après le chargement) : l'horloge de la diapo se cale sur elle, la diapo ne finit jamais AVANT sa voix */
 function voixPartie(){
@@ -154,6 +163,159 @@ function mascAnimer(d, t){
 }
 /* les soudures (espaces insécables, typographie française, jamais un mot seul en bout de diapo) sont faites UNE FOIS dans les données (outils/preparer-secrets-diya-v7.py (copie fidèle de _apercu-secrets-diya-v7/donnees.js)) ; ici : seulement la mise en page */
 const typo = t => String(t).replace(/\bal-/g, 'al\u2011').replace(/n° /g, 'n°\u00a0').replace(/Sharḥ as-sunna/g, 'Sharḥ\u00a0as\u2011sunna');    // le trait d'union insécable : « al-/Baghawī » ne se coupe plus
+
+/* ——— v22 (02/12) : le PUZZLE — les neuf indices deviennent neuf pièces (3 × 3) de la couverture ; mêmes formes pour toutes les histoires, ordre mélangé (fixe pour une histoire) ——— */
+const IMG_PUZZLE = 'images-app-alaq/mysteres/puzzle/';
+const puzzleSrc = u => IMG_PUZZLE + 'puzzle-' + (RECIT[u] ? u + 1 : 1) + '.webp';
+const PZ_W = 1080, PZ_H = 1350, PZ_CW = 360, PZ_CH = 450, PZ_S = 360, PZ_T = 0.1, PZ_K_CASIER = 0.13, PZ_MARGE_G = 112;
+/* le hasard est FIXE (une graine) : les formes ne changent jamais d'un appareil à l'autre ni d'une histoire à l'autre */
+function pzAlea(a){ return function(){ let t = a += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pzArrondi = v => Math.round(v * 10) / 10;
+/* un bord à tenon (le dessin du générateur de puzzle de Draradech) : dix points, trois courbes ; même taille de tenon sur les bords courts et longs */
+function pzBord(L, k){
+  const s = PZ_S, t = PZ_T, m = L / 2, b = k.b, c = k.c, d = k.d;
+  return [[0, 0], [.2 * L, 0], [m + (b + d) * s, (c - t) * s], [m + (b - t) * s, (t + c) * s], [m + (b - 2 * t - d) * s, (3 * t + c) * s], [m + (b + 2 * t - d) * s, (3 * t + c) * s], [m + (b + t) * s, (t + c) * s], [m + (b + d) * s, (c - t) * s], [.8 * L, 0], [L, 0]];
+}
+const PZ_BORDS = (function(){
+  const r = pzAlea(20261202), j = () => (r() * 2 - 1) * 0.04, k = () => ({b:j(), c:j(), d:j()});
+  const H = [0, 1].map(y => [0, 1, 2].map(x => { const sg = (y + x) % 2 ? 1 : -1; return pzBord(PZ_CW, k()).map(([a, w]) => [x * PZ_CW + a, (y + 1) * PZ_CH + w * sg]); }));
+  const V = [0, 1, 2].map(y => [0, 1].map(x => { const sg = (y + x) % 2 ? -1 : 1; return pzBord(PZ_CH, k()).map(([a, w]) => [(x + 1) * PZ_CW + w * sg, y * PZ_CH + a]); }));
+  return {H, V};
+})();
+/* le contour d'une pièce, dans le sens des aiguilles d'une montre : un bord droit au bord de l'image, un bord à tenon partagé avec la voisine ailleurs */
+function pzSegments(p){
+  const r = Math.floor(p / 3), c = p % 3, x0 = c * PZ_CW, y0 = r * PZ_CH, x1 = x0 + PZ_CW, y1 = y0 + PZ_CH, segs = [];
+  const bord = (pts, inv) => { const q = inv ? pts.slice().reverse() : pts; segs.push([q[0], q[1], q[2], q[3]], [q[3], q[4], q[5], q[6]], [q[6], q[7], q[8], q[9]]); };
+  const ligne = (a, b) => segs.push([a, b]);
+  if(r === 0) ligne([x0, y0], [x1, y0]); else bord(PZ_BORDS.H[r - 1][c], false);
+  if(c === 2) ligne([x1, y0], [x1, y1]); else bord(PZ_BORDS.V[r][c], false);
+  if(r === 2) ligne([x1, y1], [x0, y1]); else bord(PZ_BORDS.H[r][c], true);
+  if(c === 0) ligne([x0, y1], [x0, y0]); else bord(PZ_BORDS.V[r][c - 1], true);
+  return segs;
+}
+function pzChemin(p){
+  const segs = pzSegments(p), f = q => pzArrondi(q[0]) + ' ' + pzArrondi(q[1]);
+  return 'M' + f(segs[0][0]) + segs.map(s => s.length === 2 ? 'L' + f(s[1]) : 'C' + f(s[1]) + ' ' + f(s[2]) + ' ' + f(s[3])).join('') + 'Z';
+}
+/* la boîte d'une pièce, tenons compris (les courbes sont échantillonnées), avec 6 unités de marge pour le trait */
+function pzBoite(p){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const vu = (x, y) => { if(x < x0) x0 = x; if(y < y0) y0 = y; if(x > x1) x1 = x; if(y > y1) y1 = y; };
+  pzSegments(p).forEach(s => {
+    if(s.length === 2){ vu(s[0][0], s[0][1]); vu(s[1][0], s[1][1]); return; }
+    for(let i = 0; i <= 24; i++){ const t = i / 24, m = 1 - t, a = m * m * m, b = 3 * m * m * t, c = 3 * m * t * t, d = t * t * t; vu(a * s[0][0] + b * s[1][0] + c * s[2][0] + d * s[3][0], a * s[0][1] + b * s[1][1] + c * s[2][1] + d * s[3][1]); }
+  });
+  const x = Math.floor(x0 - 6), y = Math.floor(y0 - 6);
+  return {x, y, w: Math.ceil(x1 + 6) - x, h: Math.ceil(y1 + 6) - y};
+}
+const PZ_CHEMINS = Array.from({length:NB}, (_, p) => pzChemin(p));
+const PZ_BOITES = Array.from({length:NB}, (_, p) => pzBoite(p));
+const PZ_JOINTS = PZ_BORDS.H.flat().concat(PZ_BORDS.V.flat()).map(q => { const f = v => pzArrondi(v[0]) + ' ' + pzArrondi(v[1]); return 'M' + f(q[0]) + 'C' + f(q[1]) + ' ' + f(q[2]) + ' ' + f(q[3]) + 'C' + f(q[4]) + ' ' + f(q[5]) + ' ' + f(q[6]) + 'C' + f(q[7]) + ' ' + f(q[8]) + ' ' + f(q[9]); }).join('');
+const NOMS_PLACES = ['en haut à gauche', 'en haut au milieu', 'en haut à droite', 'au milieu à gauche', 'au centre', 'au milieu à droite', 'en bas à gauche', 'en bas au milieu', 'en bas à droite'];
+/* la leçon k donne la pièce ordre(u)[k] : un mélange FIXE par histoire (jamais d'ordre de lecture), et rien à migrer — l'état garde toujours « la k-ième reçue » */
+const ORDRES = {};
+function ordre(u){
+  if(ORDRES[u]) return ORDRES[u];
+  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = pzAlea(9001 + 131 * u);
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return (ORDRES[u] = a);
+}
+const poseesPieces = u => { const o = ordre(u), pk = poses(u), r = Array(NB).fill(false); o.forEach((p, k) => { if(pk[k]) r[p] = true; }); return r; };
+/* Myriam, 02/12 : dans les petits carrés, chaque pièce a une case TIRÉE AU HASARD par unité (jamais l'ordre de lecture, jamais le même d'une unité à l'autre) ;
+   une graine à part de celle des arrivées : la case ne dit rien de la prochaine pièce */
+const CASES = {};
+function cases(u){
+  if(CASES[u]) return CASES[u];
+  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = pzAlea(5003 + 977 * u);
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return (CASES[u] = a);
+}
+const recuesPieces = u => { const o = ordre(u), r = rec(u), x = Array(NB).fill(false); o.forEach((p, k) => { if(r[k]) x[p] = true; }); return x; };
+let pzId = 0, pzNeuve = null, pzFin = null;          // un identifiant neuf par découpe ; la pièce qui vient d'être posée et le puzzle qui vient d'être fini (le temps d'UN rendu)
+let casierHaut = 0;                                   // la hauteur du casier avant une pose : il la garde, le plateau ne remonte pas sous le doigt
+let casierFige = null;                                // les places du casier pendant qu'on pose ({u, places}) : remises à zéro avec casierHaut
+const pzRot = p => [-6, 4, -3, 7, -5, 3, -7, 5, -2][p];
+/* une pièce dessinée seule : sa découpe de la couverture, cadrée sur sa boîte ; « casier » a une taille fixe (la même échelle pour toutes) */
+function pieceSVG(u, p, mode){
+  const b = PZ_BOITES[p], id = 'lmzC' + (++pzId), src = esc(puzzleSrc(u));
+  /* « mini » (les petits carrés) : cadrée au ras de la découpe, sans la marge du trait ; « meet » la rend aussi grande que sa case le permet */
+  const m = mode === 'mini' ? 6 : 0, vw = b.w - 2 * m, vh = b.h - 2 * m;
+  const taille = mode === 'casier' ? ' width="'+Math.round(b.w * PZ_K_CASIER)+'" height="'+Math.round(b.h * PZ_K_CASIER)+'" style="--w:'+b.w+';--h:'+b.h+'"' : '';
+  /* « grande » (Nouvelle pièce) : un cadre COMMUN, centré sur la case (les tenons vont jusqu'à 104 au-delà) : le corps a toujours la même taille, au milieu de l'écran */
+  const vb = mode === 'grande' ? ((p % 3) * PZ_CW - PZ_MARGE_G)+' '+(Math.floor(p / 3) * PZ_CH - PZ_MARGE_G)+' '+(PZ_CW + 2 * PZ_MARGE_G)+' '+(PZ_CH + 2 * PZ_MARGE_G) : (b.x + m)+' '+(b.y + m)+' '+vw+' '+vh;
+  return '<svg class="lmz-pc lmz-pc-'+mode+'" viewBox="'+vb+'"'+taille+' preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><clipPath id="'+id+'"><path d="'+PZ_CHEMINS[p]+'"/></clipPath></defs><image href="'+src+'" xlink:href="'+src+'" x="0" y="0" width="'+PZ_W+'" height="'+PZ_H+'" preserveAspectRatio="none" clip-path="url(#'+id+')"/><path class="lmz-pc-l" d="'+PZ_CHEMINS[p]+'"/></svg>';
+}
+/* une pièce MANQUANTE (Myriam, 02/12) : sa forme, en marron foncé, à la place du carré pointillé ; cadrée comme une pièce gagnée */
+function pieceVide(p){
+  const b = PZ_BOITES[p], m = 6;
+  return '<svg class="lmz-pc lmz-pc-mini lmz-pc-vide" viewBox="'+(b.x + m)+' '+(b.y + m)+' '+(b.w - 2 * m)+' '+(b.h - 2 * m)+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path class="lmz-pc-f" d="'+PZ_CHEMINS[p]+'"/></svg>';
+}
+/* une case des petits carrés : la pièce gagnée, ou la forme vide */
+const caseMini = (u, p, gagnee, cls) => '<span class="'+cls+' '+(gagnee ? 'on' : 'vide')+'" data-p="'+p+'">'+(gagnee ? pieceSVG(u, p, 'mini') : pieceVide(p))+'</span>';
+/* « pièces déjà à toi » (Myriam, 02/12) : 1 à 5 sur une ligne ; 6 → 3 + 3, 7 → 4 + 3, 8 → 4 + 4, 9 → 5 + 4 : --k cases par ligne */
+function minis(cellules){
+  const n = cellules.length, lignes = n <= 5 ? 1 : Math.ceil(n / 5), k = Math.ceil(n / lignes);
+  return '<div class="lm-minis lm-minis-resume" style="--k:'+k+'" aria-hidden="true">'+cellules.join('')+'</div>';
+}
+/* le casier : les pièces reçues et pas encore posées, légèrement de travers comme sur une table */
+function casier(u){
+  const r = rec(u), pk = poses(u), o = ordre(u), liste = [];
+  for(let k = 0; k < NB; k++) if(r[k] && !pk[k]) liste.push(k);
+  /* les places sont celles du début de la pose : une pièce posée laisse sa place vide (invisible), ni l'échelle ni les rangées ne changent,
+     rien ne bouge sous le doigt (recalculées, les pièces restantes grossissaient et poussaient le plateau) ; ouvrir la page les refait */
+  if(!casierFige || casierFige.u !== u || liste.some(k => casierFige.places.indexOf(k) < 0)) casierFige = liste.length ? {u, places:liste} : null;
+  /* vidé par la dernière pose : sa place reste (invisible), le plateau ne remonte pas sous le doigt */
+  if(!casierFige) return casierHaut > 0 ? '<div class="lmz-casier lmz-casier-vide" style="min-height:'+casierHaut+'px" aria-hidden="true"></div>' : '';
+  const places = casierFige.places, vide = !liste.length;
+  /* Myriam, 02/12 : jusqu'à 5 pièces sur une rangée, au-delà deux rangées égales (3+3, 4+3, 4+4, 5+4) ; une seule échelle pour tout le casier,
+     la plus grande qui fait tenir la rangée la plus large (largeur des pièces + 8 px de marge chacune + 8 px entre elles) */
+  const par = places.length <= 5 ? places.length : Math.ceil(places.length / 2), rangees = [places.slice(0, par), places.slice(par)].filter(x => x.length);
+  const k = rangees.map(x => 'calc((100cqw - '+(x.length * 16 - 6)+'px) / '+x.reduce((s, q) => s + PZ_BOITES[o[q]].w, 0)+')').join(',');
+  return '<div class="lmz-casier'+(vide ? ' lmz-casier-vide" aria-hidden="true"' : '" role="group" aria-label="Les pièces à placer"')+' style="--pzk:min('+PZ_K_CASIER+'px,'+k+')'+(casierHaut > 0 ? ';min-height:'+casierHaut+'px' : '')+'">'+places.map((k, i) => (i === par ? '<span class="lmz-saut" aria-hidden="true"></span>' : '')+(liste.indexOf(k) < 0 ? '<span class="lmz-piece-trou" aria-hidden="true">'+pieceSVG(u, o[k], 'casier')+'</span>' : '<button class="lmz-piece" data-lm="choisir:'+k+'" data-i="'+k+'" aria-pressed="'+(sel === k)+'" aria-label="Une pièce à placer : elle va '+NOMS_PLACES[o[k]]+'" style="--rot:'+pzRot(o[k])+'deg">'+pieceSVG(u, o[k], 'casier')+'</button>')).join('')+'</div>';
+}
+/* le titre est COMPOSÉ (jamais dans l'image) : il se traduira ; son encre suit le ciel de chaque couverture */
+const ENCRES = {0:'clair', 1:'sombre', 2:'sombre'};
+/* un petit mot (article, préposition, « Abū ») reste avec le mot qui le suit : jamais « de la » seul en fin de ligne ; sans lookbehind (iOS < 16.4) */
+const COURTS = new Set(['la','le','les','un','une','des','du','de','à','au','aux','et','abū','abu','umm','ibn','a','y','sa','son','ses','ma','mon','mes','ta','ton','tes','ce','ces','ne']);
+const colleMots = t => String(t).split(' ').map((m, i, a) => m + (i === a.length - 1 ? '' : COURTS.has(m.toLowerCase().replace(/^[dl]['’]/, '')) ? '\u00a0' : ' ')).join('');
+/* v22 : un texte courant (la morale, son attribution) — jamais « : » ni ﷺ en début de ligne, jamais « an- / Nawawī » */
+const typoTexte = t => colleMots(typo(t)).replace(/ ([:;!?»ﷺ])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(^|[\s(])(a[nrstdzṣḍṭẓ]|ash|ath|adh)-/g, '$1$2\u2011').replace(/ (\S+)$/, '\u00a0$1');      // le dernier mot jamais seul sur sa ligne
+/* v23 : la morale passe à la ligne entre ses propositions (après « , : ; . »), jamais au milieu ; un morceau trop court (« obéit : », « loue Allah. ») reste avec son voisin.
+   Chaque groupe est un bloc en ligne : il ne se coupe que s'il est plus large que la ligne, et alors en lignes égales */
+const groupesMorale = t => {
+  const g = [];
+  typoTexte(t).replace(/([,.;:]) /g, '$1\u0000').split('\u0000').forEach(x => { const p = g[g.length - 1]; if(p !== undefined && !/\.$/.test(p) && (x.length < 14 || p.length < 14)) g[g.length - 1] = p + ' ' + x; else g.push(x); });      // jamais par-dessus la fin d'une phrase
+  return g.map(x => '<span class="lm5-g">'+esc(x)+'</span>').join(' ');
+};
+const titreCouv = u => { const t = RECIT[u] ? RECIT[u].titre : ''; return '<span class="lmz-titre" data-encre="'+(ENCRES[u] || 'clair')+'"'+(t.length > 28 ? ' data-long="1"' : '')+'>'+esc(colleMots(t))+'</span>'; };      // un titre long passe en plus petit : il reste dans le ciel de l'image
+function couvHTML(u, joints){
+  return '<div class="lmz-couv" role="img" aria-label="Couverture : '+esc(RECIT[u] ? RECIT[u].titre : '')+'"><img class="lmz-couv-img" src="'+esc(puzzleSrc(u))+'" alt="">'+
+    (joints ? '<svg class="lmz-couv-j" viewBox="0 0 '+PZ_W+' '+PZ_H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="'+PZ_JOINTS+'"/></svg>' : '')+titreCouv(u)+'</div>';
+}
+const puzzleFini = u => couvHTML(u, true);
+/* le plateau : les pièces posées (une seule découpe pour toutes : aucune couture claire entre deux voisines), les places vides en pointillé avec l'image en filigrane */
+function plateau(u){
+  const pp = poseesPieces(u), n = cnt(pp), complet = n === NB, idP = 'lmzP' + (++pzId), idV = 'lmzV' + (++pzId), src = esc(puzzleSrc(u));
+  const pleins = [], vides = [];
+  for(let p = 0; p < NB; p++) (pp[p] ? pleins : vides).push(p);
+  const dispo = rec(u).some((x, k) => x && !poses(u)[k]);
+  const img = (cls, clip) => '<image class="'+cls+'" href="'+src+'" xlink:href="'+src+'" x="0" y="0" width="'+PZ_W+'" height="'+PZ_H+'" preserveAspectRatio="none"'+(clip ? ' clip-path="url(#'+clip+')"' : '')+'/>';
+  const union = (id, ps) => ps.length ? '<clipPath id="'+id+'">'+ps.map(p => '<path d="'+PZ_CHEMINS[p]+'"/>').join('')+'</clipPath>' : '';
+  const neuve = pzNeuve && pzNeuve.u === u ? pzNeuve.p : -1;
+  const s = '<svg class="lmz-plateau" viewBox="0 0 '+PZ_W+' '+PZ_H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>'+union(idP, complet ? [] : pleins)+union(idV, vides)+'</defs>'+
+    '<rect class="lmz-fond" x="0" y="0" width="'+PZ_W+'" height="'+PZ_H+'"/>'+
+    (vides.length ? img('lmz-fantome', idV) : '')+
+    (complet ? img('lmz-img', '') : pleins.length ? img('lmz-img', idP) : '')+
+    (pleins.length && !complet ? '<path class="lmz-couture" d="'+pleins.map(p => PZ_CHEMINS[p]).join('')+'"/>' : '')+
+    (vides.length ? '<path class="lmz-trou-l" d="'+vides.map(p => PZ_CHEMINS[p]).join('')+'"/>' : '')+
+    vides.map(p => '<path class="lmz-cible" data-p="'+p+'" d="'+PZ_CHEMINS[p]+'"/>').join('')+
+    (neuve >= 0 ? '<path class="lmz-neuve" d="'+PZ_CHEMINS[neuve]+'"/>' : '')+'</svg>';
+  let h = '<div class="lmz-plateau-w'+(complet ? ' complet' : '')+(pzFin === u ? ' lmz-fin' : '')+(sel !== null && dispo ? ' choix' : '')+'" id="lmzPlateau" role="group" aria-label="Le puzzle : '+n+' pièce'+(n > 1 ? 's' : '')+' posée'+(n > 1 ? 's' : '')+' sur 9">'+s;
+  if(complet) h += titreCouv(u);
+  if(neuve >= 0) h += '<span class="lmz-eclats" aria-hidden="true" style="left:'+((neuve % 3) * 33.333 + 16.667)+'%;top:'+(Math.floor(neuve / 3) * 33.333 + 16.667)+'%">'+[0, 45, 90, 135, 180, 225, 270, 315].map(a => '<i style="transform:rotate('+a+'deg)"><b></b></i>').join('')+'</span>';
+  if(dispo) h += vides.map(p => '<button class="lmz-place" data-lm="trou:'+p+'" style="left:'+((p % 3) * 33.333)+'%;top:'+(Math.floor(p / 3) * 33.333)+'%" aria-label="Place '+NOMS_PLACES[p]+'"></button>').join('');
+  return h + '</div>';
+}
 
 /* ——— la garde-robe : les tenues de diya.js ; prix d'EXEMPLE, payés en graines (les temps forts du calendrier 80, les saisons 60) ——— */
 const TEMPS = (DY.GROUPES[0] || {ids:[]}).ids;
@@ -197,10 +359,10 @@ const live = (function(){ let e = D.getElementById('lmLive'); if(!e){ e = D.crea
 const annonce = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 60); };
 let sel = null, shot = 0, playing = false, restant = 6000, debut = 0, timer = null, filmU = 0, _interne = false;
 
-/* ——— les neuf petits carrés : un contour pointillé, serré ; l'image de l'indice quand il est débloqué ——— */
+/* ——— les neuf petits carrés : la pièce gagnée, ou sa forme en marron foncé ; chaque pièce à sa case tirée au hasard pour l'unité (v22) ——— */
 function carres(u, cls){
-  const a = rec(u);
-  return '<span class="lm7-neuf'+(cls ? ' '+cls : '')+'" aria-hidden="true">'+SC(u).obj.map((o, i) => '<span class="lm7-c'+(a[i] ? ' on' : '')+'">'+(a[i] ? objImg(u, i) : '')+'</span>').join('')+'</span>';
+  const g = recuesPieces(u);
+  return '<span class="lm7-neuf'+(cls ? ' '+cls : '')+'" aria-hidden="true">'+cases(u).map(p => caseMini(u, p, g[p], 'lm7-c')).join('')+'</span>';
 }
 
 /* ——— les morceaux d'écran ——— */
@@ -208,7 +370,7 @@ const cleBandeau = u => u + '|' + tenue() + '|' + cnt(rec(u)) + '|' + P.bandeau;
 function bandeauApprendre(u){
   if(P.bandeau === 'integre') return '';
   const n = cnt(rec(u));
-  return '<button class="lm-bandeau lm7-ban" id="lmBandeau" data-cle="'+esc(cleBandeau(u))+'" data-lm="indices-unite:'+u+'" aria-label="'+titre()+(RECIT[u] ? ' : voir mes indices, '+n+' indices sur 9' : ' : mystère à venir')+'"><span class="lm7-ban-h"><span class="lm-m lm7-bm">'+masc(28, true)+'</span><span class="lm-bt">'+titre()+'</span>'+chev()+'</span>'+carres(u)+'</button>';
+  return '<button class="lm-bandeau lm7-ban" id="lmBandeau" data-cle="'+esc(cleBandeau(u))+'" data-lm="indices-unite:'+u+'" aria-label="'+titre()+(RECIT[u] ? ' : voir mes pièces, '+n+' sur 9' : ' : mystère à venir')+'"><span class="lm7-ban-h"><span class="lm-m lm7-bm">'+masc(28, true)+'</span><span class="lm-bt">'+titre()+'</span>'+chev()+'</span>'+carres(u)+'</button>';
 }
 /* v8 : les neuf carrés DANS la boîte de l'unité (#unitBanner, la première boîte) : une seule boîte collante, sans titre */
 function integrerIndices(u){
@@ -219,7 +381,7 @@ function integrerIndices(u){
   if(ex && ex.dataset.cle === cle) return;
   if(ex) ex.remove();
   ub.classList.add('lm8-avec');
-  ub.insertAdjacentHTML('beforeend', '<button class="lm8-int" data-cle="'+cle+'" data-lm="indices-unite:'+u+'" aria-label="'+(RECIT[u] ? 'Mes indices : '+n+' sur 9. Voir mes indices' : 'Mystère à venir pour cette unité. Voir')+'">'+carres(u)+'</button>');
+  ub.insertAdjacentHTML('beforeend', '<button class="lm8-int" data-cle="'+cle+'" data-lm="indices-unite:'+u+'" aria-label="'+(RECIT[u] ? 'Mes pièces : '+n+' sur 9. Les voir' : 'Mystère à venir pour cette unité. Voir')+'">'+carres(u)+'</button>');
 }
 /* la hauteur du bandeau est donnée à l'app : la pastille « Réviser » collante se cale juste dessous */
 function hauteurBandeau(){
@@ -239,41 +401,14 @@ function majBandeau(u){
   b.outerHTML = bandeauApprendre(u); hauteurBandeau();
 }
 function bandeauIslam(){
-  return '<button class="lm-bandeau" data-lm="ouvrir:collection:islam" aria-label="'+titre()+' : ouvrir ma collection"><span class="lm-m lm5-bm">'+masc(36, true)+'</span><span class="lm-bt">'+titre()+'</span>'+chev()+'</button>';
+  return '<button class="lm-bandeau" data-lm="ouvrir:collection:islam" aria-label="'+titre()+' : ouvrir mes livres"><span class="lm-m lm5-bm">'+masc(36, true)+'</span><span class="lm-bt">'+titre()+'</span>'+chev()+'</button>';
 }
 
-/* ——— la scène : le DÉCOR vide, les emplacements en pointillé (la silhouette de l'objet), les objets posés ——— */
-const posOf = (u, id) => SC(u).positions[id];
-const stylePos = (u, id) => { const p = posOf(u, id); return 'left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%'; };
-const hauteurPct = (u, id) => { const e = SC(u).emplacements[id], p = posOf(u, id); return p[2] * 0.8 * e.h / e.w; };     // la scène est un 4:5 : 1 % de large = 0,8 % de haut
-function slot(u, o, cls){
-  const e = SC(u).emplacements[o.id], p = posOf(u, o.id);
-  return '<svg class="lm5-slot'+(cls || '')+'" data-slot="'+o.id+'" viewBox="0 0 '+e.w+' '+e.h+'" preserveAspectRatio="none" aria-hidden="true" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+hauteurPct(u, o.id)+'%"><path d="'+e.d+'"/></svg>';
-}
-function scene(u, mode){
-  if(mode === 'cover') return '<div class="lm-scene lm5 is-complete" role="img" aria-label="La couverture de l’histoire"><img class="lm5-couv" src="'+SC(u).base+SC(u).couverture+'.webp" alt=""></div>';
-  const pk = poses(u), assembly = mode === 'assembly';
-  let h = '<div class="lm-scene lm5" id="lm5Scene" role="group" aria-label="Scène illustrée : '+SC(u).lieu+', avec les emplacements des indices"><img class="lm5-decor" src="'+SC(u).base+'decor.webp" alt="">';
-  const ib = SC(u).bulle;
-  if(ib >= 0 && pk[ib]) h += '<img class="lm5-obj lm5-dos" src="'+SC(u).base+'bulle-dos-forte.webp" alt="" style="'+stylePos(u, 'bulle')+'">';       // l'arc arrière : SOUS la natte
-  SC(u).obj.forEach((o, i) => {
-    if(pk[i]) h += '<img class="lm5-obj'+(i === ib ? ' lm5-avant' : '')+'" src="'+SC(u).base+(i === ib ? 'bulle-avant-forte' : o.id)+'.webp" alt="" style="'+stylePos(u, o.id)+'">';
-    else if(assembly) h += slot(u, o, sel === i ? ' pret' : '');
-  });
-  return h + '</div>';
-}
-function inventaire(u){
-  /* seuls les objets À PLACER sont dans le casier (jamais de bande qui défile : un doigt qui tire un objet en diagonale ne doit pas faire défiler la page) ; les emplacements encore vides de la scène disent ce qui reste à gagner */
-  const r = rec(u), p = poses(u), liste = SC(u).obj.map((o, i) => i).filter(i => r[i] && !p[i]);
-  if(!liste.length) return '';
-  return '<div class="lm-inv" role="group" aria-label="Les indices à placer">'+liste.map(i => {
-    const o = objDe(u, i);
-    return '<button class="lm-o dispo" data-lm="choisir:'+i+'" aria-pressed="'+(sel===i)+'" aria-label="Indice '+(i+1)+' : '+esc(o.nom)+', à placer" data-i="'+i+'">'+objImg(u, i)+'</button>';
-  }).join('')+'</div>';
-}
+/* ——— v22 : la fiche du livre gagné (« Mystère résolu ! » depuis la v25) ——— */
 function ficheHTML(u){
   const R = RECIT[u];
-  return '<article class="lm-fiche"><div class="lm-fiche-img">'+scene(u, 'cover')+'</div><div class="lm-fiche-t"><p class="lm-eyebrow">Unité '+UNITS[u].no+'</p><h3>'+esc(R.titre)+'</h3><p>'+esc(R.narrateur)+'</p><p class="lm5-src">'+esc(typo(R.source))+'</p></div></article>'+(R.morale ? '<p class="lm5-morale">'+esc(R.morale)+(R.attribution ? '<span class="lm5-attr">'+esc(R.attribution)+'</span>' : '')+'</p>' : '')+'<p class="lm21-imag">Les lieux et les gestes sont imaginés.</p>';      // v21 : toutes les histoires (Myriam, 30/11)
+  /* v22 : la couverture a l'allure du livre (comme dans la collection) et porte déjà le titre composé : plus de titre répété dessous */
+  return '<article class="lm-fiche"><div class="lm-fiche-img"><span class="lmz-livre">'+couvHTML(u)+'</span></div><div class="lm-fiche-t"><p class="lm-eyebrow">Unité '+UNITS[u].no+'</p><p>'+esc(R.narrateur)+'</p><p class="lm5-src">'+esc(typo(R.source))+'</p><p class="lm21-imag">Les lieux et les gestes sont imaginés.</p></div></article>'+(R.morale ? '<p class="lm5-morale">'+groupesMorale(R.morale)+(R.attribution ? '<span class="lm5-attr">'+esc(typoTexte(R.attribution))+'</span>' : '')+'</p>' : '');      // v21 : la mention pour toutes les histoires (Myriam, 30/11) ; v23 : sous la source, elle ne défile jamais
 }
 const entete = () => '<button class="lm-back" data-lm="retour" aria-label="Retour à '+(LBL[P.depuis] || 'Profil')+'">'+(LBL[P.depuis] || 'Profil')+'</button>';
 
@@ -320,7 +455,7 @@ function carteJoueuse(st){
   return '<section class="lm9-carte-w" aria-label="Ma carte joueuse">'+CARTE.html(derniereCarte)+'<button class="lm9-partage" data-lm="partager">'+ICO_PARTAGE+'Partager ma carte</button></section>';
 }
 function tabs(o){
-  return '<nav class="lm-tabs" aria-label="Rubriques du profil">'+[['carte','Profil'],['indices','Mes indices'],['collection','Mes collections']].map(([id, lab]) => '<button'+(o===id ? ' aria-current="page"' : '')+' data-lm="onglet:'+id+'">'+lab+'</button>').join('')+'</nav>';
+  return '<nav class="lm-tabs" aria-label="Rubriques du profil">'+[['carte','Profil'],['indices','Mes pièces'],['collection','Mes livres']].map(([id, lab]) => '<button'+(o===id ? ' aria-current="page"' : '')+' data-lm="onglet:'+id+'">'+lab+'</button>').join('')+'</nav>';
 }
 /* le Profil est la variante B (décidée par Myriam) : trois volets. Le premier : l'utilisateur, la carte, puis les VRAIS succès ; les blocs que la carte remplace (rang, objectif, parcours, statistiques, compte) sont retirés */
 function profilB(){
@@ -349,17 +484,18 @@ function pageIndices(){
   if(!RECIT[u]) return tete('') + venirHTML(u) + '<button class="lm-sec" data-lm="aller:home">Continuer mon unité</button></section>' + resolus() + '</div>';
   const r = rec(u), p = poses(u), n = cnt(r), np = cnt(p), tout = np === NB;
   const dispo = r.some((x, k) => x && !p[k]);
-  const instr = sel !== null ? 'Touche son emplacement en pointillé.' : dispo ? 'Glisse un indice sur sa silhouette.' : (n < NB ? 'D’autres indices arrivent.' : '');
-  /* v16 : le casier est AU-DESSUS de la scène, en une rangée de petites cases : on glisse un indice sans faire défiler la page */
-  let h = tete(instr)+inventaire(u)+scene(u, 'assembly');
-  if(tout) h += RECIT[u] ? '<button class="cta lm-cta" data-lm="film">VOIR L’HISTOIRE</button>' : '<p class="lm-instr">Pas encore de récit pour cette unité.</p>';
+  const instr = sel !== null ? 'Touche sa place.' : dispo ? 'Glisse une pièce à sa place.' : (n < NB ? 'D’autres pièces arrivent.' : '');
+  /* v22 : le casier des pièces AU-DESSUS du plateau : on glisse une pièce sans faire défiler la page */
+  let h = tete(instr)+casier(u)+plateau(u);
+  /* v25 : la dernière pièce posée, le livre arrive avec son propre LIRE L'HISTOIRE : celui du plateau attend, invisible mais à sa place (Myriam, 02/12) */
+  if(tout) h += '<button class="cta lm-cta'+(pzFin === u && RECIT[u] && !P.collectees[u] ? ' lmz-attend' : '')+'" data-lm="film">LIRE L’HISTOIRE</button>';
   if(n < NB) h += '<button class="lm-sec" data-lm="aller:home">Continuer mon unité</button>';
   return h + '</section>' + resolus() + '</div>';
 }
 function resolus(){
   const us = []; for(let u=0; u<UNITS.length; u++) if(P.collectees[u] && RECIT[u]) us.push(u);
   let h = '<section class="lm7-sect" aria-labelledby="lm7H2"><h2 class="lm7-h2" id="lm7H2">Mystères résolus</h2>';
-  if(!us.length) return h + '<p class="lm7-vide">Les mystères résolus apparaîtront ici.</p></section>';
+  if(!us.length) return '';      // rien de résolu : pas de section vide sous le plateau
   const groupes = [];
   us.forEach(u => {
     const s = (typeof SOURATES !== 'undefined' ? SOURATES : []).find(x => (x.units || []).some(y => y.no === UNITS[u].no)) || {nom:'Al-Fātiḥa', ar:'الفاتحة'};
@@ -367,7 +503,7 @@ function resolus(){
   });
   groupes.forEach(g => {
     h += '<h3 class="lm7-sourate"><span class="lm7-sar" lang="ar" dir="rtl">'+esc(g.s.ar)+'</span><span>'+esc(g.s.nom)+'</span></h3><ul class="lm7-lignes">'+
-      g.us.map(u => '<li><button class="lm7-ligne" data-lm="zoom:'+u+'" aria-label="Unité '+UNITS[u].no+' : agrandir les neuf indices"><span class="lm7-no">'+UNITS[u].no+'</span>'+carres(u)+'</button></li>').join('')+'</ul>';
+      g.us.map(u => '<li><button class="lm7-ligne" data-lm="zoom:'+u+'" aria-label="Unité '+UNITS[u].no+' : voir le puzzle"><span class="lm7-no">'+UNITS[u].no+'</span>'+carres(u)+'</button></li>').join('')+'</ul>';
   });
   return h + '</section>';
 }
@@ -380,9 +516,9 @@ function pageCollection(){
   const halte = typeof sourateFinie === 'function' && sourateFinie();
   const titreSur = t => '<span class="lm7-titre-img">'+esc(t)+'</span>';
   if(!cartes.length && !P.recitBonus && !halte){
-    h += '<div class="lm-vide"><span class="lm-m lm5-vm">'+masc(88, true)+'</span><p>Ta scène deviendra ta première carte.</p><button class="lm-sec" data-lm="onglet:indices">Voir mes indices</button></div>';
+    h += '<div class="lm-vide"><span class="lm-m lm5-vm">'+masc(88, true)+'</span><p>Ton puzzle deviendra ton premier livre.</p><button class="lm-sec" data-lm="onglet:indices">Voir mes pièces</button></div>';
   }
-  h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile" data-lm="film-revoir:'+u+'" aria-label="Revoir l’histoire : '+esc(RECIT[u].titre)+'"><img class="lm7-couv" src="'+SC(u).base+SC(u).couverture+'.webp" alt="">'+titreSur(RECIT[u].titre)+'</button>').join('')+
+  h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile lmz-tuile" data-lm="film-revoir:'+u+'" aria-label="Relire l’histoire : '+esc(RECIT[u].titre)+'"><span class="lmz-livre">'+couvHTML(u)+'</span></button>').join('')+
     (halte ? '<button class="lm7-tuile" data-lm="halte" aria-label="Revoir la halte : La porte de la naissance"><img class="lm7-couv" src="images-app-alaq/recit-naissance/0.1.jpg" alt="">'+titreSur('La porte de la naissance')+'</button>' : '')+
     (P.recitBonus ? '<button class="lm7-tuile lm7-tuile-livre" data-lm="bientot" aria-label="'+esc(BONUS.titre)+'">'+LIVRE+'</button>' : '')+
     venir.map(u => '<div class="lm7-tuile lm7-tuile-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><img class="lm7-couv" src="'+IMG_VENIR()+'" alt=""><span class="lm-venir-leg"><b>'+UNITS[u].no+'</b><i>À venir</i></span></div>').join('')+'</div>';
@@ -465,7 +601,7 @@ function contenuPopup(q){
     const nom = recit ? BONUS.titre : hb.nom, desc = recit ? 'Le récit d’' + BONUS.qui + '.' : (hb.note || ''), quand = recit ? '' : periode(hb);
     const image = recit ? '<span class="lm7-pop-livre">'+LIVRE+'</span>' : '<span class="lm-m lm7-pop-img">'+diya(q.id, 150, true)+'</span>';
     let act;
-    if(recit) act = poss ? '<p class="lm7-pop-ok">Dans ta collection</p><button class="cta lm7-pop-cta" data-lm="onglet-collection">VOIR MA COLLECTION</button>'
+    if(recit) act = poss ? '<p class="lm7-pop-ok">Dans tes livres</p><button class="cta lm7-pop-cta" data-lm="onglet-collection">VOIR MES LIVRES</button>'
       : P.graines < prix ? '<p class="lm7-pop-manque">Il te manque '+(prix - P.graines)+' graines.</p><button class="cta lm7-pop-cta lm7-achat" disabled>ACHETER '+bouton(prix)+'</button>'
       : boutonAchat('recit', prix);
     else if(eq) act = '<button class="cta lm7-pop-cta lm7-fait" disabled>✓ ÉQUIPÉE</button>';
@@ -494,7 +630,7 @@ function contenuPopup(q){
   }
   if(q.type === 'zoom'){
     const u = +q.id;
-    return {label:'Unité ' + UNITS[u].no + ' : les neuf indices', html:'<h2 class="lm7-pop-t">Unité '+UNITS[u].no+'</h2><div class="lm7-tab33">'+SC(u).obj.map((o, i) => '<span class="lm7-case"><img src="'+objSrc(u, i)+'" alt="'+esc(o.nom)+'"></span>').join('')+'</div>'+(RECIT[u] ? '<button class="cta lm7-pop-cta" data-lm="film-revoir:'+u+'">VOIR L’HISTOIRE</button>' : '')};
+    return {label:'Unité ' + UNITS[u].no + ' : le puzzle', html:'<h2 class="lm7-pop-t">Unité '+UNITS[u].no+'</h2><div class="lmz-pop-couv">'+puzzleFini(u)+'</div>'+(RECIT[u] ? '<button class="cta lm7-pop-cta" data-lm="film-revoir:'+u+'">LIRE L’HISTOIRE</button>' : '')};
   }
   if(q.type === 'partage') return {label:'Partager ma carte', html:'<h2 class="lm7-pop-t">Partager ma carte</h2><img class="lm9-apercu" id="lm9Img" alt="Aperçu de l’image qui serait partagée"><p class="lm9-txt" id="lm9Txt">'+esc(derniereCarte ? CARTE.texte(derniereCarte) : '')+'</p><div class="lm9-actions"><button class="cta lm7-pop-cta" data-lm="partage-envoi">Envoyer…</button><a class="lm-sec lm9-creme" id="lm9Dl" download="carte-alaq.png" href="#">Enregistrer l’image</a><button class="lm-sec lm9-creme" data-lm="partage-copie">Copier le texte</button></div><p class="lm9-msg" id="lm9Msg" role="status" aria-live="polite"></p>'};
   if(q.type === 'bientot') return {label:BONUS.titre, html:'<span class="lm7-pop-livre">'+LIVRE+'</span><h2 class="lm7-pop-t">'+esc(BONUS.titre)+'</h2><p class="lm7-pop-d">'+esc(BONUS.qui)+' · bientôt dans l’app.</p>'};
@@ -572,7 +708,7 @@ window.renderProg = function(){
 };
 const _st = window.showTab;
 window.showTab = function(name, sub){
-  if(!_interne){ P.page = null; sel = null; if(name !== 'prog') P.onglet = 'carte'; }
+  if(!_interne){ P.page = null; sel = null; casierHaut = 0; casierFige = null; if(name !== 'prog') P.onglet = 'carte'; }
   if(pop) fermerPopup();
   return _st.apply(this, arguments);
 };
@@ -581,7 +717,7 @@ window.showTab = function(name, sub){
 function ouvrir(page, depuis){
   if(page === 'boutique') synchroAchats(true);                      // la Boutique s'ouvre sur les achats à jour
   P.depuis = depuis || 'prog';
-  if(page === 'indices'){ P.vue = null; sel = null; }
+  if(page === 'indices'){ P.vue = null; sel = null; casierHaut = 0; casierFige = null; }
   if(page === 'indices' || page === 'collection'){ P.onglet = page; P.page = null; } else P.page = page;
   _interne = true; try{ showTab('prog'); } finally { _interne = false; }
   /* les trois volets SONT le Profil : « Plus » reste allumé ; la Boutique (page à part) laisse allumé l'onglet d'où l'on vient */
@@ -595,62 +731,114 @@ function rerendre(){
   if(f){ const n = Array.from(D.querySelectorAll('[data-lm]')).find(x => x.getAttribute('data-lm') === f); if(n) try{ n.focus({preventScroll:true}); }catch(x){} }
 }
 
-/* ——— poser les objets ——— */
+/* ——— poser les pièces (v22) : une récompense à chaque pièce (éclat, son), le livre quand le puzzle est complet ——— */
 function poser(k){
   const u = uniteEnCours(); if(!rec(u)[k] || poses(u)[k]) return;
-  poses(u)[k] = true; sel = null; rerendre(); annonce('Indice déposé : ' + objDe(u, k).nom + '. ' + cnt(poses(u)) + ' sur 9.');
-  if(cnt(poses(u)) === NB && RECIT[u] && !P.collectees[u]) setTimeout(() => lancerFilm(u), 900);   // le dernier placement déclenche l'histoire
+  const c0 = D.querySelector('#view-prog .lmz-casier'); if(c0) casierHaut = Math.max(casierHaut, parseFloat(getComputedStyle(c0).height) || 0);   // hauteur CSS (sous le zoom des grands caractères)
+  poses(u)[k] = true; sel = null;
+  const fini = cnt(poses(u)) === NB;
+  pzNeuve = {u, p:ordre(u)[k]}; pzFin = fini ? u : null;           // le temps d'UN rendu : la pièce brille, le plateau fini s'illumine
+  try{ saveLocal(); }catch(e){}
+  rerendre(); pzNeuve = null; pzFin = null;
+  try{ if(fini) chime(); else okBeep(); }catch(e){}
+  annonce(fini ? 'Le puzzle est complet !' : 'Pièce posée : ' + cnt(poses(u)) + ' sur 9.');
+  /* complet : plus rien à glisser, le casier vide se replie (LIRE L'HISTOIRE remonte si le livre ne s'ouvre pas) */
+  if(fini) setTimeout(() => { casierHaut = 0; casierFige = null; const cv = D.querySelector('#view-prog .lmz-casier-vide'); if(cv){ cv.textContent = ''; cv.classList.add('replie'); cv.style.minHeight = '0px'; } }, 1000);      // ses places invisibles (48 px) le tiendraient ouvert
+  if(fini && RECIT[u] && !P.collectees[u]) setTimeout(() => { const pl = D.querySelector('#view-prog .lmz-plateau-w.complet'); if(pl && pl.offsetParent !== null && !gene()) ouvrirLivre(u); else montrerLireDuPlateau(); }, 1700);    // la voix attend un toucher (iPhone) : le livre finit sur LIRE L'HISTOIRE
 }
-/* « sur son emplacement » : dans sa boîte élargie d'un quart, et au moins à 7 % de la largeur du centre (la lanterne ne fait que 5 %) */
-function zone(u, k, px, py){
-  const id = objDe(u, k).id, p = posOf(u, id), mx = Math.max(p[2] * 0.5 * 1.25, 7), my = Math.max(hauteurPct(u, id) * 0.5 * 1.25, 7 * 0.8);
-  return Math.abs(px - p[0]) <= mx && Math.abs(py - p[1]) <= my;
+/* toucher une place : la pièce choisie y va si c'est la sienne ; sinon elle tremble et reste choisie (ni qatra ni son d'erreur : c'est un jeu) */
+function essayerPlace(p){
+  if(sel === null){ const c = D.querySelector('#view-prog .lmz-casier'); if(c){ c.classList.remove('appel'); void c.offsetWidth; c.classList.add('appel'); } annonce('Choisis d’abord une pièce.'); return; }
+  if(ordre(uniteEnCours())[sel] === p) return poser(sel);
+  secouer(sel); rougir(p); annonce('Pas ici : regarde bien l’image.');
 }
-const pct = (e, sc) => { const r = sc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; };
-const sceneDeLaPage = () => D.querySelector('#view-prog .lm-scene.lm5#lm5Scene');
+function secouer(k){ const b = D.querySelector('#view-prog .lmz-piece[data-i="'+k+'"]'); if(b){ b.classList.remove('non'); void b.offsetWidth; b.classList.add('non'); } }
+/* la place refusée rougit un instant (un élément SVG n'a pas d'offsetWidth : getBoundingClientRect relance l'animation) */
+function rougir(p){ const t = D.querySelector('#view-prog .lmz-cible[data-p="'+p+'"]'); if(t){ t.classList.remove('non'); t.getBoundingClientRect(); t.classList.add('non'); } }
+const plateauDeLaPage = () => D.querySelector('#view-prog .lmz-plateau-w');
+/* la place (0 à 8) sous un point de l'écran, -1 hors du plateau (le plateau garde le 4:5 de la couverture) */
+function placeSous(pl, x, y){
+  const r = pl.getBoundingClientRect(); if(x < r.left || x > r.right || y < r.top || y > r.bottom) return -1;
+  return Math.min(2, Math.floor((y - r.top) / r.height * 3)) * 3 + Math.min(2, Math.floor((x - r.left) / r.width * 3));
+}
+/* la pièce qui glisse est à l'échelle du plateau, le centre de sa case sous le point visé */
+function placerClone(c, pl, p, x, y){
+  const r = pl.getBoundingClientRect(), kx = r.width / PZ_W, ky = r.height / PZ_H, b = PZ_BOITES[p], cx = (p % 3 + .5) * PZ_CW, cy = (Math.floor(p / 3) + .5) * PZ_CH;
+  c.style.width = (b.w * kx) + 'px'; c.style.height = (b.h * ky) + 'px';
+  c.style.left = (x - (cx - b.x) * kx) + 'px'; c.style.top = (y - (cy - b.y) * ky) + 'px';
+}
 
-/* ——— glisser un objet sur son emplacement (souris, doigt et stylet de la même façon) ——— */
+/* la bande où la page se voit : sous la barre du haut, au-dessus du menu bas (sur ordinateur, le menu est à gauche : tout l'écran) */
+function bandeVisible(){
+  const tb = D.querySelector('.topbar'), bn = D.getElementById('botnav');
+  const haut = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().bottom : 0;
+  const rb = bn && getComputedStyle(bn).display !== 'none' ? bn.getBoundingClientRect() : null;
+  return {haut, bas: rb && rb.top > innerHeight / 2 ? rb.top : innerHeight};
+}
+/* « La placer » : la page descend juste assez pour montrer tout le plateau (petit écran, casier sur deux rangées), jamais au-delà de la ligne « Unité N » */
+function amenerAuPlateau(){
+  const pl = plateauDeLaPage(), li = D.querySelector('#view-prog .lm7-ligne-instr'); if(!pl || !li) return;
+  const {haut, bas} = bandeVisible(), manque = pl.getBoundingClientRect().bottom + 8 - bas;
+  if(manque > 0) window.scrollBy(0, Math.max(0, Math.min(manque, li.getBoundingClientRect().top - haut - 8)));
+}
+
+/* ——— glisser une pièce à sa place (souris, doigt et stylet de la même façon) ——— */
 let drag = null, apresDrag = false;
-function leverDoigt(e){ return e.clientY - (drag && drag.t === 'touch' ? 46 : 0); }
 D.addEventListener('pointerdown', e => {
-  const b = e.target.closest && e.target.closest('.lm-o.dispo'); if(!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  drag = {u:uniteEnCours(), i:+b.dataset.i, b, x0:e.clientX, y0:e.clientY, actif:false, clone:null, t:e.pointerType};
+  const b = e.target.closest && e.target.closest('.lmz-piece'); if(!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  drag = {u:uniteEnCours(), k:+b.dataset.i, b, x0:e.clientX, y0:e.clientY, actif:false, clone:null, t:e.pointerType, raf:0};
 });
+/* la pièce suit le point visé ; la place sous elle s'allume */
+function suivre(pl){
+  const p = ordre(drag.u)[drag.k], y = drag.py - (drag.t === 'touch' ? 46 : 0), sous = placeSous(pl, drag.px, y);      // au doigt, la pièce monte au-dessus de lui : on la voit
+  placerClone(drag.clone, pl, p, drag.px, y);
+  pl.querySelectorAll('.lmz-cible').forEach(t => t.classList.toggle('on', +t.dataset.p === sous));
+}
+/* le doigt au bas de l'écran : la page descend d'elle-même tant que le bas du plateau est caché, jamais plus (on ne fait pas défiler en glissant) */
+const BORD = 64;
+function defiler(){
+  if(!drag || !drag.actif){ if(drag) drag.raf = 0; return; }
+  const pl = plateauDeLaPage(), {bas} = bandeVisible(), dedans = drag.py - (bas - BORD);
+  const manque = pl ? pl.getBoundingClientRect().bottom + 8 - bas : 0;
+  if(!pl || manque <= 0 || dedans <= 0){ drag.raf = 0; return; }
+  window.scrollBy(0, Math.min(manque, Math.ceil(Math.min(1, dedans / BORD) * 12)));
+  suivre(pl); drag.raf = requestAnimationFrame(defiler);
+}
 D.addEventListener('pointermove', e => {
   if(!drag) return;
-  const sc = sceneDeLaPage(); if(!sc){ drag = null; return; }
+  const pl = plateauDeLaPage(); if(!pl){ drag = null; return; }
   if(!drag.actif){
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if(dx * dx + dy * dy < 49) return;
-    const r = sc.getBoundingClientRect(), c = D.createElement('img');
-    c.className = 'lm5-glisse'; c.alt = ''; c.src = objSrc(drag.u, drag.i); c.style.width = Math.max(44, posOf(drag.u, objDe(drag.u, drag.i).id)[2] / 100 * r.width) + 'px';
-    D.body.appendChild(c); drag.clone = c; drag.actif = true; sel = drag.i; drag.br = drag.b.getBoundingClientRect();
-    const s = sc.querySelector('.lm5-slot[data-slot="'+objDe(drag.u, drag.i).id+'"]'); if(s) s.classList.add('pret');
+    const c = D.createElement('div'); c.className = 'lmz-glisse'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = pieceSVG(drag.u, ordre(drag.u)[drag.k], 'glisse');
+    D.body.appendChild(c); drag.clone = c; drag.actif = true; sel = drag.k; drag.br = drag.b.getBoundingClientRect(); drag.b.classList.add('part');
   }
-  const y = leverDoigt(e); drag.clone.style.left = e.clientX + 'px'; drag.clone.style.top = y + 'px';
-  const q = pct({clientX:e.clientX, clientY:y}, sc), s = sc.querySelector('.lm5-slot[data-slot="'+objDe(drag.u, drag.i).id+'"]');
-  if(s) s.classList.toggle('cible', zone(drag.u, drag.i, q[0], q[1]));
+  drag.px = e.clientX; drag.py = e.clientY; suivre(pl);
+  if(!drag.raf && drag.py > bandeVisible().bas - BORD) drag.raf = requestAnimationFrame(defiler);
   e.preventDefault();
 }, {passive:false});
 function finDrag(e, annule){
   if(!drag) return; const d = drag; drag = null;
+  if(d.raf) cancelAnimationFrame(d.raf);
   if(!d.actif) return;
+  if(d.b.isConnected) d.br = d.b.getBoundingClientRect();       // la page a pu descendre : la pièce rentre à sa place d'aujourd'hui
   apresDrag = true; setTimeout(() => { apresDrag = false; }, 60);               // le clic qui suit un vrai glisser ne doit rien faire
-  const sc = sceneDeLaPage(); d.clone.classList.add('vole');
-  const q = sc && !annule ? pct({clientX:e.clientX, clientY:e.clientY - (d.t === 'touch' ? 46 : 0)}, sc) : null;
-  if(sc && q && zone(d.u, d.i, q[0], q[1])){
-    const r = sc.getBoundingClientRect(), p = posOf(d.u, objDe(d.u, d.i).id);
-    d.clone.style.left = (r.left + p[0] / 100 * r.width) + 'px'; d.clone.style.top = (r.top + p[1] / 100 * r.height) + 'px'; d.clone.style.width = (p[2] / 100 * r.width) + 'px';
-    setTimeout(() => { d.clone.remove(); poser(d.i); }, 200);
+  const pl = plateauDeLaPage(), p = ordre(d.u)[d.k], ici = pl && !annule ? placeSous(pl, e.clientX, e.clientY - (d.t === 'touch' ? 46 : 0)) : -1;
+  d.clone.classList.add('vole');
+  if(ici === p){
+    const r = pl.getBoundingClientRect();
+    placerClone(d.clone, pl, p, r.left + (p % 3 + .5) / 3 * r.width, r.top + (Math.floor(p / 3) + .5) / 3 * r.height);
+    setTimeout(() => { d.clone.remove(); poser(d.k); }, 200);
   } else {
-    d.clone.style.left = (d.br.left + d.br.width / 2) + 'px'; d.clone.style.top = (d.br.top + d.br.height / 2) + 'px'; d.clone.style.opacity = '0';
-    setTimeout(() => { d.clone.remove(); }, 220); sel = null; rerendre(); annonce('Pas ici : cherche la silhouette en pointillé de cet indice.');
+    const s = d.clone.style; s.left = (d.br.left + d.br.width / 2) + 'px'; s.top = (d.br.top + d.br.height / 2) + 'px'; s.width = '0px'; s.height = '0px'; s.opacity = '0';
+    setTimeout(() => { d.clone.remove(); }, 220); sel = null; rerendre();
+    if(ici >= 0){ secouer(d.k); rougir(ici); annonce('Pas ici : regarde bien l’image.'); } else annonce('Pièce reposée.');
   }
 }
 D.addEventListener('pointerup', e => finDrag(e, false));
 D.addEventListener('pointercancel', e => finDrag(e, true));
 
 /* ——— l'histoire : les images du récit, sous-titrées en arabe (grand) et en français (la traduction) ——— */
-const NOMS_ECRANS = {lmIndices:'Mes indices', lmObjetNeuf:'Nouvel indice', lmRecompense:'Ta nouvelle carte', lmFilm:'Histoire'};
+const NOMS_ECRANS = {lmIndices:'Mes pièces', lmObjetNeuf:'Nouvelle pièce', lmRecompense:'Mystère résolu', lmFilm:'Histoire', lmLivre:'Ton livre'};
 function ecran(id, cls){
   let e = D.getElementById(id);
   if(!e){ e = D.createElement('div'); e.id = id; e.className = cls; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', NOMS_ECRANS[id] || ''); D.body.appendChild(e); }
@@ -763,12 +951,119 @@ function fermerFilm(){ clearTimeout(timer); voixArreter(); const e = D.getElemen
 function ecranRecompense(u){
   clearTimeout(timer); voixArreter(); const f = D.getElementById('lmFilm'); if(f) f.classList.remove('on');
   const e = ecran('lmRecompense', 'finish');
-  e.innerHTML = '<p class="lm-eyebrow">'+titre()+'</p><h2>Ta nouvelle carte</h2>'+ficheHTML(u)+'<button class="cta" style="max-width:300px" data-lm="conserver:'+u+'">CONSERVER</button><button class="lm-lien" data-lm="film-revoir:'+u+'">Revoir l’histoire</button>';
-  montre(e); try{ confettiBurst(); }catch(x){}
+  e.innerHTML = '<h2>Mystère résolu !</h2>'+ficheHTML(u)+'<div class="lm-rec-pied"><button class="cta" style="max-width:300px" data-lm="conserver:'+u+'">CONSERVER</button><button class="lm-lien" data-lm="film-revoir:'+u+'">Revoir l’histoire</button></div>';
+  montre(e); ajusterRecompense(); confettisDerriere(e);
+}
+/* les confettis de l'app passent DERRIÈRE le texte de l'écran, jamais sur le titre ni sur les boutons : leur canvas est rangé dans l'écran (qui a son z-index), à -1 */
+function confettisDerriere(e){
+  const avant = new Set(D.querySelectorAll('body > canvas'));
+  try{ confettiBurst(); }catch(x){ return; }
+  D.querySelectorAll('body > canvas').forEach(c => { if(!avant.has(c) && e.isConnected){ c.style.zIndex = '-1'; e.insertBefore(c, e.firstChild); } });
+}
+/* v22 : CONSERVER et « Revoir l'histoire » restent dans l'écran. Écran trop court : il se resserre, puis le livre rapetisse (jamais sous FICHE_MIN, le titre reste lisible) ;
+   si ça ne suffit pas (grands caractères, longue morale), les deux boutons restent posés en bas et le reste défile au-dessus. Mesures en px de l'écran zoomé (scrollHeight, offsetWidth) */
+const FICHE_MIN = 180, FICHE_MIN_GROS = 150;      // grands caractères avec une morale : le livre descend à 150 px, pour qu'au moins trois lignes de morale restent visibles
+function ajusterRecompense(){
+  const e = D.getElementById('lmRecompense'); if(!e || !e.classList.contains('on')) return;
+  const f = e.querySelector('.lm-fiche'); if(!f) return;
+  const trop = () => e.scrollHeight - e.clientHeight, min = D.documentElement.classList.contains('gtexte') && e.querySelector('.lm5-morale') ? FICHE_MIN_GROS : FICHE_MIN;
+  f.style.maxWidth = ''; e.classList.remove('lm-serre', 'lm-deborde');
+  if(trop() <= 1) return;
+  e.classList.add('lm-serre');
+  for(let n = 0; n < 4 && trop() > 1 && f.offsetWidth > min; n++) f.style.maxWidth = Math.max(min, Math.floor(f.offsetWidth - trop() * 0.8) - 1) + 'px';      // la couverture est en 4:5 : 1 px de large = 1,25 px de haut
+  if(trop() > 1) e.classList.add('lm-deborde');
 }
 function conserver(u){
   P.collectees[u] = true; const e = D.getElementById('lmRecompense'); if(e) e.classList.remove('on');
+  try{ saveLocal(); }catch(x){}
   ouvrir('collection', P.depuis);
+}
+
+/* ——— le puzzle complet devient un LIVRE — il arrive FERMÉ, LIRE L'HISTOIRE dessous ; au toucher il s'ouvre, puis LE LIVRE avance (une caméra) jusqu'à ce que
+   la première image remplisse le cadre de l'histoire, qui démarre dessous (Myriam, 02/12). « Réduire les animations » : le livre reste fermé, l'histoire s'ouvre tout de suite ——— */
+const LIVRE_OUVRE = 1450, CAMERA = 1250;      // ms : le rabat tourne en 1,1 s, le livre reste ouvert un instant ; puis la caméra avance
+let livreTimer = 0, livreAnims = [];
+function ouvrirLivre(u){
+  const R = RECIT[u]; if(!R) return;
+  const e = ecran('lmLivre', 'finish lmz-livre-ecran'), calme = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  fermerLivre(true); e.classList.remove('sans-anim'); if(calme) e.classList.add('sans-anim');      // remis à zéro : le bouton du plateau attend toujours
+  casierHaut = 0; casierFige = null;      // le casier vide n'a plus à garder sa place
+  /* ouvert : à gauche, le revers de la couverture porte le titre (page de titre) ; à droite, la première image, sans rien dessus */
+  e.innerHTML = '<button class="lm7-fermer" data-lm="livre-fermer" aria-label="Fermer">✕</button>'+
+    '<div class="lmz-camera"><div class="lmz-scene3d"><div class="lmz-livre3d"><div class="lmz-page"><img src="'+imagesDe(u)+R.slides[0].img+'.webp" alt=""></div>'+
+    '<div class="lmz-rabat"><div class="lmz-rabat-av">'+couvHTML(u)+'</div><div class="lmz-rabat-ar"><span class="lmz-rabat-t">'+esc(colleMots(R.titre))+'</span></div></div></div></div></div>'+
+    '<div class="lmz-livre-actions"><button class="cta" data-lm="livre-lire:'+u+'">LIRE L’HISTOIRE</button></div>';
+  e.classList.add('on'); e.setAttribute('tabindex', '-1'); try{ e.focus({preventScroll:true}); }catch(x){}
+  if(!calme) livreTimer = setTimeout(() => { if(e.classList.contains('on')) confettisDerriere(e); }, 750);
+  annonce('Le puzzle devient un livre : ' + R.titre + '.');
+}
+/* LIRE L'HISTOIRE : la voix ne part qu'après l'ouverture du livre, loin du toucher ; l'iPhone ne laisse jouer qu'un élément déjà joué dans un geste : on le réveille ici, sur un silence */
+function voixReveil(){
+  try{
+    voixCreer(); voixArreter(); vEveil = true; AUD.removeAttribute('data-url'); AUD.src = typeof _SIL === 'string' ? _SIL : '';
+    const fin = () => { if(vEveil && !AUD.getAttribute('data-url')) try{ AUD.pause(); }catch(x){} };
+    const q = AUD.play(); if(q && q.then) q.then(fin, fin); else fin();
+  }catch(x){}
+}
+function lireLivre(u){
+  const e = D.getElementById('lmLivre'); if(!e || !e.classList.contains('on') || e.classList.contains('lit')) return;
+  voixReveil();
+  if(e.classList.contains('sans-anim')){ fermerLivre(); return lancerFilm(u); }
+  clearTimeout(livreTimer); e.classList.add('lit', 'ouvert');
+  livreTimer = setTimeout(() => avancerCamera(u), LIVRE_OUVRE);
+}
+/* le cadre de l'histoire (#lmFilm.surimp : tout l'écran, ou sa colonne sur un écran large — plus large en grands caractères, l'écran est zoomé) :
+   MESURÉ sur l'écran de l'histoire lui-même, posé invisible le temps de la mesure, jamais recalculé à part */
+function cadreFilm(){
+  const f = ecran("lmFilm", "finish"), cls = f.className, vis = f.style.visibility;
+  f.style.visibility = "hidden"; f.classList.add("on", "surimp");
+  const r = f.getBoundingClientRect();
+  f.className = cls; f.style.visibility = vis;
+  return {left: r.left, top: r.top, width: r.width, height: r.height};
+}
+/* LA CAMÉRA AVANCE (Myriam, 02/12 : « le livre s’ouvre puis zoom sur la première illustration ») : le livre entier (.lmz-camera) grandit et glisse jusqu’à ce que
+   la page de droite couvre le cadre de l’histoire. Le cadre est plus allongé que la page (4:5) : pendant le même mouvement, les deux pages s’allongent autour de
+   leur milieu, et l’image (cover, cadrée 50 % 30 % comme dans l’histoire) arrive exactement comme l’histoire la montre. Puis l’histoire s’ouvre DESSOUS
+   (#lmLivre est au-dessus de #lmFilm) et le livre s’efface quand l’image de l’histoire est prête : aucun saut, aucune copie */
+function avancerCamera(u){
+  const e = D.getElementById("lmLivre"); if(!e || !e.classList.contains("on") || !e.classList.contains("lit")) return;
+  const cam = e.querySelector(".lmz-camera"), page = e.querySelector(".lmz-page"), rabat = e.querySelector(".lmz-rabat"), img = page && page.querySelector("img");
+  const a = page ? page.getBoundingClientRect() : null;
+  if(!cam || !img || !cam.animate || !a.width || !a.height){ fermerLivre(); return lancerFilm(u); }
+  const b = cadreFilm();
+  /* combien d’écran vaut un px de la caméra (grands caractères : l’écran est zoomé) : mesuré, jamais supposé */
+  cam.style.transform = "translate(100px,0)"; const k = (page.getBoundingClientRect().left - a.left) / 100 || 1; cam.style.transform = "";
+  const c = cam.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  const s = b.width / a.width, f = (b.height / b.width) / (a.height / a.width);      // s : l’avancée de la caméra ; f : l’allongement des pages
+  const bord = Math.round((1 - f) / 2 * 1e5) / 1e3 + "%";
+  const opt = {duration: CAMERA, easing: "cubic-bezier(.5,0,.25,1)", fill: "forwards"};
+  cam.style.transformOrigin = (ax - c.left) / k + "px " + (ay - c.top) / k + "px";
+  e.classList.add("zoom");
+  livreAnims = [cam.animate([{transform: "none"}, {transform: "translate(" + (b.left + b.width / 2 - ax) / k + "px," + (b.top + b.height / 2 - ay) / k + "px) scale(" + s + ")"}], opt)];
+  [page, rabat].forEach(p => { if(p) livreAnims.push(p.animate([{top: "0%", bottom: "0%"}, {top: bord, bottom: bord}], opt)); });
+  let fait = false;
+  const fin = () => {
+    if(fait || !e.classList.contains("lit")) return; fait = true; clearTimeout(livreTimer);
+    lancerFilm(u);                                       // dessous : le livre le couvre encore
+    img.style.animation = "lm5Zoom 7s ease-out both";    // la page avance avec l’image de l’histoire, à la même heure
+    const pl = D.querySelector("#lmFilm .lm5-plan.on");
+    const pret = pl && pl.decode ? pl.decode().catch(() => {}) : Promise.resolve();
+    Promise.race([pret, new Promise(ok => setTimeout(ok, 700))]).then(() => requestAnimationFrame(() => {
+      if(!e.classList.contains("lit")) return;
+      e.classList.add("part"); livreTimer = setTimeout(fermerLivre, 320);
+    }));
+  };
+  livreAnims[0].finished.then(fin, () => {});
+  livreTimer = setTimeout(fin, CAMERA + 800);           // secours : l’histoire s’ouvre même si la fin de l’animation n’arrive pas
+}
+const montrerLireDuPlateau = () => D.querySelectorAll('#view-prog .lmz-attend').forEach(b => b.classList.remove('lmz-attend'));      // le livre ne vient pas, ou il est refermé
+function fermerLivre(remiseAZero){
+  clearTimeout(livreTimer); if(remiseAZero !== true) montrerLireDuPlateau();
+  livreAnims.forEach(a => { try{ a.cancel(); }catch(x){} }); livreAnims = [];
+  const e = D.getElementById("lmLivre"); if(!e) return;
+  e.classList.remove("on", "ouvert", "lit", "zoom", "part");
+  const cam = e.querySelector(".lmz-camera"); if(cam) cam.style.transformOrigin = "";
+  const i = e.querySelector(".lmz-page img"); if(i) i.style.animation = "";
 }
 
 /* ——— la Boutique : un achat est un seul toucher, dans la fenêtre du produit ; il se fait chez le SERVEUR (acheter, plus bas) ——— */
@@ -860,8 +1155,9 @@ function ouvrirIndices(u){
   const e = ecran('lmIndices', 'finish'), a = rec(u), n = cnt(a);
   let h = '<button class="lm7-fermer" data-lm="indices-fermer" aria-label="Fermer">✕</button><p class="lm-eyebrow">'+titre()+'</p>';
   if(!RECIT[u]) h += '<h2 class="bn-titre">Mystère à venir</h2>' + venirHTML(u);
-  else h += '<div class="lm-gros">'+n+'</div><h2 class="bn-titre" style="margin-top:0!important">'+(n > 1 ? 'indices' : 'indice')+' déjà à toi</h2><div class="lm-minis lm-minis-resume" aria-hidden="true">'+a.map((on, k) => '<span class="lm-mini'+(on ? ' on' : '')+'">'+(on ? objImg(u, k) : '')+'</span>').join('')+'</div>'
-    + (P.collectees[u] ? '<button class="cta bn-cta" data-lm="indices-film:'+u+'">VOIR L’HISTOIRE</button>' : n ? '<button class="cta bn-cta" data-lm="indices-placer:'+u+'">LES PLACER</button>' : '');
+  else { const g = recuesPieces(u), np = cnt(poses(u));
+    h += '<div class="lm-gros">'+n+'</div><h2 class="bn-titre" style="margin-top:0!important">'+(n > 1 ? 'pièces' : 'pièce')+' déjà à toi</h2>'+minis(cases(u).map(p => caseMini(u, p, g[p], 'lm-mini')))
+    + (P.collectees[u] || np === NB ? '<button class="cta bn-cta" data-lm="indices-film:'+u+'">LIRE L’HISTOIRE</button>' : n > np ? '<button class="cta bn-cta" data-lm="indices-placer:'+u+'">LES PLACER</button>' : n ? '<button class="cta bn-cta" data-lm="indices-placer:'+u+'">VOIR MON PUZZLE</button>' : ''); }
   e.innerHTML = h; e.classList.add('on');
   let b = e.querySelector('.cta'); if(!b){ e.setAttribute('tabindex', '-1'); b = e; }      // sans bouton d'action, le focus va à l'écran : aucun anneau sur la croix
   try{ b.focus({preventScroll:true}); }catch(x){}
@@ -882,11 +1178,11 @@ function guet(){
   const d = dus(); if(!d.length) return;
   const e = ecran('lmObjetNeuf', 'finish');
   if(d.length > 1){
-    e.innerHTML = '<p class="lm-eyebrow">'+titre()+'</p><div class="lm-gros">'+d.length+'</div><h2 class="bn-titre" style="margin-top:0!important">indices déjà à toi</h2><div class="lm-minis lm-minis-resume" aria-hidden="true">'+d.map(o => '<span class="lm-mini on">'+objImg(o.u, o.k)+'</span>').join('')+'</div><button class="cta bn-cta" data-lm="objet-ok-tous">CONTINUER</button><button class="lm-lien" data-lm="objet-placer-tous">Les placer</button>';
+    e.innerHTML = '<p class="lm-eyebrow">'+titre()+'</p><div class="lm-gros">'+d.length+'</div><h2 class="bn-titre" style="margin-top:0!important">pièces déjà à toi</h2>'+minis(d.map(o => '<span class="lm-mini on">'+pieceSVG(o.u, ordre(o.u)[o.k], 'mini')+'</span>'))+'<button class="cta bn-cta" data-lm="objet-ok-tous">CONTINUER</button><button class="lm-lien" data-lm="objet-placer-tous">Les placer</button>';
     montre(e);
   } else {
     const {u, k} = d[0];
-    e.innerHTML = '<div class="bn-lab">Nouvel indice</div><div class="succ-big bn-img pop">'+objImg(u, k)+'</div><h2 class="bn-titre">'+cnt(rec(u))+'/9</h2><button class="cta bn-cta" data-lm="objet-ok:'+u+':'+k+'">CONTINUER</button><button class="lm-lien" data-lm="objet-placer:'+u+':'+k+'">Le placer</button>';
+    e.innerHTML = '<div class="bn-lab">Nouvelle pièce</div><div class="succ-big bn-img pop lmz-neuve-img">'+pieceSVG(u, ordre(u)[k], 'grande')+'</div><h2 class="bn-titre">'+cnt(rec(u))+'/9</h2><button class="cta bn-cta" data-lm="objet-ok:'+u+':'+k+'">CONTINUER</button><button class="lm-lien" data-lm="objet-placer:'+u+':'+k+'">La placer</button>';
     montre(e); try{ confettiBurst(); }catch(x){}
   }
 }
@@ -898,10 +1194,13 @@ function agir(a, x, y){
     case 'indices-unite': return ouvrirIndices(+x);
     case 'indices-fermer': return fermerIndices();
     case 'indices-film': fermerIndices(); return lancerFilm(+x);
-    case 'indices-placer': fermerIndices(); P.vue = +x; ouvrir('indices', 'home'); P.vue = +x; return rerendre();
+    case 'indices-placer': fermerIndices(); P.vue = +x; ouvrir('indices', 'home'); P.vue = +x; rerendre(); return amenerAuPlateau();
     case 'retour': return retour();
-    case 'choisir': sel = (sel === +x) ? null : +x; rerendre(); annonce(sel === null ? 'Indice reposé.' : 'Indice choisi. Touche son emplacement en pointillé.'); return;
+    case 'choisir': sel = (sel === +x) ? null : +x; rerendre(); annonce(sel === null ? 'Pièce reposée.' : 'Pièce choisie. Touche sa place sur le plateau.'); return;
     case 'poser': return poser(+x);
+    case 'trou': return essayerPlace(+x);
+    case 'livre-lire': return lireLivre(+x);
+    case 'livre-fermer': return fermerLivre();
     case 'onglet': P.onglet = x; sel = null; if(x === 'indices') P.vue = null; return rerendre();
     case 'onglet-collection': fermerPopup(); P.onglet = 'collection'; P.page = null; _interne = true; try{ showTab('prog'); } finally { _interne = false; } return;
     case 'film': return lancerFilm(uniteEnCours());
@@ -937,8 +1236,9 @@ function agir(a, x, y){
     case 'ghufran': try{ showGhufranInfo(); }catch(e){} return;
     case 'aller': P.page = null; return showTab(x);
     case 'objet-ok': { vus(+x)[+y] = true; try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); majBandeauxVisibles(); return; }
-    case 'objet-placer': { vus(+x)[+y] = true; try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); P.vue = +x; ouvrir('indices', 'home'); P.vue = +x; return rerendre(); }
-    case 'objet-placer-tous': { const premier = dus()[0]; dus().forEach(o => { vus(o.u)[o.k] = true; }); try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); P.vue = premier ? premier.u : null; ouvrir('indices', 'home'); P.vue = premier ? premier.u : null; return rerendre(); }
+    /* « La placer » : la pièce arrive DÉJÀ choisie dans le casier — il ne reste qu'à toucher sa place */
+    case 'objet-placer': { vus(+x)[+y] = true; try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); P.vue = +x; ouvrir('indices', 'home'); P.vue = +x; sel = poses(+x)[+y] ? null : +y; rerendre(); return amenerAuPlateau(); }
+    case 'objet-placer-tous': { const premier = dus()[0]; dus().forEach(o => { vus(o.u)[o.k] = true; }); try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); P.vue = premier ? premier.u : null; ouvrir('indices', 'home'); P.vue = premier ? premier.u : null; sel = premier && !poses(premier.u)[premier.k] ? premier.k : null; rerendre(); return amenerAuPlateau(); }
     case 'rang': try{ showRank(); }catch(e){} return;
     case 'objet-ok-tous': { dus().forEach(o => { vus(o.u)[o.k] = true; }); try{ saveLocal(); }catch(er){} const e = D.getElementById('lmObjetNeuf'); if(e) e.classList.remove('on'); majBandeauxVisibles(); return; }
   }
@@ -947,18 +1247,14 @@ D.addEventListener('click', e => {
   if(apresDrag) return;
   if(e.target.id === 'lmPopup'){ fermerPopup(); return; }                      // un toucher sur le voile ferme la fenêtre
   const b = e.target.closest('[data-lm]');
-  /* un objet choisi se dépose en touchant son emplacement en pointillé ; ailleurs sur la scène : il est reposé */
-  if(!b && sel !== null){
-    const sc = e.target.closest('#lm5Scene');
-    if(sc){ const q = pct(e, sc); if(zone(uniteEnCours(), sel, q[0], q[1])) poser(sel); else { sel = null; rerendre(); annonce('Pas ici : cherche la silhouette en pointillé de cet indice.'); } return; }
-  }
   if(!b || b.disabled) return;
   const [a, x, y] = b.dataset.lm.split(':'); agir(a, x, y);
 });
 D.addEventListener('change', e => { if(e.target && e.target.type === 'color' && e.target.dataset && e.target.dataset.cible){ choisirCouleur(e.target.dataset.cible, e.target.value); return; } if(e.target && e.target.id === 'lmFr'){ P.frSous = !!e.target.checked; if(RECIT[filmU]) sousTitresMaj(RECIT[filmU].slides[shot]); } });
 window.addEventListener('resize', hauteurBandeau);
+window.addEventListener('resize', ajusterRecompense);
 D.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ if(pop){ fermerPopup(); return; } const g = D.getElementById('lmIndices'); if(g && g.classList.contains('on')){ fermerIndices(); return; } const f = D.getElementById('lmFilm'); if(f && f.classList.contains('on')) fermerFilm(); }
+  if(e.key === 'Escape'){ if(pop){ fermerPopup(); return; } const l = D.getElementById('lmLivre'); if(l && l.classList.contains('on')){ fermerLivre(); return; } const g = D.getElementById('lmIndices'); if(g && g.classList.contains('on')){ fermerIndices(); return; } const f = D.getElementById('lmFilm'); if(f && f.classList.contains('on')) fermerFilm(); }
   if(e.key === 'Enter' && e.target && e.target.id === 'lmChamp'){ e.preventDefault(); enregistrer(e.target.dataset.champ); }
   if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.dataset && e.target.dataset.lm === 'ghufran'){ e.preventDefault(); agir('ghufran'); }
   if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.dataset && e.target.dataset.lm === 'fond-carte'){ e.preventDefault(); agir('fond-carte'); }
@@ -1006,7 +1302,9 @@ const LMAPI = {
     try{ saveLocal(); }catch(e){}
     P.page = null; try{ _homeFocusPending = true; }catch(e){} showTab('home');      // comme l'app à l'ouverture : l'accueil se recentre sur le disque courant
   },
-  guetMaintenant: guet
+  guetMaintenant: guet,
+  recompense: ecranRecompense,      // « Mystère résolu ! » sans rejouer l'histoire (les bancs)
+  livre: ouvrirLivre                // le livre fermé, sans reposer la dernière pièce (les bancs)
 };
 window.LM = LMAPI;
 

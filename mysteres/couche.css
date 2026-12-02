@@ -1,4 +1,4 @@
-/* GÉNÉRÉ par outils/preparer-mysteres-prod.py (source : _apercu-secrets-diya-v21/couche.css) — ne pas retoucher à la main */
+/* GÉNÉRÉ par outils/preparer-mysteres-prod.py (source : _apercu-secrets-diya-v25/couche.css) — ne pas retoucher à la main */
 /* Couche « Les Mystères de Diya » — préview v7 (la v6 plus le bloc « v7 » tout en bas ; les rubriques de la v5 qui ne servent plus sont laissées, inertes). Posée par l'atelier dans la VRAIE app (iframe) : rien de ceci n'est dans src/.
    Jetons de l'app seulement (var(--bg), --panel, --line, --gold2…) pour suivre les deux thèmes ; seules les couleurs de la
    SCÈNE (illustration provisoire) et du sceau (un objet doré) sont fixes. Texte : 13 px au minimum. */
@@ -53,6 +53,8 @@ html.clair #home .lm-bandeau{--panel:#322B28;--panel2:#3C342F;--gold-d:#B5751F;-
 .lm-chip i{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--gold2);vertical-align:middle}
 .lm-instr{font-size:14px;color:var(--muted);margin:10px 0 0;min-height:22px}
 .lm-cta{margin-top:14px}
+.lm-cta{transition:opacity .35s ease}
+.lm-cta.lmz-attend{opacity:0;visibility:hidden;transition:none}      /* v25 : LIRE L'HISTOIRE du plateau attend le livre, à sa place (rien ne saute quand il paraît) */
 .lm-lien{display:block;margin:12px auto 0;padding:10px;min-height:44px;border:0;background:none;color:var(--gold2);font:inherit;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .lm-tabs{display:flex;gap:2px;padding:4px;margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
 .lm-tabs button{flex:1;min-width:0;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:900;cursor:pointer}
@@ -156,7 +158,10 @@ html.clair #home .lm-bandeau{--panel:#322B28;--panel2:#3C342F;--gold-d:#B5751F;-
 #lmObjetNeuf .lm-minis-resume{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:330px;gap:8px;margin:14px auto 30px}
 #lmRecompense,#lmFilm{z-index:62}
 #lmRecompense h2{margin:6px 0 4px}
-#lmRecompense .lm-fiche{width:100%;max-width:340px;margin:12px auto 22px;text-align:left}
+/* v23 : le livre et son texte sans cadre doré (Myriam, 02/12), le texte centré sous le livre */
+#lmRecompense .lm-fiche{width:100%;max-width:340px;margin:12px auto 22px;padding:0;border:0;border-radius:0;background:none;text-align:center}
+#lmRecompense .lm-fiche-t{padding:12px 0 0}
+#lmRecompense .lm-fiche-t .lm-eyebrow{padding-right:0}
 #lmFilm{justify-content:flex-start;align-items:stretch;text-align:left;padding:calc(10px + env(safe-area-inset-top,0px) + var(--edge,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px))}
 .lm-x{align-self:flex-end;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer}
 #lmFilm .lm-scene{margin:4px 0 0;flex:none;aspect-ratio:4/5;min-height:0}
@@ -567,12 +572,13 @@ html.clair .lm12-unie{background:#2A1A0C}
 .lm-venir-leg{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:26px 6px 9px;text-align:center;background:linear-gradient(transparent,rgba(12,8,24,.86))}
 .lm-venir-leg b{font-size:26px;font-weight:900;line-height:1.05;color:#F2E9DA}
 .lm-venir-leg i{font-style:normal;font-size:14px;font-weight:800;color:#E8C27A}
+html.gtexte .lm-venir-leg{flex-direction:row;justify-content:center;align-items:baseline;gap:7px;padding:16px 4px 7px}      /* grands caractères : sur une ligne, elle ne couvre plus la mascotte */
+html.gtexte .lm-venir-leg b{font-size:22px}
 .lm-venir-seul{margin-top:14px}
 /* les carrés encore vides (le pointillé ne se voyait pas sur le fond doré de la boîte) */
 html .lm7-neuf .lm7-c:not(.on){border-color:rgba(242,233,218,.62)}
 /* la feuille « indices déjà à toi » : la rangée de vignettes est centrée comme le titre et le bouton */
 #lmObjetNeuf .lm-minis-resume{display:flex;justify-content:center;flex-wrap:wrap}
-#lmObjetNeuf .lm-minis-resume .lm-mini{flex:0 0 calc((100% - 5 * 8px) / 6)}
 /* l'en-tête « Mystère en cours » + « Unité 1x » tient sur une ligne à 360 en grands caractères (le jour où les unités 10 à 12 auront leur histoire) */
 .lm7-indices .lm-titre{gap:8px}
 .lm7-indices .lmy-compte{padding:4px 8px}
@@ -580,7 +586,7 @@ html .lm7-neuf .lm7-c:not(.on){border-color:rgba(242,233,218,.62)}
 /* 26/11 : « Unité N » et l'instruction sur une ligne ; le titre de chaque image de la collection, sur le cartouche sombre des sous-titres */
 .lm7-indices .lm-titre.lm7-ligne-instr{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px}
 .lm7-ligne-instr>span{flex:none}
-.lm7-indices .lm7-ligne-instr .lm-instr{flex:1;min-width:0;margin:0;min-height:0;text-align:center}
+.lm7-indices .lm7-ligne-instr .lm-instr{flex:1;min-width:0;margin:0;min-height:0;text-align:right;font-size:15px}      /* calée sur le bord droit du casier (centrée dans la place restante, elle n'était alignée sur rien) ; 16 px laissait « place. » seul en grands caractères */
 .lm7-titre-img{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(24,19,16,.86);border-radius:12px;padding:6px 8px;color:#F2E9DA;font-size:13.5px;font-weight:900;line-height:1.25;text-align:center;text-wrap:balance}
 
 /* les carrés de l'accueil : le même écran que « N indices déjà à toi », avec une croix (Myriam, 27/11) */
@@ -589,19 +595,32 @@ html .lm7-neuf .lm7-c:not(.on){border-color:rgba(242,233,218,.62)}
 #lmIndices .lm-eyebrow{margin-bottom:12px}
 #lmIndices .lm-gros{font-size:64px;font-weight:900;line-height:1;color:var(--gold2);margin:0 0 4px}
 #lmIndices .lm-minis-resume{display:flex;justify-content:center;flex-wrap:wrap;width:100%;max-width:330px;gap:8px;margin:14px auto 30px}
-#lmIndices .lm-minis-resume .lm-mini{flex:0 0 calc((100% - 5 * 8px) / 6)}
+/* « pièces déjà à toi » (Myriam, 02/12) : 1 à 5 sur une ligne, puis 3 + 3, 4 + 3, 4 + 4, 5 + 4 — --k cases par ligne (posé par minis()) ;
+   une case = la cinquième de la ligne pleine, quel que soit k : la boîte se resserre autour des cases (-.1px : l'arrondi ne renvoie jamais une case à la ligne) */
+#lmObjetNeuf .lm-minis-resume,#lmIndices .lm-minis-resume{max-width:calc(var(--k,5) * (min(330px,100%) - 32px) / 5 + (var(--k,5) - 1) * 8px)}
+#lmObjetNeuf .lm-minis-resume .lm-mini,#lmIndices .lm-minis-resume .lm-mini{flex:0 0 calc((100% - (var(--k,5) - 1) * 8px) / var(--k,5) - .1px)}
 #lmIndices .lm7-fermer{top:calc(8px + var(--edge,0px));right:10px}
 #lmIndices .lm-venir{flex:0 0 auto;width:min(270px,70vw);margin:16px auto 0}
 
 /* v20 : la morale sous la carte de fin (histoire n° 2) */
 .lm5-attr{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
-.lm5-morale{max-width:340px;margin:0 auto 14px;font-size:16px;line-height:1.45;text-align:center;text-wrap:balance}
+.lm5-morale{max-width:300px;margin:0 auto 14px;font-size:16px;line-height:1.45;text-align:center}
+.lm5-g{display:inline-block;max-width:100%;text-wrap:balance}      /* une proposition de la morale : elle passe à la ligne entière (couche.js : groupesMorale) */
 /* la morale ajoute des lignes : sur un écran court, la carte rétrécit pour que CONSERVER reste visible */
-@media (max-height:900px){#lmRecompense:has(.lm5-morale) .lm-fiche{max-width:250px}#lmRecompense .lm5-morale{font-size:15px;margin-bottom:10px}}
-@media (max-height:760px){#lmRecompense:has(.lm5-morale) .lm-fiche{max-width:200px}#lmRecompense:has(.lm5-morale)>.lm-eyebrow{display:none}}
+@media (max-height:900px){#lmRecompense .lm-fiche{max-width:250px}#lmRecompense .lm5-morale{font-size:15px;margin-bottom:10px}}
+@media (max-height:760px){#lmRecompense .lm-fiche{max-width:200px}}      /* v23 : le même livre pour les trois fins, avec ou sans morale */
+/* v22 : si ça ne suffit pas, ajusterRecompense() resserre l'écran, puis rapetisse le livre ; en dernier, les deux boutons restent posés en bas */
+.lm-rec-pied{width:100%;display:flex;flex-direction:column;align-items:center}
+#lmRecompense.lm-serre{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:14px}
+#lmRecompense.lm-serre h2{margin:2px 0 0}
+#lmRecompense.lm-serre .lm-fiche{margin:8px auto 12px}
+#lmRecompense.lm-serre .lm21-imag{margin-top:4px}
+#lmRecompense.lm-deborde{padding-bottom:0}
+#lmRecompense.lm-deborde .lm-rec-pied{position:sticky;bottom:0;z-index:2;padding:18px 0 max(10px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),var(--bg) 18px)}
 /* v21 : les coupes de sous-titre et les cœurs du mystère n° 3 */
 .lm21-bloc{display:inline-block}
 .lm21-imag{margin:8px 0 12px;font-size:13px;line-height:1.35;color:var(--muted);text-align:center}
+#lmRecompense .lm-fiche-t p.lm21-imag{margin:6px 0 0;font-size:13px}      /* v23 : sous la source, dans la fiche : elle ne défile jamais */
 .lm21-coeurs{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:1}
 .lm21-coeurs.on{display:block}
 .lm21-coeurs svg{position:absolute;width:8%;fill:#E9A92E;opacity:0;animation:lm21Monte 3.4s ease-in infinite}
@@ -612,6 +631,152 @@ html .lm7-neuf .lm7-c:not(.on){border-color:rgba(242,233,218,.62)}
 @media (min-aspect-ratio:3/4){
   #lmFilm.surimp{--col:min(100vw, calc(100vh * .5625));left:calc(50% - var(--col) / 2);right:auto;width:var(--col);overflow:hidden}
   #lmFilm.surimp::after{content:'';position:fixed;inset:0;z-index:-1;background:#0c0a08}
+}
+
+/* ═══ v22 (02/12) : le PUZZLE — les neuf pièces de la couverture, le plateau, le livre ; sombre dans les deux thèmes, comme les carrés ═══ */
+/* le casier : les pièces reçues, de travers comme sur une table */
+.lmz-casier{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;margin:0 0 12px;padding:8px 6px;border-radius:14px;background:#2A1A0C;border:1px solid rgba(232,169,79,.4);container-type:inline-size}
+.lmz-saut{flex-basis:100%;height:0}
+.lmz-casier-vide{visibility:hidden}
+.lmz-casier-vide.replie{margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;transition:min-height .4s ease,margin .4s ease,padding .4s ease}      /* complet : il se replie */      /* vidé par la dernière pose : il garde sa place jusqu'à ce qu'on quitte la page */
+.lmz-piece-trou{display:grid;place-items:center;min-width:48px;min-height:48px;padding:4px;visibility:hidden}      /* la place d'une pièce posée : la boîte de .lmz-piece, vide (casier() garde les places) */
+/* la taille d'une pièce = sa largeur dans l'image × l'échelle du casier (--pzk, posée par casier()) ; sans cqw, la taille écrite sur la pièce */
+.lmz-casier .lmz-pc{width:calc(var(--w) * var(--pzk,.13px));height:calc(var(--h) * var(--pzk,.13px))}
+.lmz-casier.appel{animation:lmzAppel .7s ease}
+@keyframes lmzAppel{0%{box-shadow:0 0 0 0 rgba(240,183,90,0)}30%{box-shadow:0 0 0 4px rgba(240,183,90,.8)}100%{box-shadow:0 0 0 0 rgba(240,183,90,0)}}
+.lmz-piece{position:relative;display:grid;place-items:center;min-width:48px;min-height:48px;margin:0;padding:4px;border:0;border-radius:10px;background:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transform:rotate(var(--rot,0deg));transition:transform .18s ease,opacity .18s ease}
+.lmz-piece .lmz-pc{display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.lmz-piece[aria-pressed=true]{transform:rotate(0deg) scale(1.1)}
+.lmz-piece[aria-pressed=true] .lmz-pc{filter:drop-shadow(0 0 2px #FFE2A6) drop-shadow(0 0 8px rgba(240,183,90,.95))}
+.lmz-piece.part{opacity:.25}
+.lmz-piece.non{animation:lmzNon .42s ease}
+@keyframes lmzNon{0%,100%{translate:0 0}20%{translate:-6px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+.lmz-piece:focus-visible{outline:3px solid #F2E9DA;outline-offset:2px}
+/* le contour d'une pièce : un trait clair fin, de la même épaisseur à toutes les tailles */
+.lmz-pc-l{fill:none;stroke:rgba(242,233,218,.8);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.lmz-pc-mini .lmz-pc-l{stroke:rgba(242,233,218,.7);stroke-width:.8}
+.lmz-pc-grande .lmz-pc-l,.lmz-pc-glisse .lmz-pc-l{stroke-width:1.6}
+/* les petits carrés (bandeau, mystères résolus, résumés) : une pièce gagnée n'a plus de carré (Myriam, 02/12) — la pièce seule, à sa forme,
+   aussi grande que sa case le permet, centrée : toute la hauteur, ou toute la largeur pour la pièce plus large que haute (sinon elle touchait ses voisines) */
+.lm7-c .lmz-pc,.lm-mini .lmz-pc{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);display:block}
+html .lm7-neuf .lm7-c.on,html.clair .lm7-neuf .lm7-c.on,html .lm-mini.on,html.clair .lm-mini.on,html .lm7-neuf .lm7-c.vide,html .lm-mini.vide{background:none;border:0;padding:0;overflow:visible}
+.lm7-c.on .lmz-pc,.lm-mini.on .lmz-pc,.lm7-c.vide .lmz-pc,.lm-mini.vide .lmz-pc{inset:0;width:100%;height:100%;overflow:visible}
+/* son liseré fin : sombre sur le doré du bandeau, crème sur le sombre, brun doux sur le clair (le contour discret des mascottes en clair, Myriam 23/11 :
+   le brun foncé alourdissait les pièces sur le blanc — l'image, elle, est identique dans les deux thèmes, mesuré) */
+.lm7-c.on .lmz-pc-l,.lm-mini.on .lmz-pc-l{stroke:#3A2410;stroke-width:1}
+html:not(.clair) .lm7-ligne .lm7-c.on .lmz-pc-l,html:not(.clair) .lm-mini.on .lmz-pc-l{stroke:rgba(242,233,218,.75)}
+html.clair .lm7-ligne .lm7-c.on .lmz-pc-l,html.clair .lm-mini.on .lmz-pc-l{stroke:#957650}
+/* une pièce MANQUANTE : sa forme en marron foncé, à la place du carré pointillé (Myriam, 02/12) ; un trait discret la détache de son fond */
+.lmz-pc-f{fill:#2A1A0C;stroke:#3A2410;stroke-width:1;vector-effect:non-scaling-stroke}
+html:not(.clair) .lm7-ligne .lmz-pc-f,html:not(.clair) .lm-mini .lmz-pc-f{fill:#4A3828;stroke:rgba(232,169,79,.7)}
+html.clair .lm7-ligne .lmz-pc-f,html.clair .lm-mini .lmz-pc-f{fill:#D9C8AA;stroke:#957650}
+/* le plateau : la couverture en 4:5, les places vides en pointillé sur l'image en filigrane ; la ligne « Unité N », le casier (une rangée) et
+   tout le plateau tiennent entre la barre du haut et le menu bas : 224 = le menu (68) + la ligne, le casier et leurs marges (156) */
+.lmz-plateau-w{position:relative;width:100%;width:min(100%,max(232px,calc((100vh - var(--uh-top,54px) - 224px) * .8)));width:min(100%,max(232px,calc((100svh - var(--uh-top,54px) - env(safe-area-inset-bottom,0px) - 224px) * .8)));aspect-ratio:4/5;margin:0 auto;border-radius:14px;overflow:hidden;background:#2A1A0C;box-shadow:0 0 0 1px rgba(232,169,79,.45),0 8px 22px rgba(0,0,0,.3);container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* grands caractères : le casier et le plateau gardent la taille normale (le zoom 1,22 de la page passait le casier sur deux rangées et le plateau sous le menu) ;
+   le texte autour grossit ; 247 = le menu zoomé (83) + la ligne zoomée, le casier et leurs marges (164) */
+html.gtexte .lmz-casier,html.gtexte .lmz-plateau-w{zoom:.82}
+html.gtexte .lmz-plateau-w{width:min(100%,max(232px,calc((100svh - var(--uh-top,54px) - env(safe-area-inset-bottom,0px) * 1.22 - 247px) * .8)))}
+.lmz-plateau{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.lmz-fond{fill:#2A1A0C}
+.lmz-fantome{opacity:.1}      /* v23 : les pièces manquantes plus sombres (Myriam, 02/12) */
+.lmz-couture{fill:none;stroke:rgba(24,14,6,.6);stroke-width:1;vector-effect:non-scaling-stroke}
+.lmz-trou-l{fill:none;stroke:rgba(242,233,218,.85);stroke-width:1.7;stroke-dasharray:.1 3.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lmz-plateau-w.choix .lmz-trou-l{stroke:#FFD98A;stroke-width:2.2}
+.lmz-cible{fill:rgba(255,217,138,0);stroke:none}
+.lmz-cible.on{fill:rgba(255,217,138,.3);stroke:#FFD98A;stroke-width:2.6;vector-effect:non-scaling-stroke}
+/* la place refusée rougit un instant (la pièce, elle, tremble dans le casier) */
+.lmz-cible.non{stroke-width:2.6;vector-effect:non-scaling-stroke;animation:lmzCibleNon .5s ease}
+@keyframes lmzCibleNon{0%,100%{fill:rgba(224,122,95,0);stroke:rgba(224,122,95,0)}25%,60%{fill:rgba(224,122,95,.35);stroke:#E07A5F}}
+.lmz-neuve{fill:rgba(255,226,166,0);stroke:#FFE2A6;stroke-width:3;stroke-opacity:0;vector-effect:non-scaling-stroke;animation:lmzNeuve 1.2s ease-out}
+@keyframes lmzNeuve{0%{fill:rgba(255,226,166,.5);stroke-opacity:1}100%{fill:rgba(255,226,166,0);stroke-opacity:0}}
+.lmz-place{position:absolute;width:33.333%;height:33.333%;margin:0;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.lmz-place:focus-visible{outline:3px solid #F2E9DA;outline-offset:-5px}
+/* la récompense d'une pièce posée : des éclats qui partent de sa place */
+.lmz-eclats{position:absolute;width:0;height:0;z-index:3;pointer-events:none}
+.lmz-eclats i{position:absolute;left:0;top:0;width:0;height:0}
+.lmz-eclats b{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#FFE2A6;box-shadow:0 0 0 1.5px rgba(58,36,16,.6),0 0 8px 3px rgba(255,200,110,.9);opacity:0;animation:lmzEclat .85s cubic-bezier(.2,.7,.3,1)}
+.lmz-eclats i:nth-child(even) b{left:-4px;top:-4px;width:8px;height:8px;background:#fff;animation-delay:.08s}
+@keyframes lmzEclat{0%{opacity:1;transform:translateY(-8px) scale(.4)}60%{opacity:1}100%{opacity:0;transform:translateY(-104px) scale(1)}}
+/* le titre est COMPOSÉ, jamais dans l'image ; son encre suit le ciel de chaque couverture */
+.lmz-titre{position:absolute;left:7%;right:7%;top:5%;z-index:2;font-family:var(--ui);font-weight:900;font-size:26px;font-size:clamp(13px,8.4cqw,42px);line-height:1.12;text-align:center;pointer-events:none}
+.lmz-titre[data-long]{font-size:21px;font-size:clamp(12px,6.8cqw,34px)}
+.lm7-tuile .lmz-titre[data-long]{font-size:clamp(13px,8.4cqw,42px)}      /* la collection : trois livres côte à côte, trois titres à la même taille */
+.lmz-titre[data-encre=clair]{color:#F7EEDD;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 16px rgba(0,0,0,.5)}
+.lmz-titre[data-encre=sombre]{color:#3A2410;text-shadow:0 0 2px rgba(255,248,235,.95),0 0 14px rgba(255,248,235,.8)}
+/* le puzzle complet : un halo, un reflet qui passe, le titre qui se pose */
+.lmz-fin{animation:lmzComplet 1s ease-out}
+@keyframes lmzComplet{0%{box-shadow:0 0 0 1px rgba(232,169,79,.45),0 8px 22px rgba(0,0,0,.3),0 0 0 0 rgba(240,183,90,.8)}100%{box-shadow:0 0 0 1px rgba(232,169,79,.45),0 8px 22px rgba(0,0,0,.3),0 0 0 30px rgba(240,183,90,0)}}
+.lmz-fin::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,rgba(255,240,205,0) 35%,rgba(255,240,205,.55) 50%,rgba(255,240,205,0) 65%);transform:translateX(-110%);animation:lmzBrille 1.3s .15s ease-in-out forwards}
+@keyframes lmzBrille{to{transform:translateX(110%)}}
+.lmz-fin .lmz-titre{animation:lmzTitre .9s .5s both}
+@keyframes lmzTitre{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}
+/* la couverture (fiche, collection, livre, fenêtre) */
+.lmz-couv{position:relative;display:block;width:100%;aspect-ratio:4/5;overflow:hidden;background:#2A1A0C;container-type:inline-size}
+.lmz-couv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lmz-couv-j{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.lmz-couv-j path{fill:none;stroke:rgba(24,14,6,.4);stroke-width:1;vector-effect:non-scaling-stroke}
+.lm-fiche-img .lmz-couv{border-radius:11px}
+.lm-fiche-img .lmz-livre .lmz-couv{border-radius:0}      /* « Nouvelle histoire débloquée ! » : la couverture a l'allure du livre de la collection */
+.lm-fiche-img .lmz-livre{margin-right:5px}               /* la tranche des pages reste dans la carte */
+.lmz-pop-couv{width:min(260px,66vw);margin:4px auto 16px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(232,169,79,.5),0 8px 20px rgba(0,0,0,.35)}
+/* la collection : chaque histoire est un LIVRE (le dos ombré, la tranche des pages à droite) */
+.lm7-tuile.lmz-tuile{aspect-ratio:auto;border:0;border-radius:0;overflow:visible;background:none}
+.lmz-livre{position:relative;display:block;border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:1px 0 0 #EFE6D2,2px 1px 0 #CDBFA3,3px 2px 0 #EFE6D2,4px 3px 0 #BFAF91,5px 4px 0 #E6DAC2,7px 7px 12px rgba(0,0,0,.4)}
+.lmz-livre::before,.lmz-rabat-av::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8%;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 45%,rgba(255,240,215,.22) 62%,rgba(0,0,0,.16) 80%,rgba(0,0,0,0))}
+.lmz-tuile:active .lmz-livre{transform:translateY(1px)}
+/* le livre : il arrive FERMÉ, LIRE L'HISTOIRE dessous ; au toucher il s'ouvre, puis sa première image grandit jusqu'au cadre de l'histoire (v23) */
+#lmLivre{z-index:63}
+#lmLivre:focus{outline:none}
+#lmLivre .lm7-fermer{top:calc(8px + env(safe-area-inset-top,0px) + var(--edge,0px));right:10px}
+.lmz-scene3d{width:min(62vw,250px);margin:0 auto;perspective:1100px;-webkit-perspective:1100px;animation:lmzArrive .8s cubic-bezier(.2,1.2,.4,1) both}
+html.gtexte .lmz-scene3d{zoom:.82}      /* grands caractères : le livre garde sa taille, comme le plateau (zoomé, il sortait de l'écran des deux côtés) */
+@keyframes lmzArrive{from{opacity:0;transform:translateY(48px) scale(.6) rotate(-5deg)}to{opacity:1;transform:none}}
+.lmz-livre3d{position:relative;width:100%;aspect-ratio:4/5;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+#lmLivre.ouvert .lmz-livre3d{transform:translateX(36%) scale(.72)}
+.lmz-page{position:absolute;inset:0;border-radius:3px 10px 10px 3px;overflow:hidden;background:#F2E9DA;box-shadow:1px 0 0 #EFE6D2,2px 1px 0 #CDBFA3,3px 2px 0 #EFE6D2,4px 3px 0 #BFAF91,5px 4px 0 #E6DAC2,8px 9px 16px rgba(0,0,0,.45)}
+.lmz-page img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}      /* le cadrage de l'histoire (#lmFilm.surimp) : la page grandit sans saut */
+.lmz-page::after{content:'';position:absolute;left:0;top:0;bottom:0;width:22%;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(0,0,0,0))}
+.lmz-rabat{position:absolute;inset:0;transform-origin:0 50%;-webkit-transform-origin:0 50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:translateZ(1px) rotateY(0deg);transition:transform 1.1s cubic-bezier(.45,.05,.25,1)}
+#lmLivre.ouvert .lmz-rabat{transform:translateZ(1px) rotateY(-180deg)}      /* à plat : la page de titre se lit droite */
+html.clair .lmz-rabat-ar{box-shadow:inset 0 0 0 7px #F2E9DA,inset 0 0 0 8.5px #C58A2B,0 0 0 1px #957650,0 6px 14px rgba(58,36,16,.22)}      /* en clair, la page crème se détache du fond crème */
+#lmLivre.zoom .lmz-rabat-av,#lmLivre.zoom .lmz-rabat-ar{opacity:0;transition:opacity .4s ease .75s}      /* la caméra avance : la page de titre sort de l'écran (téléphone) ou s'efface tard (écran large, où elle resterait à côté du cadre) ; sur les faces : une opacité sur le rabat l'aplatirait */
+.lmz-rabat-av,.lmz-rabat-ar{position:absolute;inset:0;border-radius:3px 10px 10px 3px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lmz-rabat-av{box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.lmz-rabat-ar{transform:rotateY(180deg);-webkit-transform:rotateY(180deg);background:linear-gradient(90deg,#E9DCC3,#F5EDDD 35%,#EFE4CF);box-shadow:inset 0 0 0 7px #F2E9DA,inset 0 0 0 8.5px #C58A2B;display:flex;align-items:center;justify-content:center}
+/* le livre ouvert : le titre sur la page de gauche, dans le filet d'or (le livre est réduit à .72 : 25 px → 18 à l'écran) */
+.lmz-rabat-t{padding:0 13%;font-family:var(--ui);font-size:25px;font-weight:900;line-height:1.15;color:#3A2410;text-align:center}
+html.gtexte .lmz-rabat-t{font-size:30px}
+.lmz-livre-actions{width:100%;max-width:300px;margin:30px auto 0;animation:lmzBouton .45s ease .6s both}
+@keyframes lmzBouton{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* LIRE L'HISTOIRE touché : le bouton et la croix s'effacent (on change d'animation : une animation « both » l'emporte sur une simple déclaration) */
+#lmLivre.lit .lmz-livre-actions,#lmLivre.lit .lm7-fermer{animation:lmzPart .3s ease both;pointer-events:none}
+@keyframes lmzPart{to{opacity:0}}
+#lmLivre.sans-anim .lmz-scene3d,#lmLivre.sans-anim .lmz-livre-actions{animation:none}
+#lmLivre.sans-anim .lmz-livre3d,#lmLivre.sans-anim .lmz-rabat{transition:none}
+/* la page qui grandit : une copie au-dessus de tout, sur un fond qui s'assombrit jusqu'à celui des côtés de l'histoire ; le pli de la reliure s'efface en chemin */
+.lmz-camera{position:relative}
+#lmLivre::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:#0c0a08;opacity:0}      /* le fond de l'histoire, qui arrive pendant l'avancée */
+#lmLivre.zoom{overflow:hidden}      /* le livre agrandi ne fait jamais défiler l'écran */
+#lmLivre.zoom::before{opacity:1;transition:opacity 1s ease .15s}
+#lmLivre.zoom .lmz-page{border-radius:0;box-shadow:none;transition:border-radius 1.1s ease,box-shadow .9s ease}
+#lmLivre.zoom .lmz-page::after{opacity:0;transition:opacity 1.1s ease}      /* l'ombre de la reliure : absente de l'histoire */
+#lmLivre.part{opacity:0;transition:opacity .3s ease}      /* l'histoire est prête dessous : le livre s'efface */
+#lmObjetNeuf .lmz-neuve-img{width:min(270px,70vw);height:min(270px,70vw);border:0;border-radius:0;background:radial-gradient(closest-side,rgba(240,183,90,.34),rgba(240,183,90,0))}
+html.gtexte #lmObjetNeuf .lmz-neuve-img{zoom:.82}      /* la pièce garde sa taille en grands caractères */
+#lmObjetNeuf .lmz-neuve-img::after{content:none}
+#lmObjetNeuf .lmz-neuve-img .lmz-pc{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));animation:lmzFlotte 3.4s ease-in-out .6s infinite}
+@keyframes lmzFlotte{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+/* la pièce qu'on glisse : à l'échelle du plateau */
+.lmz-glisse{position:fixed;left:0;top:0;z-index:200;pointer-events:none}
+.lmz-glisse .lmz-pc{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.lmz-glisse.vole{transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease,opacity .2s ease}
+@media (prefers-reduced-motion:reduce){
+  .lmz-piece,.lmz-glisse.vole{transition:none}
+  .lmz-piece.non,.lmz-fin,.lmz-fin .lmz-titre,.lmz-scene3d,.lmz-livre-actions,#lmObjetNeuf .lmz-neuve-img .lmz-pc{animation:none}      /* l'appel du casier et la place qui rougit restent : ce sont des réponses, pas du mouvement */
+  .lmz-casier-vide.replie{transition:none}
+  .lmz-neuve{animation:none;fill:rgba(255,226,166,.25);stroke-opacity:1}
+  .lmz-eclats,.lmz-fin::after{display:none}
 }
 
 /* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
