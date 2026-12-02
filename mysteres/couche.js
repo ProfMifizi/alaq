@@ -521,7 +521,8 @@ function pageCollection(){
   h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile lmz-tuile" data-lm="film-revoir:'+u+'" aria-label="Relire l’histoire : '+esc(RECIT[u].titre)+'"><span class="lmz-livre">'+couvHTML(u)+'</span></button>').join('')+
     (halte ? '<button class="lm7-tuile" data-lm="halte" aria-label="Revoir la halte : La porte de la naissance"><img class="lm7-couv" src="images-app-alaq/recit-naissance/0.1.jpg" alt="">'+titreSur('La porte de la naissance')+'</button>' : '')+
     (P.recitBonus ? '<button class="lm7-tuile lm7-tuile-livre" data-lm="bientot" aria-label="'+esc(BONUS.titre)+'">'+LIVRE+'</button>' : '')+
-    venir.map(u => '<div class="lm7-tuile lm7-tuile-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><img class="lm7-couv" src="'+IMG_VENIR()+'" alt=""><span class="lm-venir-leg"><b>'+UNITS[u].no+'</b><i>À venir</i></span></div>').join('')+'</div>';
+    /* v26 : une histoire pas encore débloquée a aussi l'allure d'un livre, comme celles de la collection (Myriam, 02/12) */
+    venir.map(u => '<div class="lm7-tuile lmz-tuile lm7-tuile-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><span class="lmz-livre"><span class="lmz-couv"><img class="lm7-couv" src="'+IMG_VENIR()+'" alt=""></span><span class="lm-venir-leg"><b>'+UNITS[u].no+'</b><i>À venir</i></span></span></div>').join('')+'</div>';
   return h + '</div>';
 }
 
