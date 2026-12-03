@@ -287,7 +287,11 @@ const groupesMorale = t => {
   typoTexte(t).replace(/([,.;:]) /g, '$1\u0000').split('\u0000').forEach(x => { const p = g[g.length - 1]; if(p !== undefined && !/\.$/.test(p) && (x.length < 14 || p.length < 14)) g[g.length - 1] = p + ' ' + x; else g.push(x); });      // jamais par-dessus la fin d'une phrase
   return g.map(x => '<span class="lm5-g">'+esc(x)+'</span>').join(' ');
 };
-const titreCouv = u => { const t = RECIT[u] ? RECIT[u].titre : ''; return '<span class="lmz-titre" data-encre="'+(ENCRES[u] || 'clair')+'"'+(t.length > 28 ? ' data-long="1"' : '')+'>'+esc(colleMots(t))+'</span>'; };      // un titre long passe en plus petit : il reste dans le ciel de l'image
+const titreLivre = (t, encre) => '<span class="lmz-titre" data-encre="'+encre+'"'+(t.length > 28 ? ' data-long="1"' : '')+'>'+esc(colleMots(t))+'</span>';      // un titre long passe en plus petit : il reste dans le ciel de l'image
+const titreCouv = u => titreLivre(RECIT[u] ? RECIT[u].titre : '', ENCRES[u] || 'clair');
+/* v27 : la halte est un livre comme les autres — sa couverture peinte, son titre composé en haut (Myriam, 03/12) */
+const HALTE_TITRE = 'La porte de la naissance';
+const couvHalteHTML = () => '<div class="lmz-couv" role="img" aria-label="Couverture : '+esc(HALTE_TITRE)+'"><img class="lmz-couv-img" src="'+esc(IMG_PUZZLE + 'puzzle-halte.webp')+'" alt="">'+titreLivre(HALTE_TITRE, 'sombre')+'</div>';
 function couvHTML(u, joints){
   return '<div class="lmz-couv" role="img" aria-label="Couverture : '+esc(RECIT[u] ? RECIT[u].titre : '')+'"><img class="lmz-couv-img" src="'+esc(puzzleSrc(u))+'" alt="">'+
     (joints ? '<svg class="lmz-couv-j" viewBox="0 0 '+PZ_W+' '+PZ_H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="'+PZ_JOINTS+'"/></svg>' : '')+titreCouv(u)+'</div>';
@@ -512,14 +516,13 @@ function pageCollection(){
   const cartes = []; for(let u=0; u<UNITS.length; u++) if(P.collectees[u] && RECIT[u]) cartes.push(u);
   const venir = []; for(let u=0; u<UNITS.length; u++) if(UNITS[u].ready && !RECIT[u]) venir.push(u);
   let h = '<div class="lm-page lm7-coll">';
-  /* la halte rejoint la collection dès que la sourate est finie (Myriam, 26/11) ; chaque image porte son titre, sur un cartouche sombre */
+  /* la halte rejoint la collection dès que la sourate est finie (Myriam, 26/11), en livre comme les histoires (03/12) */
   const halte = typeof sourateFinie === 'function' && sourateFinie();
-  const titreSur = t => '<span class="lm7-titre-img">'+esc(t)+'</span>';
   if(!cartes.length && !P.recitBonus && !halte){
     h += '<div class="lm-vide"><span class="lm-m lm5-vm">'+masc(88, true)+'</span><p>Ton puzzle deviendra ton premier livre.</p><button class="lm-sec" data-lm="onglet:indices">Voir mes pièces</button></div>';
   }
   h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile lmz-tuile" data-lm="film-revoir:'+u+'" aria-label="Relire l’histoire : '+esc(RECIT[u].titre)+'"><span class="lmz-livre">'+couvHTML(u)+'</span></button>').join('')+
-    (halte ? '<button class="lm7-tuile" data-lm="halte" aria-label="Revoir la halte : La porte de la naissance"><img class="lm7-couv" src="images-app-alaq/recit-naissance/0.1.jpg" alt="">'+titreSur('La porte de la naissance')+'</button>' : '')+
+    (halte ? '<button class="lm7-tuile lmz-tuile" data-lm="halte" aria-label="Revoir la halte : '+esc(HALTE_TITRE)+'"><span class="lmz-livre">'+couvHalteHTML()+'</span></button>' : '')+
     (P.recitBonus ? '<button class="lm7-tuile lm7-tuile-livre" data-lm="bientot" aria-label="'+esc(BONUS.titre)+'">'+LIVRE+'</button>' : '')+
     /* v26 : une histoire pas encore débloquée a aussi l'allure d'un livre, comme celles de la collection (Myriam, 02/12) */
     venir.map(u => '<div class="lm7-tuile lmz-tuile lm7-tuile-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><span class="lmz-livre"><span class="lmz-couv"><img class="lm7-couv" src="'+IMG_VENIR()+'" alt=""></span><span class="lm-venir-leg"><b>'+UNITS[u].no+'</b><i>À venir</i></span></span></div>').join('')+'</div>';
