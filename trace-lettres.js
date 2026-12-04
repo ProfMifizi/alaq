@@ -93,7 +93,7 @@ function setupTrace(L,u,posN){
   function goldLayer(st8){ // l'or, découpé par le glyphe
     const o=off.getContext('2d');
     o.clearRect(0,0,W,W);
-    o.lineCap='round';o.lineJoin='round';o.strokeStyle='#E8A94F';o.fillStyle='#E8A94F';
+    o.lineCap='round';o.lineJoin='round';o.strokeStyle='#D0870D';o.fillStyle='#D0870D';
     if(st8.full){ o.fillRect(0,0,W,W); }  // lettre terminée : glyphe ENTIÈREMENT doré
     else paths.forEach((p,i)=>{
       if(p.dots){p.dots.forEach((d,k)=>{if(p.hit[k]){o.beginPath();o.arc(d[0],d[1],16,0,7);o.fill();}});return;}
@@ -116,31 +116,34 @@ function setupTrace(L,u,posN){
     x.moveTo(ex,ey);x.lineTo(ex-ah*Math.cos(ang+.5),ey-ah*Math.sin(ang+.5));x.stroke();
     x.beginPath();x.arc(a[0],a[1],8,0,7);x.fill();
   }
-  /* Le MODÈLE à suivre : crème clair à 40 % en sombre, brun foncé à 55 % en clair (Myriam, 25/11 : 1,27:1 de contraste avant, ≥ 3:1 maintenant sur
-     le fond du cadre, #322B28 puis #FFFFFF) ; le tracé doré de l'élève, posé par-dessus, reste plus chaud. (journal : trace-lettres.js · le modèle éclairci) */
-  const MODELE=(function(){try{return document.documentElement.classList.contains('clair');}catch(e){return false;}})()?'rgba(78,50,16,.55)':'rgba(242,233,218,.4)';
+  /* La feuille est crème en sombre, brune en clair (design, tranche 3). Le MODÈLE à 55 % reste à ≥ 3:1 sur elle (Myriam, 25/11, redit le 03/12) ;
+     les pointillés prennent la couleur de la feuille. ⛔ L'encre d'or suit le CHEMIN POINTÉ par Myriam, découpée par la lettre, jamais le doigt
+     (Myriam, 03/12 : « le tracé est propre et fluide, c'est pour ça que j'avais pointé chaque lettre »). (journal : trace-lettres.js · le modèle éclairci) */
+  const CL=(function(){try{return document.documentElement.classList.contains('clair');}catch(e){return false;}})();
+  const MODELE=CL?'rgba(242,233,218,.55)':'rgba(58,36,16,.55)';
+  const DOUX=CL?'#D8C9AE':'#6B5A48', FEUILLE=CL?'#4E3210':'#F2E9DA', POINTS=FEUILLE;
+  function pointille(q,i0,i1){ if(i1-i0<1)return; x.save();x.strokeStyle=POINTS;x.lineWidth=2;x.lineCap='round';x.setLineDash([.1,6.5]);
+    x.beginPath();x.moveTo(q[i0][0],q[i0][1]);for(let k=i0+1;k<=i1;k++)x.lineTo(q[k][0],q[k][1]);x.stroke();x.restore(); }
   function paint(st8,showGuides){
     x.clearRect(0,0,W,W);
-    // Réglure de cahier : la lettre repose sur la ligne de base (y=215) ;
-    // interlignes légères : hampes (85) · corps (150) · descentes (280).
-    [85,150,280].forEach(gy=>{
-      x.strokeStyle='rgba(185,169,154,.16)';x.lineWidth=1;
-      x.beginPath();x.moveTo(14,gy);x.lineTo(W-14,gy);x.stroke();
-    });
-    x.strokeStyle='rgba(208,135,13,.45)';x.lineWidth=1.6;
-    x.beginPath();x.moveTo(14,215);x.lineTo(W-14,215);x.stroke();
-    letterStyle(x);x.fillStyle=MODELE;x.fillText(GL,W/2,215);
-    goldLayer(st8);
-    x.drawImage(off,0,0,W,W);
+    x.save();x.globalAlpha=.3;x.strokeStyle=DOUX;x.lineWidth=.8;
+    [85,150,215,280].forEach(gy=>{x.beginPath();x.moveTo(24,gy);x.lineTo(W-24,gy);x.stroke();});x.restore();
+    letterStyle(x);x.fillStyle=st8.full?(CL?'#7FD3A5':'#3F8F66'):MODELE;x.fillText(GL,W/2,215);
+    if(st8.full)return;
+    goldLayer(st8); x.drawImage(off,0,0,W,W);
     if(!showGuides)return;
+    paths.forEach((p,i)=>{ if(p.pts&&i>=st8.cur)pointille(p.pts,i===st8.cur?(st8.prog||0):0,p.pts.length-1); });
     const p=paths[st8.cur];
     if(p&&p.pts){
-      arrowAt(p.pts,st8.prog||0);
-      if(st8.prog>0&&st8.prog<p.pts.length-1){const t=p.pts[st8.prog];
-        x.fillStyle='#F2E9DA';x.beginPath();x.arc(t[0],t[1],5.5,0,7);x.fill();}
+      const a=p.pts[st8.prog||0], b=p.pts[Math.min((st8.prog||0)+12,p.pts.length-1)];
+      const g=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      x.save();x.strokeStyle=x.fillStyle='#3F8F66';x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';
+      const ex=a[0]+Math.cos(g)*22,ey=a[1]+Math.sin(g)*22;
+      x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(ex,ey);x.moveTo(ex-7*Math.cos(g-.55),ey-7*Math.sin(g-.55));x.lineTo(ex,ey);x.lineTo(ex-7*Math.cos(g+.55),ey-7*Math.sin(g+.55));x.stroke();
+      x.beginPath();x.arc(a[0],a[1],6.5,0,7);x.fill();x.strokeStyle=FEUILLE;x.lineWidth=2;x.stroke();x.restore();
     }
-    if(p&&p.dots)p.dots.forEach((d,k)=>{if(!p.hit[k]){x.strokeStyle='#6FB08A';x.lineWidth=3;
-      x.beginPath();x.arc(d[0],d[1],13,0,7);x.stroke();}});
+    paths.forEach((q,i)=>{ if(!q.dots)return; q.dots.forEach((d,k)=>{ if(q.hit[k]){x.fillStyle='#D0870D';x.beginPath();x.arc(d[0],d[1],8,0,7);x.fill();}
+      else if(i===st8.cur){x.save();x.strokeStyle='#3F8F66';x.lineWidth=2.2;x.beginPath();x.arc(d[0],d[1],9,0,7);x.stroke();x.restore();} }); });
   }
   function draw(){
     paint({cur,prog:(paths[cur]&&paths[cur].pts)?paths[cur].prog:0,full:doneAll},!doneAll);
@@ -167,15 +170,15 @@ function setupTrace(L,u,posN){
   function advance(pt){
     const p=paths[cur];if(!p||!p.pts)return;
     let moved=false,guard=0;
+    /* le trait ne va que vers un point PLUS PROCHE du doigt : il le rejoint sans jamais filer devant lui */
     while(p.prog<p.pts.length-1&&guard++<60){
-      let best=-1,bd=TOL;
+      let best=-1,bd=Math.min(TOL,dist(pt,p.pts[p.prog]));
       for(let k=1;k<=6&&p.prog+k<p.pts.length;k++){
         const d=dist(pt,p.pts[p.prog+k]);
         if(d<bd){bd=d;best=p.prog+k;}
       }
       if(best<0)break;
       p.prog=best;moved=true;
-      if(dist(pt,p.pts[p.prog])<6)break;
     }
     if(moved){
       draw();
@@ -215,13 +218,13 @@ function setupTrace(L,u,posN){
     const clair=document.documentElement.classList.contains('clair');
     draw(); x.save();
     x.strokeStyle=x.fillStyle=clair?'#D0870D':'#FFCE78'; x.shadowColor=clair?'rgba(208,135,13,.95)':'rgba(255,206,120,.95)'; x.shadowBlur=6;
-    if(p.dots)p.dots.forEach((d,k)=>{ if(!p.hit[k]){ x.beginPath();x.arc(d[0],d[1],10,0,7);x.fill(); } });
+    if(p.dots)p.dots.forEach((d,k)=>{ if(!p.hit[k]){ x.beginPath();x.arc(d[0],d[1],6,0,7);x.fill(); } });
     else{
-      x.lineWidth=4.5; x.lineCap='round'; x.setLineDash([1,10]);
+      x.lineWidth=2.8; x.lineCap='round'; x.setLineDash([.1,6.5]);
       x.beginPath(); x.moveTo(p.pts[p.prog][0],p.pts[p.prog][1]);
       for(let k=p.prog+1;k<p.pts.length;k++)x.lineTo(p.pts[k][0],p.pts[k][1]);
       x.stroke(); x.setLineDash([]);
-      x.beginPath(); x.arc(p.pts[p.prog][0],p.pts[p.prog][1],8,0,7); x.fill();
+      x.beginPath(); x.arc(p.pts[p.prog][0],p.pts[p.prog][1],6.5,0,7); x.fill();
     }
     x.restore();
     return draw;

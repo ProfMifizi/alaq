@@ -3431,8 +3431,8 @@ html.clair .ts-grande .ar{color:#F0C46A}
 /* ═══ LE RELIEF « B » (Myriam, 27/11, préview v3b) : bord fin et un filet or de 2 px décalé en bas et à droite — plus d'ombre épaisse.
    ⛔ Le filet est posé à la priorité ZÉRO (:where partout) : un état qui a son anneau ou son halo le remplace, jamais l'inverse ; les
    cartes de QCM, elles, composent anneau + filet. Une famille de boîtes neuve s'ajoute aux DEUX listes (la même, écrite deux fois).
-   Ni les places à remplir (pointillés), ni les bulles, ni CONTINUER, ni les boîtes encore sombres (cartes-images, cartes à
-   retourner, « Voir le sens ») : leur bord affiné disparaît dans la page (relecture du 28/11) ; elles attendent d'être crème. ═══ */
+   Ni les places à remplir (leur empreinte), ni les bulles, ni CONTINUER. Les cartes-images, les cartes à retourner et « Voir le sens »,
+   passées crème à la tranche 3, ont leur filet dans le bloc de la tranche 3, plus bas. ═══ */
 #player{--filet-c:rgba(208,135,13,.7)}
 #player.on #p-body :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile):not(.vide){border-width:1.5px}
 :where(#player) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile):where(:not(.vide)){box-shadow:2px 2px 0 var(--filet-c)}
@@ -3504,3 +3504,191 @@ html.clair #player .bul.aide-lueur,html.clair #player .blt-b.aide-lueur{box-shad
 #player .clv-resultat .obj2 img{display:block;width:100%;height:100%;object-fit:contain}
 #player .clv-resultat .obj2 .o-jour,html.clair #player .clv-resultat .obj2 .o-nuit{display:none}
 html.clair #player .clv-resultat .obj2 .o-jour{display:block}
+
+/* ═══ LA TRANCHE 3 DU DESIGN (Myriam, 03/12, aperçu _apercu-design-tranche3-v1, ses quinze réponses) : les dernières boîtes sombres
+   passent crème au relief « B » (tracé, « Révèle le mot », versets en feuillets, cartes à retourner, cartes-images, médaillons des
+   harakat, bulle, lignes de lettres) ; une place où déposer prend une EMPREINTE or pâle ; une lettre trouvée dans un mot, une PASTILLE
+   d'or qui couvre aussi ses harakat (sa remarque). ⛔ L'empreinte ne vaut que pour une place VIDE ou en attente : une place pleine,
+   juste ou fausse garde son état (le mot bien placé, ci-dessus, passe d'abord). Sur une feuille crème, une marque de couleur prend
+   --cle-signe (--info et --hl redéfinis dans la feuille), et en clair, où la feuille est brune, les rôles prennent leurs versions claires
+   DANS la boîte seulement. La taille des places et la pièce tenue : src/player/empreintes.js. (journal : app.css · tranche 3) ═══ */
+#player{--empreinte-f:rgba(208,135,13,.17);--empreinte-b:#AC6F0C;--voile:rgba(255,255,255,.55)}
+html.clair #player{--empreinte-f:rgba(240,196,106,.2);--empreinte-b:#D0870D;--voile:rgba(255,255,255,.09)}
+#player.on #p-body{--feuille:linear-gradient(180deg,var(--voile),rgba(255,255,255,0) 46%) var(--cle-fond)}
+
+/* le tracé : la feuille (trace-lettres.js peint sur elle) */
+#player.on #p-body .trace{border:1.5px solid var(--cle-bord);border-radius:22px;
+  background:linear-gradient(160deg,var(--voile),rgba(255,255,255,0) 38%) var(--cle-fond);
+  box-shadow:2px 2px 0 rgba(208,135,13,.7),0 10px 20px rgba(0,0,0,.26),inset 0 0 0 6px rgba(168,148,111,.12)}
+
+/* « Révèle le mot » : brun doux, une bande d'or suit le doigt (--p, posé par setupRead) */
+#player.on #p-body .readbox.reveal{position:relative;overflow:hidden;isolation:isolate;align-items:center;height:210px;padding:0 10px;
+  font-size:80px;line-height:1.8;border:1.5px solid var(--cle-bord);border-radius:16px;background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c)}
+#player.on #p-body .readbox.reveal::before{content:"";position:absolute;z-index:-1;right:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:#F6D58A}
+#player.on #p-body .readbox.reveal[dir="ltr"]::before{right:auto;left:0}
+html.clair #player.on #p-body .readbox.reveal::before{background:#8F5E12}
+#player.on #p-body .readbox.reveal .rc{color:var(--cle-doux);text-shadow:none}
+html.clair #player.on #p-body .readbox.reveal .rc{color:#C2AA84}
+#player.on #p-body .readbox.reveal .rc.on,html.clair #player.on #p-body .readbox.reveal .rc.on{color:var(--cle-encre);text-shadow:none}
+
+/* les versets en feuillets : la chasse de la Fātiḥa et les الـ de l'unité 8 */
+#player.on #p-body .chf-versets{gap:8px}
+#player.on #p-body :is(.chf-rangee,.u8mushaf .vrs){border:1.5px solid var(--cle-bord);border-radius:16px;background:var(--feuille);
+  box-shadow:2px 2px 0 var(--filet-c);color:var(--cle-encre);--info:var(--cle-signe);--hl:var(--cle-signe)}
+#player.on #p-body .chf-rangee{padding:0 10px 0 6px;align-items:center}
+#player.on #p-body .chf-rangee .chf-verset{background:none;border:0;color:var(--cle-encre)}
+#player.on #p-body .chf-rangee .chf-mot{color:var(--cle-encre)}
+#player.on #p-body .chf-rangee :is(.spk,svg){color:var(--cle-icone)}
+#player.on #p-body .chf-rangee .chf-mot.miss{color:var(--cle-ko-encre)}
+/* le mot trouvé : la pastille des lettres ; son harf garde sa couleur (4,9:1 sur l'or pâle, 4,7:1 sur l'or brun du clair) */
+#player.on #p-body .chf-rangee .chf-mot[data-fait="1"]{background:#F6D58A;box-shadow:inset 0 -3px 0 #D0870D;border-radius:10px;color:#2B1B0A;--hl:#12607F;--info:#12607F}
+#player.on #p-body .u8mushaf .vrs{margin:0 2px 8px 0;padding:0 6px;min-height:0;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:center;column-gap:4px;position:relative}
+#player.on #p-body .u8mushaf .vmot,html.clair #player.on #p-body .u8mushaf .vmot{color:var(--cle-encre)}
+#player.on #p-body .u8mushaf .vno{background:var(--cle-appui);color:var(--cle-encre)}
+/* seul l'article s'allume (unité 8) : le reste du mot s'adoucit, l'article prend le bleu de la feuille */
+#player.on #p-body .u8mushaf .vmot.hit,html.clair #player.on #p-body .u8mushaf .vmot.hit{color:var(--cle-doux);background:rgba(91,163,196,.12)}
+#player.on #p-body .u8mushaf .vmot.hit .vart{color:var(--cle-signe)}
+#player.on #p-body .u8mushaf .vmot.bad,html.clair #player.on #p-body .u8mushaf .vmot.bad{color:var(--cle-ko-encre);background:var(--cle-ko-fond)}
+
+/* les places où déposer : l'empreinte dorée (vide ou en attente seulement) */
+#player.on #p-body :is(.cna-slot,.scb-nomtrou,.scb-depot,.scb-trou,.fa-slot,.chk-trou,.asp-trou,.ga-place,.ae-zone,.clh-pose:empty,.fourc,.grp,
+  .trc-col,.panier,.odb-zone,.ext-zone,.col):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+  background:var(--empreinte-f) !important;border:1.5px solid var(--empreinte-b) !important;border-radius:14px;box-shadow:none}
+/* en attente (armée, visée, la prochaine) : le bord or vif */
+#player.on #p-body :is(.cna-slot,.scb-nomtrou,.scb-depot,.scb-trou,.fa-slot,.chk-trou,.asp-trou,.ga-place,.ae-zone,.fourc,.trc-col,.odb-zone,
+  .ext-zone,.col):is(.arm,.actif,.hover,.vise,.dore):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+  border-color:#D0870D !important}
+/* une place à la taille de la pièce qu'elle attend (--piece-l / --piece-h, mesurées par empreintes.js) */
+#player.on #p-body .clh-pose:empty{display:block;flex:none;width:var(--piece-l,70px);height:var(--piece-h,56px)}
+#player.on #p-body :is(.cna-slot,.ga-place,.asp-trou){min-width:var(--piece-l,0)}
+#player.on #p-body :is(.ga-place,.asp-trou){min-height:var(--piece-h,0)}
+#player.on #p-body .clh-scene:not(:has(.clh-pose:not(:empty))){border:1.5px solid var(--cle-bord) !important;border-radius:16px;
+  background:var(--feuille) !important;box-shadow:2px 2px 0 var(--filet-c);justify-content:space-between;padding-right:14px;padding-left:14px}
+/* une pièce tenue (un fantôme dans la page) : toutes les places vides se signalent */
+#player.on #p-body.piece-tenue :is(.cna-slot,.scb-nomtrou,.scb-depot,.scb-trou,.fa-slot,.chk-trou,.asp-trou,.ga-place,.ae-zone,.clh-pose:empty,
+  .fourc):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){outline:2px solid #D0870D;outline-offset:2px;filter:brightness(1.12)}
+#player.on #p-body.piece-tenue .scb-nomtrou{outline-offset:-1px}
+/* la pièce suit le doigt sans zoom de plus : un bord or et une ombre (maquette v3b) */
+body > :is(.drag-clone,.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.glc-fantome,
+  .gls-fantome,.dhk-fantome,.ae-fantome){border-color:#D0870D !important;box-shadow:0 8px 12px rgba(0,0,0,.35) !important}
+/* le fantôme EST la pièce prise : il garde sa couleur. Il vit dans <body>, hors des jetons --cle-* : couleurs écrites en clair
+   (les objets dessinés .glc/.gls n'ont pas de boîte ; .drag-clone a sa règle plus haut) */
+html:not(.clair) body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome){
+  background:#F2E9DA;color:#3A2410;--cream:#3A2410;--muted:#6B5A48;--gold:#9A5A0B;--gold2:#9A5A0B;--tach:#12607F;--info:#12607F}
+html.clair body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome){
+  background:#4E3210;color:#F2E9DA;--cream:#F2E9DA;--muted:#D8C9AE;--gold:#F0C46A;--gold2:#F0C46A;--tach:#86C8E8;--info:#86C8E8}
+html:not(.clair) body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome) :is(.ar,.mc){color:#3A2410}
+html.clair body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome) :is(.ar,.mc){color:#F0C46A}
+/* « garder le doigt » : les places plus écartées dès le départ (Myriam, 27/11 et 03/12) */
+#player.on #p-body .cna-slots{gap:24px}
+/* la pièce posée REMPLIT sa case, de la couleur des pièces (beige en sombre, marron en clair) ; juste, la case entière passe au vert :
+   jamais une case dans une case (Myriam, 03/12) */
+#player.on #p-body .cna-slot.plein:not(.ok){background:var(--cle-fond) !important;border:1.5px solid var(--cle-bord) !important;color:var(--cle-encre) !important}
+#player.on #p-body .cna-slot.plein.corrige{border-color:var(--cle-ko-bord) !important}
+#player.on #p-body .ga-expr{column-gap:24px}
+#player.on #p-body .fourcells.ligne{gap:14px}
+/* les colonnes côte à côte seulement : les bandes empilées de l'unité 11 gardent leur 6 px (sinon le tri défile à 375×667) */
+#player.on #p-body .trc-cols:not(.bandes){gap:18px}
+
+/* les cartes à retourner : crème, un bandeau à la couleur du rôle, deux points pour les deux faces vues */
+#player.on #p-body .lvp-flip{--rd:#9A5200;--rf:#FBE3AE;--rc:#F5B942;--role:var(--rd)}
+#player.on #p-body .lvp-flip[data-role="support"]{--rd:#5C4326;--rf:#E3CDA5;--rc:#E3CDA5}
+#player.on #p-body .lvp-flip.flipped{--rd:#1B5A76;--rf:#CDE7F2;--rc:#8FD0EA}
+html.clair #player.on #p-body .lvp-flip{--role:var(--rc)}
+html.clair #player.on #p-body .lvp-flip.flipped{--role:var(--rd)}
+#player.on #p-body .lvp-flip::after{display:none}
+#player.on #p-body .lvp-flip-in,html.clair #player.on #p-body .lvp-flip-in{position:relative;overflow:hidden;min-height:240px;padding:22px 6px 32px;
+  border:1.5px solid var(--cle-bord);background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c)}
+#player.on #p-body .lvp-flip.flipped .lvp-flip-in,html.clair #player.on #p-body .lvp-flip.flipped .lvp-flip-in{background:var(--rf);border-color:var(--rd)}
+#player.on #p-body .lvp-flip-in::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:var(--role)}
+#player.on #p-body .lvp-flip :is(.ff-ar,.ff-role),html.clair #player.on #p-body .lvp-flip :is(.ff-ar,.ff-role){color:var(--role)}
+#player.on #p-body .lvp-flip .ff-ar{font-size:62px;line-height:1.7;font-weight:700}
+#player.on #p-body .lvp-points{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:6px;justify-content:center}
+#player.on #p-body .lvp-points i{width:8px;height:8px;border-radius:50%;border:2px solid var(--role)}
+#player.on #p-body :is(.lvp-flip[data-taps="1"] .lvp-points i:first-child,.lvp-flip.seen .lvp-points i){background:var(--role)}
+
+/* les cartes-images */
+#player.on #p-body .fa-carte{border:1.5px solid var(--cle-bord);background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c);height:262px;
+  justify-content:center;border-radius:16px;gap:4px}
+#player.on #p-body .fa-carte img{height:124px}
+#player.on #p-body .fa-carte .ar,html.clair #player.on #p-body .fa-carte .ar{color:var(--cle-encre);font-size:34px}
+#player.on #p-body .fa-carte .spk{color:var(--cle-icone)}
+#player.on #p-body .fa-carte.choisie{transform:translateY(-6px);box-shadow:0 0 0 2px #D0870D,0 10px 16px rgba(0,0,0,.3);border-color:#D0870D}
+
+/* les harakat en médaillons : le signe tombe dans le sien */
+#player.on #p-body .hk3{gap:12px;direction:rtl;flex-wrap:nowrap;margin-top:18px}
+#player.on #p-body .hkcirc{width:96px;height:176px;border-radius:50px;border:1.5px solid var(--cle-bord);background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c)}
+/* la rangée réduite au-dessus d'un quiz (« Comment s'appellent ces signes ? ») : sa marge du bas rend la place que l'échelle libère,
+   et sur écran court elle rapetisse, sinon la 3ᵉ carte passe sous le pied à 320×568 */
+#player.on #p-body .hk3.mini{margin:-6px 0 -62px}
+@media (max-height:640px){#player.on #p-body .hk3.mini{transform:scale(.5);margin:-6px 0 -80px}}
+#player.on #p-body .hkcirc .circ{top:50%;margin-top:-30px;width:60px;height:60px;box-sizing:border-box;border:2px dotted #AC6F0C !important;opacity:.7}
+#player.on #p-body .hkcirc::before{content:"";position:absolute;left:50%;margin-left:-23px;top:20px;width:46px;height:28px;box-sizing:border-box;
+  border:1.5px dashed var(--cle-doux);border-radius:9px}
+#player.on #p-body .hkcirc:has(.sign.bot)::before{top:auto;bottom:20px}
+#player.on #p-body .hkcirc .sign{opacity:0;color:var(--cle-signe) !important}
+#player.on #p-body .hkcirc .sign.top{top:28px}
+#player.on #p-body .hkcirc .sign.top.hi{top:10px}
+#player.on #p-body .hkcirc .sign.bot{top:130px}
+#player.on #p-body .hkcirc.lit{border-color:#D0870D;box-shadow:0 0 0 2px #D0870D}
+#player.on #p-body .hkcirc.lit::before{display:none}
+#player.on #p-body .hkcirc.lit .sign{opacity:1;animation:medaillon-tombe .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes medaillon-tombe{from{opacity:0;translate:0 -28px;scale:1.4}}
+
+/* la bulle de parole : crème, contour or ; le même habillage pour tout ce qui était blanc */
+#player.on #p-body .scb-scene{--scb-fond:var(--cle-fond);--scb-bord:#D0870D;--scb-trait:4px;--scb-encre:var(--cle-encre);--scb-hl:var(--cle-signe);--scb-trou:var(--cle-icone)}
+#player.on #p-body .scb-mots{color:var(--cle-encre);--hl:var(--cle-signe);--info:var(--cle-signe)}
+#player.on #p-body :is(.scb-expr,.lnc-boite,.ae-phrase){background:var(--feuille);border:2px solid #D0870D;color:var(--cle-encre);filter:drop-shadow(0 5px 8px rgba(0,0,0,.3))}
+#player.on #p-body :is(.scb-expr,.lnc-boite,.ae-phrase) :is(.scb-mots,.mc,.motw,.ar,.ae-mots){color:var(--cle-encre)}
+#player.on #p-body :is(.scb-expr,.lnc-boite,.ae-phrase) .spk{color:var(--cle-icone)}
+#player.on #p-body :is(.scb-expr,.scb-z).hl,#player.on #p-body .scb-expr :is(.hl,.hl .motw,.mc .hl){color:var(--cle-signe)}
+/* un mot doré ou choisi garde son fond pâle : son encre reste foncée dans les deux thèmes */
+#player.on #p-body :is(.scb-w.trouve,.scb-w.sel) .scb-wa{color:#3A2410}
+#player.on #p-body :is(.scb-w.trouve,.scb-w.sel) :is(.hl,.scb-z.hl){color:#12607F}
+/* une étiquette (unité 11) : le contour or ne prend aucune place, le doré du mot trouvé remplit toute l'étiquette (Myriam, 01/11) */
+#player.on #p-body .scb-passages.cases .scb-case{border:0;box-shadow:inset 0 0 0 2px #D0870D}
+/* la lecture suivie : un mot pas encore lu reste estompé, mais lisible sur la feuille (3,4:1 en sombre, 4:1 en clair) */
+#player.on #p-body .scb-passages.suivi .scb-w:not(.lu,.trouve,.sel) :is(.scb-wa,.scb-wa *){color:#8A7A66}
+html.clair #player.on #p-body .scb-passages.suivi .scb-w:not(.lu,.trouve,.sel) :is(.scb-wa,.scb-wa *){color:#A89678}
+/* un mot inerte (grisé) : son gris était fait pour la bulle blanche ; sur la feuille brune du clair, le même estompé que ci-dessus */
+html.clair #player.on #p-body .scb-w.grise:not(.trouve,.sel) .scb-wa{color:#A89678}
+#player.on #p-body :is(.scb-nom,.ae-mot):not(.pose){background:var(--cle-fond);border:1.5px solid var(--cle-bord);color:var(--cle-encre)}
+html.clair #player.on #p-body :is(.scb-bulle,.scb-expr,.lnc-boite,.ae-phrase,.scb-nom:not(.pose),.ae-mot:not(.pose)){
+  --role-mnt:#6FD6FF;--role-nat:#FFA8D6;--role-pr:#B6F255;--role-ind:#C6BCFF;--role-conj:#FFB85C}
+/* clair : ce qui est posé DANS une boîte marron garde l'habit du sombre — la case de la bulle dorée, la boîte d'une carte de scène beige ;
+   jamais marron sur marron (Myriam, 03/12) */
+html.clair #player.on #p-body .scb-bulle .scb-trou:not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+  background:#F6D58A !important;border-color:#D0870D !important;color:#3A2410}
+html.clair #player.on #p-body .scb-cart .scb-expr{--voile:rgba(255,255,255,.55);--cle-fond:#F2E9DA;--feuille:linear-gradient(180deg,var(--voile),rgba(255,255,255,0) 46%) var(--cle-fond);
+  --cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:#12607F;--cle-doux:#6B5A48;--hl:#12607F;--info:#12607F;
+  --role-mnt:#12607F;--role-nat:#8E2A63;--role-pr:#3D7A12;--role-ind:#4338CA;--role-conj:#B45309;--role-fleche:#7B3FA0}
+
+/* une lettre dans un mot : le feuillet, et la pastille qui couvre la lettre ET ses harakat ; les liaisons restent entières */
+#player.on #p-body :is(.verse.spot,.tz-ligne,.tz-duo,.phz-mot,.lm-ligne,.letrow){border:1.5px solid var(--cle-bord);border-radius:16px;
+  background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c);color:var(--cle-encre);isolation:isolate}
+/* les marges verticales hors du :is() commun : .verse.spot (deux classes) y donnerait sa force à toutes les feuilles */
+#player.on #p-body .verse.spot{padding-top:10px;padding-bottom:10px}
+#player.on #p-body :is(.tz-ligne,.tz-duo,.phz-mot,.lm-ligne,.letrow){width:100%;box-sizing:border-box;text-align:center;justify-content:center;padding:10px 8px}
+/* une seule ligne : la marge passe en haut, sinon la pastille haute sort de la feuille */
+#player.on #p-body :is(.tz-ligne,.tz-duo,.lm-ligne){padding-top:18px;padding-bottom:4px}
+/* l'encre de la feuille, DANS la feuille seulement : une .tz-let hors feuille (le tableau de l'annexion) garde la sienne */
+#player.on #p-body :is(.verse.spot .vl,:is(.tz-ligne,.tz-duo) :is(.tz-let,.tz-ref,.tz-fleche),.lm-ligne .lm-u,.letrow .letb),
+html.clair #player.on #p-body .verse.spot .vl{color:var(--cle-encre);position:relative}
+#player.on #p-body .letrow .letb{background:none;border:0;box-shadow:none}
+#player.on #p-body :is(.verse.spot .vl.hit,:is(.tz-ligne,.tz-duo) .tz-let.trouve,.lm-ligne .lm-u.trouve),html.clair #player.on #p-body .verse.spot .vl.hit{color:#2B1B0A;text-shadow:none}
+/* la pastille dorée, lettre noire, dans les DEUX thèmes (Myriam, 03/12) ; elle monte au-dessus de la lettre pour couvrir ses harakat et le petit alif suscrit */
+#player.on #p-body :is(.verse.spot .vl.hit,:is(.tz-ligne,.tz-duo) .tz-let.trouve,.lm-ligne .lm-u.trouve)::before{content:"";position:absolute;z-index:-1;left:-4px;right:-4px;top:-20%;bottom:8%;
+  border-radius:14px;background:#F6D58A;box-shadow:inset 0 -3px 0 #D0870D}
+/* le mot de l'unité 8 partage sa rangée avec l'objectif : la feuille prend la place qui reste, jamais plus (débordait de 5 px à 390) */
+#player.on #p-body .suwrap > .letrow{width:auto;flex:1 1 0;min-width:0}
+
+/* les dernières boîtes sombres, en crème */
+#player.on #p-body :is(.d9-sens,.d9-bascule,.clv-indice,.sigd){background:var(--feuille);border:1.5px solid var(--cle-bord);color:var(--cle-encre);box-shadow:2px 2px 0 var(--filet-c)}
+#player.on #p-body .sigd{color:var(--cle-signe)}
+#player.on #p-body :is(.pzm-piece,.pz) svg path{fill:var(--cle-fond);stroke:#AC6F0C;stroke-width:1.5}
+#player.on #p-body :is(.pzm-piece,.pz) :is(.lab,.lab span,.motw){color:var(--cle-encre)}
+/* la harakat animée (u8-hlp) prend sa couleur de --hl / --info : sur la pièce crème, le bleu de la feuille */
+#player.on #p-body :is(.pzm-piece,.pz){--hl:var(--cle-signe);--info:var(--cle-signe);--tach:var(--cle-signe)}
+#player.on #p-body :is(.pzm-piece,.pz){filter:drop-shadow(2px 2px 0 rgba(208,135,13,.7))}
+@media (prefers-reduced-motion:reduce){#player.on #p-body .hkcirc.lit .sign{animation:none}}
