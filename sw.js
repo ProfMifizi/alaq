@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v335-2026-12-05';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v336-2026-12-05';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -27,12 +27,52 @@ const IMGCACHE='alaq-images-v'+IMGV;
    ⛔ Hors de CORE : addAll est atomique, le CDN ferait échouer toute l'installation.
    (journal : sw.js · le bundle supabase pré-caché) */
 const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js';
-const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','squelette.js','assets.js','trace-lettres.js','donnees.js','generateurs.js','son.js','progression.js','parcours.js','ui/accueil.js','ui/navigation.js','ui/parametres.js','ui/reviser.js','revision.js','signalements.js','constance.js','comptes.js','bulles-tutoriels.js','coque.js','rail-ordinateur.js','ciel-v1.js','ciel-v2.js','coran.js','serie-mots.js','rappels.js','mysteres-chargeur.js','mysteres/diya.css','mysteres/carte.css','mysteres/couche.css','mysteres/diya.js','mysteres/carte-donnees.js','mysteres/carte.js','mysteres/donnees.js','mysteres/couche.js','content/unites.js','confidentialite.html','conditions.html','polices/polices.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icone-alaq-192.png','icone-alaq-512.png','icone-alaq-apple-180.png','icone-diya-192-v1.png','polices/scheherazade-new-sws-v1.woff2'];
+const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','squelette.js','assets.js','trace-lettres.js','donnees.js','generateurs.js','son.js','progression.js','parcours.js','ui/accueil.js','ui/navigation.js','ui/parametres.js','ui/reviser.js','revision.js','signalements.js','constance.js','comptes.js','bulles-tutoriels.js','coque.js','rail-ordinateur.js','ciel-v1.js','ciel-v2.js','coran.js','serie-mots.js','rappels.js','mysteres-chargeur.js','mysteres/diya.css','mysteres/carte.css','mysteres/couche.css','mysteres/diya.js','mysteres/carte-donnees.js','mysteres/carte.js','mysteres/donnees.js','mysteres/couche.js','douas/douas.css','douas/donnees.js','douas/douas.js','content/unites.js','confidentialite.html','conditions.html','polices/polices.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icone-alaq-192.png','icone-alaq-512.png','icone-alaq-apple-180.png','icone-diya-192-v1.png','polices/scheherazade-new-sws-v1.woff2'];
 /* Chemins du cœur résolus contre l'URL du sw (racine en prod, sous-dossier en local), dérivés
    à l'exécution : ce que le build ajoute à CORE (le paquet u8) y entre tout seul. */
 const COEUR=new Set(CORE.filter(u=>u!=='.'&&u!=='index.html').map(u=>new URL(u,self.location.href).pathname));
 const RACINE_SW=new URL('.',self.location.href).pathname;   // '/' en prod, '/dist/' ou '/alaq-vercel-static/' en local
 const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques sont vides
+/* douas : GÉNÉRÉ par outils/fabriquer-donnees-douas.mjs — début */
+"images-app-alaq/douas/reveil-480.webp?h=54385431",
+"images-app-alaq/douas/matin-480.webp?h=461d6f01",
+"images-app-alaq/douas/soir-480.webp?h=2de19736",
+"images-app-alaq/douas/dormir-480.webp?h=61830a1a",
+"images-app-alaq/douas/toilettes-entree-480.webp?h=7ecfe984",
+"images-app-alaq/douas/toilettes-sortie-480.webp?h=a5c78c1e",
+"images-app-alaq/douas/ablutions-avant-480.webp?h=de0a6fa8",
+"images-app-alaq/douas/ablutions-apres-480.webp?h=40251f70",
+"images-app-alaq/douas/habiller-480.webp?h=0b099236",
+"images-app-alaq/douas/vetement-neuf-480.webp?h=3e86c01a",
+"images-app-alaq/douas/vetement-neuf-autrui-480.webp?h=e21de5a2",
+"images-app-alaq/douas/deshabiller-480.webp?h=7d03e44d",
+"images-app-alaq/douas/repas-avant-480.webp?h=a64b93c8",
+"images-app-alaq/douas/repas-benediction-480.webp?h=d5b0c5cd",
+"images-app-alaq/douas/repas-apres-480.webp?h=0ddb93ae",
+"images-app-alaq/douas/maison-sortie-480.webp?h=3c981a52",
+"images-app-alaq/douas/maison-entree-480.webp?h=62a74491",
+"images-app-alaq/douas/transport-480.webp?h=d13c36f6",
+"images-app-alaq/douas/voyageur-480.webp?h=dac411d3",
+"images-app-alaq/douas/mosquee-aller-480.webp?h=df958bb5",
+"images-app-alaq/douas/mosquee-entree-480.webp?h=6faf778c",
+"images-app-alaq/douas/mosquee-sortie-480.webp?h=9cddf154",
+"images-app-alaq/douas/adhan-480.webp?h=8212ce8b",
+"images-app-alaq/douas/tashahhud-480.webp?h=fe938f02",
+"images-app-alaq/douas/priere-apres-480.webp?h=b570ffb3",
+"images-app-alaq/douas/pluie-480.webp?h=c55c54c7",
+"images-app-alaq/douas/apres-pluie-480.webp?h=32ab18eb",
+"images-app-alaq/douas/vent-480.webp?h=44c4cb0c",
+"images-app-alaq/douas/tonnerre-480.webp?h=f79f3d93",
+"images-app-alaq/douas/malade-480.webp?h=6e3d83cc",
+"images-app-alaq/douas/douleur-480.webp?h=fdb62cc8",
+"images-app-alaq/douas/tristesse-480.webp?h=e4f544a6",
+"images-app-alaq/douas/dette-480.webp?h=5d52957e",
+"images-app-alaq/douas/savoir-480.webp?h=618ce43d",
+"images-app-alaq/douas/parents-480.webp?h=ca83ffd2",
+"images-app-alaq/douas/eternuement-480.webp?h=14f8c6ab",
+"images-app-alaq/douas/defunt-480.webp?h=b8ab80c2",
+"images-app-alaq/douas/cimetiere-480.webp?h=ba36b75f",
+/* douas : fin */
 /* la carte du profil et la Boutique (Myriam, 26/11 : « range les images ») */
 "images-app-alaq/mysteres/carte-manga/level-1-v2.webp",
 "images-app-alaq/mysteres/carte-manga/level-2-v2.webp",

@@ -274,17 +274,32 @@ function showSucces(id){
 function closeSucces(){var m=document.getElementById('succesModal');if(m)m.classList.remove('on');}
 
 /* ═══ L'ONGLET ISLAM et la feuille « Plus » ═══
-   Six cases, deux ouvertes (Le Coran, Les noms) ; les quatre autres attendent leur contenu (« bientôt », inertes).
+   Six cases, trois ouvertes (Le Coran, Les douas, Les noms) ; les trois autres attendent leur contenu (« bientôt », inertes).
    La prière porte les ablutions (condition de la prière) ; la case d'index levé présente les cinq piliers.
    (journal : ui/parametres.js · l'onglet Islam) */
 const ISLAM_CASES=[
   {k:'coran',  ic:'isl-coran',   lab:'Le Coran',      go:function(){ coranOuvrir(); }},
-  {k:'douas',  ic:'isl-douas',   lab:'Les douas'},
+  {k:'douas',  ic:'isl-douas',   lab:'Les douas',     go:function(){ douasOuvrir(); }},
   {k:'piliers',ic:'isl-piliers', lab:'Les 5 piliers'},
   {k:'priere', ic:'isl-priere',  lab:'La prière'},
   {k:'hajj',   ic:'isl-hajj',    lab:'Le hajj'},
   {k:'noms',   ic:'isl-noms',    lab:'Les noms',      go:function(){ boiteTap(4); }}
 ];
+/* Les douas : leur écran (douas/) se charge au premier toucher, comme la couche des Mystères — ?v= : jamais un ancien écran sous une
+   app neuve. Données GÉNÉRÉES par outils/fabriquer-donnees-douas.mjs ; l'écran : douas/douas.js (window.__alaqDouas). */
+let _douasCharge=null;
+function douasOuvrir(){
+  if(window.__alaqDouas){ window.__alaqDouas.ouvrir(); return; }
+  if(_douasCharge)return;
+  const v='?v='+(window.BUILD_NUM||'0'), poses=[];
+  const poser=function(n){ return new Promise(function(ok,ko){ n.onload=ok; n.onerror=ko; poses.push(n); document.head.appendChild(n); }); };
+  const lien=document.createElement('link'); lien.rel='stylesheet'; lien.href='douas/douas.css'+v;
+  const script=function(f){ const s=document.createElement('script'); s.src='douas/'+f+v; return poser(s); };
+  _douasCharge=Promise.all([poser(lien),script('donnees.js').then(function(){ return script('douas.js'); })])
+    .then(function(){ _douasCharge=null; if(!window.__alaqDouas||window.__alaqDouas.ouvrir()===false)throw new Error('douas'); })
+    .catch(function(){ _douasCharge=null; poses.forEach(function(n){ n.remove(); }); try{ delete window.__alaqDouas; }catch(e){}
+      toast('Les douas ne se chargent pas. Réessaie.'); });
+}
 function renderIslam(){
   const v=document.getElementById('view-islam'); if(!v)return;
   v.innerHTML='<div class="isl-grille">'+ISLAM_CASES.map(function(c,i){
