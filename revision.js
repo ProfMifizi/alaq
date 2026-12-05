@@ -1501,12 +1501,12 @@ function stTap(k){        // même écriture guidée : un verset hors d'ordre es
   const vi=parseInt(t.dataset.vi,10);
   if(vi!==M.ch.length){
     t.classList.remove('miss');void t.offsetWidth;t.classList.add('miss');toc();
-    if((M.refus=(M.refus||0)+1)>=2)[...document.querySelectorAll('.sttile')].forEach(function(b){
-      if(!b.disabled&&+b.dataset.vi===M.ch.length)b.classList.add('hint'); });
+    if((M.refus=(M.refus||0)+1)>=2&&window.__alaqLueur)[...document.querySelectorAll('.sttile')].forEach(function(b){
+      if(!b.disabled&&+b.dataset.vi===M.ch.length)window.__alaqLueur.allumer(b); });   // la lueur commune (src/exercises/_lueur.js)
     return;
   }
   M.refus=0;
-  [...document.querySelectorAll('.sttile.hint')].forEach(function(b){b.classList.remove('hint');});
+  if(window.__alaqLueur)[...document.querySelectorAll('.sttile.aide-lueur')].forEach(function(b){window.__alaqLueur.eteindre(b);});
   M.ch.push(vi);t.disabled=true;t.dataset.used=M.ch.length;
   renderSt();
   if(M.ch.length===M.n){
@@ -1521,7 +1521,7 @@ function stUndo(){
   const n=M.ch.length;M.ch.pop();M.refus=0;
   [...document.querySelectorAll('.sttile')].forEach(function(t){
     if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;}
-    t.classList.remove('hint');});
+    if(window.__alaqLueur)window.__alaqLueur.eteindre(t);});
   renderSt();
 }
 /* Écriture guidée : le mot faux est REFUSÉ, rien ne s'écrit ; indice au 2e refus ; toucher un mot le fait entendre. */
@@ -1533,13 +1533,13 @@ function vtTap(k){
   if(t.vi!==undefined&&t.wi!==undefined)joueMotVerset(t.vi,t.wi);   // le mot sonne au toucher
   if(t.w!==M.seq[M.ch.length]){
     el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');toc();
-    if(++M.refus>=2)M.tuiles.forEach(function(x,j){
+    if(++M.refus>=2&&window.__alaqLueur)M.tuiles.forEach(function(x,j){
       const b=document.getElementById('vtile'+j);
-      if(b&&!b.disabled&&x.w===M.seq[M.ch.length])b.classList.add('hint'); });
+      if(b&&!b.disabled&&x.w===M.seq[M.ch.length])window.__alaqLueur.allumer(b); });
     return;
   }
   M.refus=0;
-  document.querySelectorAll('#vtTiles .wtile.hint').forEach(x=>x.classList.remove('hint'));
+  if(window.__alaqLueur)document.querySelectorAll('#vtTiles .wtile.aide-lueur').forEach(x=>window.__alaqLueur.eteindre(x));
   M.ch.push(t.w);el.disabled=true;el.dataset.used=M.ch.length;
   renderVt();
   if(M.ch.length===M.seq.length)vtFini();
@@ -1556,7 +1556,7 @@ function vtUndo(){
   const n=M.ch.length;M.ch.pop();M.refus=0;
   [...document.querySelectorAll('#vtTiles .wtile')].forEach(t=>{
     if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;}
-    t.classList.remove('hint');});
+    if(window.__alaqLueur)window.__alaqLueur.eteindre(t);});
   renderVt();
 }
 function finishReview(){

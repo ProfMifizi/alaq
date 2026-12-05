@@ -650,8 +650,6 @@
     display:inline-block;transform:translateY(8px);font-weight:400}
   .tile.miss{animation:tileshk .32s}
   @keyframes tileshk{25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
-  .tile.hint{border-color:var(--gold);color:var(--gold2);animation:tilehint .9s ease-in-out infinite}
-  @keyframes tilehint{0%,100%{transform:scale(1)}50%{transform:scale(1.1);box-shadow:0 0 0 5px rgba(232,169,79,.22)}}
   .p-body.p-asm{display:flex;flex-direction:column}
   .p-body.p-asm .spkbtn{align-self:center}
   .asm-fr{flex:1;display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--cream);padding:10px 0}
@@ -872,7 +870,7 @@
   html:not(.clair) :is(.fchip,.dm-tile,.da-tile){background:#F2E9DA;border-color:#BFAE92;color:#3A2410;--gold:#3A2410;--tach:#12607F;--info:#12607F;
     box-shadow:inset -4px -6px 10px rgba(154,90,11,.18),inset 4px 5px 8px rgba(255,255,255,.7),2px 2px 0 var(--filet-c,rgba(208,135,13,.7))}
   html:not(.clair) .drag-clone:is(.fchip,.dm-tile,.da-tile){box-shadow:0 12px 26px rgba(0,0,0,.45)}
-  html:not(.clair) :is(.dm-tile,.da-tile):is(.drag,.hint){border-color:#D0870D}
+  html:not(.clair) :is(.dm-tile,.da-tile).drag{border-color:#D0870D}
   html:not(.clair) .mimC.done{border-style:solid;border-color:#D0870D;box-shadow:inset 0 0 0 1px #D0870D}
   html:not(.clair) :is(.dm-target,.da-cell).over{background:#FBDB85;border-color:#AC6F0C}
   html:not(.clair) :is(.dm-target,.da-cell).done{background:#DFF0E5;border-style:solid;border-color:#37905C;color:#124A2E}
@@ -1304,7 +1302,6 @@ html.clair .rep-sl img.o-jour{filter:saturate(2.4) brightness(.82)}
     touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;transition:border-color .2s,box-shadow .2s}
   .da-tile.drag{cursor:grabbing;z-index:50;border-color:var(--gold);box-shadow:0 10px 22px rgba(0,0,0,.55)}
   .da-tile.placed{opacity:.18;pointer-events:none}
-  .da-tile.hint,.dm-tile.hint{border-color:var(--gold);color:var(--gold2);animation:tilehint .9s ease-in-out infinite}
   .lvp-row{position:relative;display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);
     border-radius:16px;padding:16px 20px;cursor:pointer;user-select:none;transition:transform .12s,border-color .2s,background .2s}
   .lvp-row:active{transform:scale(.98)}
@@ -1507,7 +1504,6 @@ html:not(.clair) #view-reviser .wspk .spk{color:#F2E9DA}
 .stslot .no{font-family:var(--ui);font-weight:900;color:var(--gold2);width:20px;flex:0 0 auto}
 .stslot .txt{font-family:var(--quran);font-size:28px;color:var(--gold);direction:rtl;flex:1;text-align:right;line-height:1.7;font-weight:400}
 .sttile.miss{animation:tileshk .32s}
-.sttile.hint{border-color:var(--gold);animation:tilehint .9s ease-in-out infinite}
 .sttile{display:block;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
   padding:9px 12px;margin:0 0 7px;font-family:var(--quran);font-size:17px;color:var(--cream);direction:rtl;
   text-align:right;cursor:pointer;line-height:1.7}
@@ -1743,7 +1739,6 @@ html.gtexte #fb .d9-err b{font-size:30px}
   display:grid;place-items:center;font-weight:400}
 .wtile[disabled]{opacity:.25}
 .wtile.miss{animation:tileshk .32s}
-.wtile.hint{border-color:var(--gold);color:var(--gold2);animation:tilehint .9s ease-in-out infinite}
 .wtile.tdel{color:#e8926d;border-color:#e8926d;background:transparent;font-size:22px;font-family:var(--ui);min-width:64px}
 .tile.tdel{color:#e8926d;border-color:#e8926d;background:transparent;font-size:22px;font-family:var(--ui)}
 /* ===== Profil (13/07) : compte connecté = fine bande discrète · étiquette TON RANG ===== */
@@ -3344,11 +3339,10 @@ html.clair #player.on #p-body :is(.mimC,.fchip){--enc:#8A4A00;--sur:#FFF8EA}
 #player.on #p-body .tico button{color:var(--cle-icone)}
 
 /* 4 · les repères qu'on ne voyait plus */
-/* la lettre à trouver (aide) et les trois lettres à toucher de « 2 rôles » */
-#player.on #p-body .ag:is(.hl,.faible):not(.hit,.miss,.lit){background:#FBE3AE;border:3px solid #AC6F0C;color:#2B1B0A;box-shadow:0 0 14px rgba(208,135,13,.55)}
-html.clair #player.on #p-body .ag:is(.hl,.faible):not(.hit,.miss,.lit){background:#4E3210;border-color:#F0C46A;color:#F0C46A}
-#player.on #p-body .tile.hint:not(.ok,.bad){border:3px solid #D0870D;background:#FBE3AE;color:#2B1B0A}
-#player.on #p-body .tile.hint:not(.ok,.bad) *{color:#2B1B0A}
+/* la lettre à trouver et les trois lettres à toucher de « 2 rôles » : au repos, la carte crème et le liseré doré fin, jamais un fond
+   jaune (Myriam, 04/12, choix 5). Les deux thèmes : les jetons --cle-* changent seuls */
+#player.on #p-body .ag:is(.hl,.faible):not(.hit,.miss,.lit){background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre);
+  box-shadow:0 0 0 var(--aide-e,1.5px) var(--aide-c,#B87508),2px 2px 0 var(--filet-c)}
 /* la touche qui efface */
 #player.on #p-body .tile.tdel{background:var(--cle-ko-fond);border-color:var(--cle-ko-bord);color:var(--cle-ko-encre)}
 #player.on #p-body .tile.tdel *{color:var(--cle-ko-encre)}
@@ -3386,7 +3380,6 @@ html.clair #player.on #p-body :is(.dm-tile,.da-tile,.dm-target,.da-cell){--enc:#
 #player.on #p-body :is(.sigchip,.clh-jeton,.asp-jeton,.chk-disque,.ga-mot[role=button],.lnc-projectile,.d4-projectile){--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
   background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre)}
 #player.on #p-body :is(.clh-jeton,.chk-disque).pose{background:var(--cle-appui)}
-#player.on #p-body .chk-disque.aide{background:#FBE3AE;border-color:#AC6F0C;color:#2B1B0A}
 #player.on #p-body .ga-mot.juste{background:var(--cle-ok-fond);border-color:var(--cle-ok-bord);color:var(--cle-ok-encre)}
 #player.on #p-body :is(.lnc-projectile,.d4-projectile).miss,#player.on #p-body .asp-jeton.faux-retour{background:var(--cle-ko-fond);border-color:var(--cle-ko-bord);color:var(--cle-ko-encre)}
 #player.on #p-body :is(.lnc-projectile,.d4-projectile).miss *,#player.on #p-body .asp-jeton.faux-retour *{color:var(--cle-ko-encre)}
@@ -3438,36 +3431,74 @@ html.clair .ts-grande .ar{color:#F0C46A}
 :where(#player) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile):where(:not(.vide)){box-shadow:2px 2px 0 var(--filet-c)}
 :where(#player) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout):active{box-shadow:none}
 /* un état qui ne se lit qu'à son bord : un anneau intérieur lui rend de l'épaisseur, sans changer la taille de la boîte */
-:where(#player) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile):where(.sel,.choisie,.tenu,.vise,.hint,.aide,.ok,.juste,.trouve,.hit,.fait,.bad,.faux,.wrong,.miss){box-shadow:inset 0 0 0 1.5px var(--filet-c),2px 2px 0 var(--filet-c)}
+:where(#player) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile):where(.sel,.choisie,.tenu,.vise,.ok,.juste,.trouve,.hit,.fait,.bad,.faux,.wrong,.miss){box-shadow:inset 0 0 0 1.5px var(--filet-c),2px 2px 0 var(--filet-c)}
 /* verrouillé ou éteint : plus de filet, la boîte n'a plus l'air de se toucher */
 :where(#player) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.srcL,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile)[disabled]:where(:not(.ok,.juste,.trouve,.hit,.bad,.faux,.wrong,.miss)){box-shadow:none}
-#player :where(.sel,.choisie,.tenu,.vise,.hint,.aide){--filet-c:var(--cle-sel-bord)}
+#player :where(.sel,.choisie,.tenu,.vise){--filet-c:var(--cle-sel-bord)}
 #player :where(.ok,.juste,.trouve,.hit,.fait){--filet-c:var(--cle-ok-bord)}
 #player :where(.bad,.faux,.wrong,.miss,.tdel){--filet-c:var(--cle-ko-bord)}
 /* le filet mange 2 px d'air : la grille des lettres les lui rend (8 px visibles, Myriam, 27/11). Pas le clavier : à 8 px entre les touches,
    une touche passait à la ligne et l'écran défilait (unité 11, disque 9, 375 de large). */
 
-/* ═══ LES AIDES AU BLOCAGE (src/player/aide.js — Myriam, 27/11, choix « B » : le flou réduit de moitié) ═══
-   Une BOÎTE s'éclaire d'un halo ; un MOT jamais (les lettres s'y noyaient, 3:1) : surlignage plein. !important : les états des
-   unités (#player #p-body …) écraseraient la classe. */
-#player .aide-lueur{filter:drop-shadow(0 0 2.5px rgba(255,206,120,.95)) drop-shadow(0 0 6px rgba(233,172,82,.7)) brightness(1.08) !important;
-  transition:filter .35s}
-html.clair #player .aide-lueur{filter:drop-shadow(0 0 1.5px #D0870D) drop-shadow(0 0 4.5px rgba(208,135,13,.95)) !important}
-/* Myriam, 28/11 : au milieu des cases crème, le halo seul ne se voyait pas → un contour doré foncé qui bat, et les autres cases à 50 %
-   (src/player/aide.js). Les bulles gardent leur anneau ; « aide-fixe » : une boîte placée par transform bat sans grossir. */
-#player .aide-lueur:not(.bul,.blt-b){outline:3px solid #A8690A !important;outline-offset:1px;animation:aide-bat 1.1s ease-in-out infinite !important}
-html.clair #player .aide-lueur:not(.bul,.blt-b){outline-color:#E9A92E !important}
-#player .aide-lueur.aide-fixe:not(.bul,.blt-b){animation-name:aide-bat-fixe !important}
-@keyframes aide-bat{0%,100%{scale:1;outline-offset:1px}50%{scale:1.08;outline-offset:3px}}
-@keyframes aide-bat-fixe{0%,100%{outline-offset:1px}50%{outline-offset:4px}}
+/* ═══ LES AIDES AU BLOCAGE (src/player/aide.js — Myriam, 27/11) · LA LUEUR COMMUNE (Myriam, 04/12, aperçu _apercu-lueur-commune-v1) ═══
+   Ce que l'aide montre reçoit UN liseré doré fin (#B87508, 1,5 px — Myriam, 04/12 ; 3:1 au moins sur la crème ET le marron) et bat ; il suit la forme,
+   jamais un cadre rectangulaire ni un fond jaune. src/exercises/_lueur.js lit l'habit de l'élément AVANT de l'allumer et le classe
+   (aide-boite, aide-silhouette, aide-lettre, aide-signe, aide-bulle) ; ses variables gardent l'ombre et le filtre propres de l'élément.
+   Un MOT ou une lettre dans un texte : le surlignage plein (.aide-mot, choix 2 : des anneaux voisins se touchaient). !important et deux
+   ancres d'id : les états des unités (#player #p-body …) écraseraient la classe. */
+#player{--aide-c:#B87508;--aide-e:1.5px}
+/* une réponse TROUVÉE (verte, posée) ne porte jamais la lueur : une aide propre à l'exercice reste posée jusqu'à la bonne réponse */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait){transition:none !important;transform-origin:var(--aide-o,50% 50%) !important}
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-pos{position:relative !important}
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-devant{z-index:5 !important}
+/* une BOÎTE : le liseré colle à ses coins, dehors ; au bord DORÉ (une pastille, le trou « ? ») un filet du fond les sépare */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-boite{box-shadow:0 0 0 var(--aide-e) var(--aide-c),var(--aide-ombre) !important;animation:aide-bat 1.1s ease-in-out infinite !important}
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-boite.aide-detache{box-shadow:0 0 0 1.5px var(--aide-fp),0 0 0 calc(1.5px + var(--aide-e)) var(--aide-c),var(--aide-ombre) !important}
+/* une SILHOUETTE : le liseré suit ce qui est dessiné ; une image qui porte déjà son ombre le reçoit elle-même, son ombre (allégée) dessous */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-silhouette{filter:drop-shadow(var(--aide-e) 0 0 var(--aide-c)) drop-shadow(calc(-1 * var(--aide-e)) 0 0 var(--aide-c))
+  drop-shadow(0 var(--aide-e) 0 var(--aide-c)) drop-shadow(0 calc(-1 * var(--aide-e)) 0 var(--aide-c)) var(--aide-filtre) !important;animation:aide-bat 1.1s ease-in-out infinite !important}
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-silhouette.aide-par-image{filter:var(--aide-filtre) !important}
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-silhouette.aide-par-image :is(img,svg):not(svg *){filter:drop-shadow(var(--aide-e) 0 0 var(--aide-c)) drop-shadow(calc(-1 * var(--aide-e)) 0 0 var(--aide-c))
+  drop-shadow(0 var(--aide-e) 0 var(--aide-c)) drop-shadow(0 calc(-1 * var(--aide-e)) 0 var(--aide-c)) var(--aide-filtre-img) !important}
+/* une LETTRE posée seule : un anneau autour d'elle, à 3 px — son dessin reste intact, ses boucles ouvertes */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-lettre{outline:var(--aide-e) solid var(--aide-c) !important;outline-offset:3px !important;
+  border-radius:var(--aide-rayon) !important;animation:aide-bat 1.1s ease-in-out infinite !important}
+/* un SIGNE (le « ? » de la terminaison) : le liseré suit son dessin, détaché du mot par un filet de la couleur du fond */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-signe{text-shadow:var(--aide-ts) !important;opacity:1 !important;animation:aide-bat 1.1s ease-in-out infinite !important}
+/* placée par une TRANSLATION (la propriété scale la ferait dériver) : on bat DANS sa transformation */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-deplace:is(.aide-boite,.aide-silhouette,.aide-lettre,.aide-signe){animation:aide-bat-t 1.1s ease-in-out infinite !important}
+/* éclairée ET « écartée » à la fois : la lueur gagne */
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-ecartee{opacity:1 !important}
 #player .aide-ecartee{opacity:.5 !important;transition:opacity .35s}
-@media (prefers-reduced-motion:reduce){#player .aide-lueur{animation:none !important}}
+/* les BULLES battent aussi, moins fort (×1,04 : elles touchent le bord de leur champ). Bulle de savon : sa peau porte le liseré et bat
+   avec la lettre ; les autres se placent par --x / --y : le battement reprend la translation à chaque image */
+#player#player .bul.savon.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait){box-shadow:none !important;animation:none !important;filter:none !important}
+#player#player .bul.savon.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .bpeau{animation:aide-bat 1.1s ease-in-out infinite !important;
+  box-shadow:inset 0 0 0 1px rgba(126,102,150,.36),inset .09em 0 .15em -.055em rgba(236,56,150,.46),inset -.09em -.025em .16em -.055em rgba(0,158,222,.46),
+    inset 0 .095em .15em -.065em rgba(240,162,10,.52),inset 0 -.085em .15em -.065em rgba(22,178,128,.38),0 0 0 var(--aide-e) var(--aide-c),
+    0 .08em .14em -.05em rgba(0,0,0,.45) !important}
+#player#player .bul.savon.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .blettre{animation:aide-bat 1.1s ease-in-out infinite !important}
+#player#player :is(.bul:not(.savon),.blt-b).aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait){filter:none !important;box-shadow:0 0 0 var(--aide-e) var(--aide-c),var(--aide-ombre) !important;
+  animation:aide-bat-bulle 1.1s ease-in-out infinite !important}
+/* la cible ronde (unité 12) : son anneau clignotant d'aide s'efface, la cible prend le liseré */
+#player#player .d4-cible.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait):not(.vise) .d4-vis::after{animation:none !important;opacity:0 !important}
+/* sans place pour grandir (_lueur.js, battre : une case voisine à moins de 2 px d'air au sommet), seul le liseré bat : il s'épaissit d'un pixel,
+   ou son or s'avive ; rien ne bouge. Sans @property (vieux Safari), la valeur saute au lieu de glisser : le liseré bat quand même. */
+@property --aide-e{syntax:'<length>';inherits:true;initial-value:1.5px}
+@property --aide-c{syntax:'<color>';inherits:true;initial-value:#B87508}
+@media (prefers-reduced-motion:no-preference){
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-epaissit:is(.aide-boite,.aide-silhouette,.aide-lettre,.aide-signe){animation:aide-bat-lisere 1.1s ease-in-out infinite !important}
+#player#player .aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait).aide-avive:is(.aide-boite,.aide-silhouette,.aide-lettre,.aide-signe){animation:aide-bat-or 1.1s ease-in-out infinite !important}}
+@keyframes aide-bat-lisere{50%{--aide-e:2.5px}}
+@keyframes aide-bat-or{50%{--aide-c:#E9A52E}}
+@keyframes aide-bat{0%,100%{scale:1}50%{scale:var(--aide-k,1.08)}}
+@keyframes aide-bat-t{0%,100%{transform:var(--aide-tr)}50%{transform:var(--aide-tr) scale(var(--aide-k,1.08))}}
+@keyframes aide-bat-bulle{0%,100%{transform:translate(var(--x,0px),var(--y,0px)) scale(1)}50%{transform:translate(var(--x,0px),var(--y,0px)) scale(var(--aide-k,1.04))}}
+@media (prefers-reduced-motion:reduce){#player#player :is(.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait),.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .bpeau,.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .blettre){animation:none !important}}
+/* un MOT ou une LETTRE dans un texte : le surlignage plein (choix 2 du 04/12 : « colorer la lettre comme avant »), jamais de flou */
 #player .aide-mot{background:#FBE3AE !important;box-shadow:0 0 0 2px #AC6F0C !important;color:#2B1B0A !important;border-radius:6px;
   transition:background .35s,box-shadow .35s}
 html.clair #player .aide-mot{background:#F0C46A !important;box-shadow:0 0 0 3px #D0870D !important;color:#2B1B0A !important}
-/* une bulle est translucide : un halo en filtre viendrait sur la lettre ; l'anneau seul */
-#player .bul.aide-lueur,#player .blt-b.aide-lueur{filter:none !important;box-shadow:0 0 0 2px #FFCE78,0 0 11px 3px rgba(233,172,82,.85) !important}
-html.clair #player .bul.aide-lueur,html.clair #player .blt-b.aide-lueur{box-shadow:0 0 0 2px #D0870D,0 0 9px 3px rgba(208,135,13,.9) !important}
 
 /* ═══ LE MOT BIEN PLACÉ (Myriam, 27/11, aperçu v4 « A » ; précisé le 28/11) : le vert foncé (lettre crème, sans liseré) SEULEMENT quand
    la pièce posée prend la forme de sa case : le harf sur sa scène, la carte et le prénom des scènes, les places des annexions. Une lettre
