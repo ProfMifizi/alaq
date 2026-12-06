@@ -408,51 +408,14 @@
   .exp-card .dots{font-size:12px;color:var(--gold2);letter-spacing:2px;font-weight:900}
 
 
-  /* ══ LEÇON 2 v2 (08/08) — bulles, haut-parleur dessiné, icônes du tracé ══ */
-  .bulzone{position:relative;height:min(430px,52vh);margin-top:6px;overflow:hidden;border-radius:16px}
-  /* pleine hauteur (Myriam 10/08) : la zone s'étire jusqu'à la ligne du bandeau bas —
-     les bulles recyclées à y=BUL.H+6 semblent en sortir. La hauteur figée reste en filet. */
-  .p-body.p-bulles{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-  .p-body.p-bulles .bulzone{flex:1;height:auto;margin-bottom:42px;border-radius:16px} /* 42px : le couloir du drapeau ⚑ — les bulles ne passent plus dessous (10/08 soir) */
-  /* le compteur : pastille dorée qui DÉCOMPTE les bulles restantes (Myriam 10/08) */
-  /* 🔴 LE NOMBRE À 24 px, LE TEXTE À 16 (Myriam, 01/09) : « pour le nombre c'est ok,
-     tu peux même le passer à 24px. Mais le texte écrit sous le nombre passe à 16px ».
-     Ce sont deux rôles distincts — le chiffre est ce que l'élève suit du regard, la
-     phrase en dessous n'est qu'un rappel. */
-  #bul-c,#spot-c{width:max-content;margin:-6px auto 4px;background:rgba(208,135,13,.16);
+  /* ══ LEÇON 2 v2 (08/08) — haut-parleur dessiné, icônes du tracé ══
+     Le jeu de bulles (la zone, le compteur #bul-c, la bulle de savon, l'éclat) vit dans src/exercises/_bulles.js, pour toutes les unités. */
+  /* le compteur de « Repère » : la pastille dorée qui DÉCOMPTE (Myriam 10/08) ; 🔴 le nombre à 24 px (Myriam, 01/09) */
+  #spot-c{width:max-content;margin:0 auto 10px;background:rgba(208,135,13,.16);
     border:1.5px solid var(--gold-d);border-radius:999px;padding:4px 16px;
     font-size:24px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
-  #spot-c{margin:0 auto 10px}
-  #bul-c.tick,#spot-c.tick{animation:bultick .3s cubic-bezier(.3,1.8,.5,1)}
+  #spot-c.tick{animation:bultick .3s cubic-bezier(.3,1.8,.5,1)}
   @keyframes bultick{45%{transform:scale(1.25)}}
-  .bul{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;
-    display:grid;place-items:center;cursor:pointer;
-    background:radial-gradient(circle at 32% 28%, rgba(242,233,218,.20), rgba(208,135,13,.13) 55%, rgba(208,135,13,.05));
-    border:2px solid rgba(232,169,79,.55);
-    box-shadow:inset -6px -8px 14px rgba(0,0,0,.22), inset 6px 8px 12px rgba(255,255,255,.10);
-    font-family:var(--ar);font-size:32px;color:var(--gold2);will-change:transform;
-    transform:translate(var(--x,0px),var(--y,0px))}
-  .bul.frm{width:64px;height:64px;font-size:32px}   /* 25/11 (Myriam) : 64 px, la forme à 32 px, comme dans « Mémoriser » ; une seule bulle par forme */
-  /* 14/08 (correctifs 4) — Myriam, leçon 6 « Éclate les bulles » : « double la taille de la
-     police et des bulles ». BUL.R (la physique des chocs, plus bas) double avec elle — sinon
-     les bulles se chevauchent au double de leur taille visuelle sans jamais se toucher pour
-     de vrai. */
-  .bul.syl{width:88px;height:88px;font-size:40px} /* 9 bulles-syllabes (leçons 5/6), une par syllabe ; 88 px au lieu de 120 : trois de front, plus en colonne (Myriam, 25/11) */
-  .bul.pop{animation:bulpop .17s cubic-bezier(.3,1.8,.5,1) forwards;pointer-events:none}
-  /* ⚠️ la translation DOIT être reprise dans CHAQUE étape : une @keyframes qui déclare
-     `transform` remplace celui de l'élément — sans ça la bulle éclate en haut à gauche. */
-  @keyframes bulpop{0%{transform:translate(var(--x),var(--y)) scale(1);opacity:1;border-width:2px}
-    55%{transform:translate(var(--x),var(--y)) scale(1.22);opacity:.95;border-width:1px;filter:brightness(2.1)}
-    100%{transform:translate(var(--x),var(--y)) scale(1.34);opacity:0;border-width:0}}
-  .onde{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
-    border:2px solid rgba(232,169,79,.85);pointer-events:none;
-    animation:ondele .4s cubic-bezier(.15,.7,.3,1) forwards}
-  @keyframes ondele{0%{transform:scale(.98);opacity:.9;border-width:2.5px}
-    100%{transform:scale(1.85);opacity:0;border-width:.5px}}
-  .goutte{position:absolute;border-radius:50%;pointer-events:none;background:var(--gold2);
-    box-shadow:0 0 5px rgba(232,169,79,.75);animation:gouttele .5s cubic-bezier(.15,.75,.35,1) forwards}
-  @keyframes gouttele{0%{transform:translate(0,0) scale(1);opacity:1}70%{opacity:.75}
-    100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
   .spkbtn{background:none;border:none;padding:0;margin:6px auto 18px;display:block;cursor:pointer;color:var(--gold)}
   .spkbtn svg{width:112px;height:78px;display:block}
   /* le haut-parleur : cinq barres arrondies qui dansent pendant l'écoute (Myriam, 27/11, « B ») — dessin : spkSVG (son.js) */
@@ -974,56 +937,6 @@
   .grp .gcib{color:var(--gold)}
   .grp.done{border-style:solid;border-color:var(--gold);background:#3a312b}
   .grp.done .gcib{color:var(--gold2)}
-  /* 14/08 — Myriam : « les mots dans les bulles sont trop petits, faut grossir les bulles
-     et la taille de la police ». 96 → 112 px et 25 → 30 px. ⚠️ Le plafond n'est pas
-     esthétique, il est ARITHMÉTIQUE : la mise en place range les bulles par 3 en largeur
-     et le lecteur fait 346 px utiles — 3 × 116 px ne tiendrait plus. */
-  .bul.mot{width:112px;height:112px;font-size:36px;font-weight:400}   /* un mot entier dans la bulle */
-  .bul.shk{animation:bulshk .35s ease}
-  /* ⚠️ la translation est reprise à CHAQUE étape (piège gravé de la leçon 2) */
-  @keyframes bulshk{0%,100%{transform:translate(var(--x),var(--y))}
-    25%{transform:translate(calc(var(--x) - 6px),var(--y))}
-    60%{transform:translate(calc(var(--x) + 6px),var(--y))}}
-  /* ═══ LES BULLES DE SAVON (Myriam, 27/11 : crème à 100 %, « fais en sorte que le reflet bouge sur la bulle ») ═══
-     Le bouton se déplace ; la PEAU seule s'écrase et ondule ; la lettre reste droite. Les ombres sont en em : elles suivent la taille. */
-  .bul.savon{--d:64px;width:var(--d);height:var(--d);padding:0;border:0;box-shadow:none;background:none;color:#3A2410;line-height:1;transform:none}
-  .bul.savon.syl{--d:88px}
-  .bul.savon.mot{--d:112px}
-  .bul.savon .bpeau{position:absolute;inset:0;border-radius:50%;pointer-events:none;font-size:var(--d);will-change:transform;
-    background:radial-gradient(ellipse 23% 6.5% at 60% 89.5%,#fff,rgba(255,255,255,0) 100%),
-      radial-gradient(circle .034em at 20.5% 37%,#fff 0 35%,rgba(255,255,255,0) 100%),
-      radial-gradient(circle,rgba(255,255,255,.12) 0 22%,rgba(255,255,255,.06) 47%,rgba(236,172,200,.17) 59%,rgba(150,160,232,.30) 68%,rgba(120,126,205,.34) 70%,rgba(255,255,255,0) 71%),
-      radial-gradient(circle,#F3E9D6 0 48%,#EDE0C8 66%,#E0CDAB 100%);
-    box-shadow:inset 0 0 0 1px rgba(126,102,150,.36),
-      inset .09em 0 .15em -.055em rgba(236,56,150,.46),inset -.09em -.025em .16em -.055em rgba(0,158,222,.46),
-      inset 0 .095em .15em -.065em rgba(240,162,10,.52),inset 0 -.085em .15em -.065em rgba(22,178,128,.38),
-      0 .08em .14em -.05em rgba(0,0,0,.45)}
-  .bul.savon .bpeau::before,.bul.savon .bpeau::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
-  /* le moiré : un anneau de couleurs près du bord, qui tourne */
-  .bul.savon .bpeau::before{background:conic-gradient(rgba(240,60,150,0),rgba(240,60,150,.46) 42deg,rgba(240,165,0,.42) 88deg,
-      rgba(40,190,130,.22) 132deg,rgba(0,160,225,0) 170deg,rgba(0,160,225,.44) 220deg,rgba(120,80,225,.42) 264deg,rgba(240,60,150,.1) 312deg,rgba(240,60,150,0));
-    -webkit-mask:radial-gradient(circle closest-side,transparent 0 62%,rgba(0,0,0,.45) 80%,#000 93%,#000 98%,transparent 100%);
-            mask:radial-gradient(circle closest-side,transparent 0 62%,rgba(0,0,0,.45) 80%,#000 93%,#000 98%,transparent 100%);
-    animation:bulmoire 7s linear infinite;animation-delay:var(--dec,0s)}
-  /* le grand reflet BALAIE le haut de la bulle, d'un côté à l'autre */
-  .bul.savon .bpeau::after{background:radial-gradient(ellipse 17% 8% at 50% 13%,#fff 0 40%,rgba(255,255,255,.6) 66%,rgba(255,255,255,0) 100%);
-    animation:bulreflet 2.8s ease-in-out infinite alternate;animation-delay:var(--dec,0s)}
-  /* un disque crème de la couleur du cœur sous la lettre : invisible, il dit au contraste sur quel fond elle se lit */
-  .bul.savon .blettre{position:relative;display:flex;align-items:center;justify-content:center;width:54%;height:54%;border-radius:50%;
-    background-color:#F4EBD9;white-space:nowrap;pointer-events:none}
-  .bul.savon.pop{animation:none;pointer-events:none}
-  .bul.savon.pop .bpeau{animation:bulsaute .16s ease-out forwards}
-  .bul.savon.pop .blettre{animation:bullettre .34s ease-out forwards}
-  .bul.savon.shk{animation:none}
-  .bul.savon.shk .blettre{animation:bulsecoue .35s ease}
-  @keyframes bulmoire{to{transform:rotate(360deg)}}
-  @keyframes bulreflet{from{transform:rotate(-62deg)}to{transform:rotate(42deg)}}
-  @keyframes bulsaute{0%{transform:scale(1);opacity:1}60%{transform:scale(1.2);opacity:.9;filter:brightness(1.7)}100%{transform:scale(1.34);opacity:0}}
-  @keyframes bullettre{0%{transform:scale(1);opacity:1}35%{transform:scale(1.14);opacity:1}100%{transform:scale(1.2);opacity:0}}
-  @keyframes bulsecoue{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
-  @media (prefers-reduced-motion:reduce){
-    .bul.savon .bpeau::before,.bul.savon .bpeau::after,.bul.savon.pop .bpeau,.bul.savon.pop .blettre,.bul.savon.shk .blettre{animation:none}
-    .bul.savon.pop{visibility:hidden}}
   .trirow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;direction:rtl;margin-bottom:22px}
   /* 14/08 (correctifs 4) — Myriam, jeu de tri (écran 10 leçon 3 ET leçon 7, même moteur) :
      « augmente la taille de la police des mots à trier, et la hauteur des box pointillées ». */
@@ -3481,12 +3394,8 @@ html.clair .ts-grande .ar{color:#F0C46A}
    avec la lettre ; les autres se placent par --x / --y : le battement reprend la translation à chaque image */
 #player#player .bul.savon.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait){box-shadow:none !important;animation:none !important;filter:none !important}
 #player#player .bul.savon.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .bpeau{animation:aide-bat 1.1s ease-in-out infinite !important;
-  box-shadow:inset 0 0 0 1px rgba(126,102,150,.36),inset .09em 0 .15em -.055em rgba(236,56,150,.46),inset -.09em -.025em .16em -.055em rgba(0,158,222,.46),
-    inset 0 .095em .15em -.065em rgba(240,162,10,.52),inset 0 -.085em .15em -.065em rgba(22,178,128,.38),0 0 0 var(--aide-e) var(--aide-c),
-    0 .08em .14em -.05em rgba(0,0,0,.45) !important}
+  box-shadow:var(--peau-ombres),0 0 0 var(--aide-e) var(--aide-c),var(--peau-portee) !important}
 #player#player .bul.savon.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .blettre{animation:aide-bat 1.1s ease-in-out infinite !important}
-#player#player :is(.bul:not(.savon),.blt-b).aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait){filter:none !important;box-shadow:0 0 0 var(--aide-e) var(--aide-c),var(--aide-ombre) !important;
-  animation:aide-bat-bulle 1.1s ease-in-out infinite !important}
 /* la cible ronde (unité 12) : son anneau clignotant d'aide s'efface, la cible prend le liseré */
 #player#player .d4-cible.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait):not(.vise) .d4-vis::after{animation:none !important;opacity:0 !important}
 /* sans place pour grandir (_lueur.js, battre : une case voisine à moins de 2 px d'air au sommet), seul le liseré bat : il s'épaissit d'un pixel,
@@ -3500,7 +3409,6 @@ html.clair .ts-grande .ar{color:#F0C46A}
 @keyframes aide-bat-or{50%{--aide-c:#E9A52E}}
 @keyframes aide-bat{0%,100%{scale:1}50%{scale:var(--aide-k,1.08)}}
 @keyframes aide-bat-t{0%,100%{transform:var(--aide-tr)}50%{transform:var(--aide-tr) scale(var(--aide-k,1.08))}}
-@keyframes aide-bat-bulle{0%,100%{transform:translate(var(--x,0px),var(--y,0px)) scale(1)}50%{transform:translate(var(--x,0px),var(--y,0px)) scale(var(--aide-k,1.04))}}
 @media (prefers-reduced-motion:reduce){#player#player :is(.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait),.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .bpeau,.aide-lueur:not(.ok,.juste,.trouve,.hit,.pose,.fait) .blettre){animation:none !important}}
 /* un MOT ou une LETTRE dans un texte : le surlignage plein (choix 2 du 04/12 : « colorer la lettre comme avant »), jamais de flou */
 #player .aide-mot{background:#FBE3AE !important;box-shadow:0 0 0 2px #AC6F0C !important;color:#2B1B0A !important;border-radius:6px;
