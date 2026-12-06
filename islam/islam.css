@@ -1,0 +1,147 @@
+/* ═══ « Les 5 piliers » et « La prière » (onglet Islam) — préviews _apercu-islam-piliers-v2 / _apercu-islam-priere-v2, validées par Myriam le 05/12 ═══
+   Plein écran comme les douas, mais SOUS elles et sous le Coran (z 59 contre 60) : un lien les ouvre par-dessus, les refermer ramène ici.
+   Les boîtes sur fond crème (« reprends ce qui a été fait dans l'app ») : les jetons --cle-* de #islam (app.css, la liste de #player).
+   Chargée au premier toucher par islamOuvrir (ui/parametres.js), avec islam.js. Tout est sous #islam. */
+#islam{position:fixed;inset:0;z-index:59;display:none;background:var(--bg);color:var(--cream);font-family:"SWS",var(--ui);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  --papier:#F2E9DA;--papier-bord:#BFAE92;--cle-accent:#8A4A00}   /* l'arabe d'une ligne : jamais d'or sur crème */
+html.clair #islam{--papier-bord:#A8946F;--cle-accent:#F0C46A}
+#islam.on{display:block}
+#islam [hidden]{display:none!important}
+@media (min-width:700px){ #islam{left:var(--rail-l);right:var(--rail-r)} }
+/* la bande du haut (iPhone, app installée) prend la couleur de l'en-tête */
+body:has(#islam.on){--haut:var(--panel2)}
+
+#islam .dz-ecran{position:absolute;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+#islam button{font-family:var(--ui);-webkit-tap-highlight-color:transparent}
+#islam .ar{font-family:var(--ar)}
+#islam .prop{display:inline-block;max-width:100%;text-wrap:balance}
+#islam :is(.p-verset,.p-formule,.p-hadith) .ar{text-wrap:balance}   /* un verset sans virgule ne laisse jamais un mot seul sur sa ligne */
+
+/* l'en-tête : ✕ (ou ‹ dans une sous-page) à gauche, le titre */
+#islam .dz-tete{flex:0 0 auto;min-height:54px;display:flex;align-items:center;justify-content:center;position:relative;background:var(--panel2);
+  padding:calc(env(safe-area-inset-top,0px) + var(--edge,0px)) 52px 0}
+#islam .dz-tete h2{margin:0;font-size:16px;font-weight:900;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#islam .dz-x{position:absolute;left:3px;bottom:3px;width:48px;height:48px;display:grid;place-items:center;background:none;border:none;color:var(--muted);
+  font-size:24px;line-height:1;cursor:pointer;font-family:serif;padding:0}
+#islam .dz-x svg{width:24px;height:24px}
+#islam .dz-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px));scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#islam .dz-scroll::-webkit-scrollbar{display:none}
+#islam .dz-pied{flex:0 0 auto;background:var(--panel2);border-top:1px solid var(--line);padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;justify-content:center;gap:6px}
+#islam .dz-fl{width:48px;height:44px;border-radius:12px;border:2px solid var(--cle-bord);background:var(--cle-fond);color:var(--cle-icone);display:grid;place-items:center;cursor:pointer;padding:0}
+#islam .dz-fl svg{width:20px;height:20px}
+#islam .dz-fl:disabled{visibility:hidden}   /* au bout de la liste, la flèche s'efface (un crème éteint virait au gris) */
+#islam .dz-cpt{min-width:70px;text-align:center;font-weight:900;font-size:15px}
+
+/* les cartes de texte */
+#islam .p-hadith{background:var(--cle-fond);border:2px solid var(--cle-bord);color:var(--cle-encre);border-radius:16px;padding:10px 14px 12px;text-align:center}
+#islam .p-hadith .ar{font-size:25px;line-height:1.9;direction:rtl;color:var(--cle-ar);font-weight:700;margin:0}
+#islam .p-hadith .fr{font-size:15px;font-weight:800;line-height:1.45;margin:0}
+#islam .p-hadith .p-src{color:var(--cle-doux)}
+#islam .p-src{font-size:12px;color:var(--muted);font-weight:800;margin:8px 0 0;line-height:1.45;text-align:center}
+#islam .p-verset{background:#FFFDF6;border:1.5px solid #E7D9B8;border-radius:16px;padding:10px 14px 12px;margin:10px 0 0;text-align:center}
+#islam .p-verset .ar{font-size:24px;line-height:2;direction:rtl;color:#1B1B1B;margin:0}
+#islam .p-verset .fr{font-size:14px;line-height:1.5;color:#5A4E3E;font-weight:700;margin:6px 0 0;padding-top:8px;border-top:1px solid #E7D9B8;text-wrap:pretty}
+#islam .p-ref{position:relative;display:inline-flex;align-items:center;gap:4px;margin-top:8px;min-height:32px;border-radius:999px;padding:0 12px;font-size:12.5px;font-weight:900;
+  border:1.5px solid #a3bfe0;background:#ebf1f9;color:#2c5a8f;cursor:pointer}
+#islam .p-ref svg{width:14px;height:14px}
+#islam .p-ref::after{content:'';position:absolute;inset:-6px -4px}   /* 44 px de toucher, sans changer le dessin validé */
+#islam .p-formule{background:var(--cle-fond);border:2px solid var(--cle-bord);color:var(--cle-encre);border-radius:16px;padding:10px 14px 12px;margin:10px 0 0;text-align:center}
+#islam .p-formule .ar{font-size:25px;line-height:2;direction:rtl;color:var(--cle-ar);margin:0;font-weight:500}
+#islam .p-formule.longue .ar{font-size:22px;line-height:1.95}
+#islam .p-formule .fr{font-size:14px;line-height:1.5;color:var(--cle-doux);font-weight:700;margin:4px 0 0;text-wrap:pretty}
+/* le haut-parleur (seulement quand sa voix est enregistrée) */
+#islam .p-hp{display:block;margin:8px auto 0;min-width:52px;min-height:44px;color:var(--gold2)}
+#islam .p-hp svg{width:52px;height:34px}
+#islam .p-formule .p-hp{color:var(--cle-icone)}
+#islam .p-sous{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--gold2);margin:18px 0 8px;text-align:center}
+#islam .p-ess{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+#islam .p-ess li{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700;line-height:1.45;text-wrap:pretty}
+#islam .p-ess li::before{content:'';flex:0 0 8px;height:8px;border-radius:50%;background:var(--gold);margin-top:8px}
+#islam .p-lien{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;border-radius:16px;border:2px solid var(--cle-bord);background:var(--cle-fond);
+  color:var(--cle-encre);font-weight:900;font-size:14.5px;padding:4px 12px 4px 6px;margin:12px 0 0;cursor:pointer;text-align:left;line-height:1.3}
+#islam .p-lien img{flex:0 0 44px;width:44px;height:44px;object-fit:contain}
+#islam .p-lien span{flex:1}
+#islam .p-lien small{display:block;color:var(--cle-doux);font-size:12px;font-weight:800}
+#islam .p-lien:active{background:var(--cle-appui)}
+
+/* les listes */
+#islam .p-ligne{display:flex;align-items:center;gap:12px;width:100%;background:var(--cle-fond);border:2px solid var(--cle-bord);border-radius:16px;
+  padding:6px 12px 6px 6px;margin-top:10px;cursor:pointer;color:var(--cle-encre);text-align:left}
+#islam .p-ligne:active{transform:scale(.98);background:var(--cle-appui)}
+#islam .p-ligne img{flex:0 0 56px;width:56px;height:56px;object-fit:contain}
+#islam .p-ligne .t{flex:1;min-width:0}
+#islam .p-ligne b{display:block;font-size:15.5px;font-weight:900;line-height:1.25}
+#islam .p-ligne small{display:block;color:var(--cle-doux);font-weight:800;font-size:12.5px;margin-top:2px;line-height:1.35}
+#islam .p-ligne .a{font-family:var(--ar);font-size:21px;color:var(--cle-accent);direction:rtl;white-space:nowrap;font-weight:700}
+#islam .p-ligne.grande{min-height:88px;padding:8px 14px 8px 8px}
+#islam .p-ligne.grande img{flex-basis:72px;width:72px;height:72px}
+#islam .p-ligne.grande b{font-size:17px}
+/* en clair, rien de marron posé dans une boîte marron (tranche 3) : l'icône d'une ligne garde une pastille beige */
+html.clair #islam :is(.p-ligne,.p-lien) img{background:var(--papier);border-radius:12px}
+#islam .p-chev{flex:0 0 18px;width:18px;height:18px;color:var(--cle-icone)}
+
+/* la fiche d'un pilier */
+#islam .p-fiche-img{width:120px;height:120px;object-fit:contain;display:block;margin:2px auto 0}
+#islam .p-nom-ar{font-family:var(--ar);font-size:33px;line-height:1.7;color:var(--gold2);text-align:center;direction:rtl;margin:2px 0 0;font-weight:700}
+#islam .p-nom-fr{font-size:19px;font-weight:900;text-align:center;margin:0}
+
+/* les cinq prières */
+#islam .p-legende{display:flex;justify-content:center;gap:16px;font-size:12.5px;font-weight:800;color:var(--muted);margin:2px 0 4px}
+#islam .p-legende span{display:flex;align-items:center;gap:6px}
+#islam .p-legende i{width:13px;height:13px;border-radius:50%;border:2px solid var(--gold2);display:block}
+#islam .p-legende i.h{background:var(--gold2)}
+#islam .p-rk{display:flex;gap:6px;margin-top:6px}
+#islam .p-rk i{width:13px;height:13px;border-radius:50%;border:2px solid var(--cle-icone);display:block}
+#islam .p-rk i.h{background:var(--cle-icone)}
+#islam .p-priere{display:flex;align-items:center;gap:12px;background:var(--cle-fond);border:2px solid var(--cle-bord);color:var(--cle-encre);border-radius:16px;padding:8px 12px 8px 8px;margin-top:10px}
+#islam .p-priere img{flex:0 0 62px;width:62px;height:62px;object-fit:contain}
+#islam .p-priere .t{flex:1;min-width:0}
+#islam .p-priere .l1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#islam .p-priere b{font-size:15.5px;font-weight:900;line-height:1.25}
+#islam .p-priere .a{font-family:var(--ar);font-size:21px;color:var(--cle-accent);direction:rtl;font-weight:700;line-height:1.4}
+#islam .p-priere small{display:block;color:var(--cle-doux);font-weight:800;font-size:12.5px;line-height:1.35}
+
+/* une étape (ablutions, prière) */
+#islam .p-sousbarre{flex:0 0 auto;display:flex;justify-content:center;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+#islam .p-bascule{display:flex;border:2px solid var(--cle-bord);border-radius:12px;overflow:hidden;background:var(--cle-fond)}
+#islam .p-bascule button{min-width:86px;height:44px;border:none;background:none;color:var(--cle-encre);font-weight:900;font-size:14px;cursor:pointer;padding:0 14px}
+#islam .p-bascule button+button{border-left:2px solid var(--cle-bord)}
+#islam .p-bascule button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold,#2A1A05)}
+html.clair #islam .p-bascule button[aria-pressed="true"]{background:#FBDB85;color:#2B1B0A}   /* le « choisi » des cartes de l'app (--cle-sel-*) */
+#islam .p-scene{position:relative;background:var(--papier);border:2px solid var(--papier-bord);border-radius:20px;height:206px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#islam .p-scene img{height:196px;width:196px;object-fit:contain;flex:0 1 auto;min-width:0}
+#islam .p-scene.deux img{height:168px;width:168px}
+#islam .p-scene.icone{align-items:center}
+#islam .p-scene.icone img{height:150px;width:150px}
+#islam .p-fois{position:absolute;top:10px;right:10px;min-width:44px;height:30px;border-radius:999px;background:var(--gold);color:var(--on-gold,#2A1A05);font-weight:900;font-size:15px;
+  display:grid;place-items:center;padding:0 10px}
+#islam .p-titre{font-size:19px;font-weight:900;text-align:center;margin:14px 0 6px;line-height:1.25;text-wrap:balance}
+#islam .p-texte{font-size:15px;font-weight:700;line-height:1.5;text-align:center;margin:0;text-wrap:pretty}
+#islam .p-branche{border:2px solid #D0870D;box-shadow:inset 0 0 0 1px #D0870D;background:var(--cle-fond);color:var(--cle-encre);border-radius:14px;padding:10px 12px;margin:10px 0 0;
+  font-size:13.5px;font-weight:800;line-height:1.5;text-align:center;text-wrap:pretty}
+#islam .p-avis{font-size:12.5px;color:var(--muted);font-weight:800;text-align:center;margin:16px 0 0;line-height:1.45;font-style:italic;text-wrap:pretty}
+#islam .p-texte .ar,#islam .p-ess .ar,#islam .p-branche .ar{display:inline-block;max-width:100%}
+
+/* les grands caractères (Paramètres) */
+html.gtexte #islam .p-hadith .ar,html.gtexte #islam .p-formule .ar{font-size:30px}
+html.gtexte #islam .p-formule.longue .ar{font-size:27px}
+html.gtexte #islam .p-verset .ar{font-size:29px}
+html.gtexte #islam .p-hadith .fr{font-size:17.5px}
+html.gtexte #islam .p-formule .fr,html.gtexte #islam .p-verset .fr{font-size:16.5px}
+html.gtexte #islam .p-ess li,html.gtexte #islam .p-texte{font-size:17.5px}
+html.gtexte #islam .p-titre{font-size:21px}
+html.gtexte #islam .p-nom-fr{font-size:21px}
+html.gtexte #islam .p-nom-ar{font-size:38px}
+html.gtexte #islam .p-ligne b,html.gtexte #islam .p-priere b{font-size:17px}
+html.gtexte #islam .p-ligne.grande b{font-size:18.5px}
+html.gtexte #islam :is(.p-ligne,.p-priere,.p-lien) small{font-size:14px}
+html.gtexte #islam .p-lien{font-size:16px}
+html.gtexte #islam .p-src,html.gtexte #islam .p-avis,html.gtexte #islam .p-legende{font-size:14px}
+html.gtexte #islam .p-branche{font-size:15.5px}
+html.gtexte #islam .p-sous{font-size:13.5px}
+html.gtexte #islam .p-ref{font-size:14px}
+html.gtexte #islam .dz-cpt{font-size:17px}
+html.gtexte #islam .p-bascule button{font-size:15.5px}

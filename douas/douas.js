@@ -236,11 +236,11 @@ function clavier(e){ if(!R||!R.classList.contains('on'))return;
   if(e.key==='Escape'){ e.preventDefault(); if(!E.feuille.hidden)fermerFeuille(); else if(F.doua)fermerFiche(); else fermer(); return; }
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&F.doua&&E.feuille.hidden&&!(e.target&&e.target.type==='range')){ e.preventDefault(); aller(F.i+(e.key==='ArrowRight'?1:-1)); } }
 
-function ouvrir(){ if(!monte())return false;
+function ouvrir(id){ if(!monte())return false;   // id : une doua précise (une étape de la prière y mène), sinon la liste
   try{ stopAudio(); }catch(e){}
   if(F.doua)fermerFiche(); fermerFeuille(); montrer('liste'); E.lScroll.scrollTop=0;
   R.classList.add('on'); document.addEventListener('keydown',clavier);
-  lancerHors(); peindreAvion(); return true; }
+  lancerHors(); peindreAvion(); if(typeof id==='string'&&PAR[id])ouvrirDoua(id); return true; }
 function fermer(){ if(!R)return; if(F.doua)fermerFiche(); else couper(); fermerFeuille();
   R.classList.remove('on'); document.removeEventListener('keydown',clavier); }
 

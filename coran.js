@@ -917,11 +917,12 @@ function saisie(e){
   e.target.parentNode.querySelectorAll('.cor-srow, .cor-mrow').forEach(function(r){ var x=r.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); r.style.display=x.indexOf(v)>=0?'':'none'; });
 }
 
-/* ── l'entrée et la sortie ── */
-window.coranOuvrir=function(){
+/* ── l'entrée et la sortie ── s, k : une sourate et un verset (les piliers et la prière y renvoient) ; sans eux, la liste */
+window.coranOuvrir=function(s,k){
   monte(); ECR=lire(K_ECRITURE,null)||{m:'simple',c:1}; ERR=erreursCoran().l; T.classList.toggle('cor-tjc',!!ECR.c);   // relus à chaque ouverture
   entretienHors(); montreListe(); T.classList.add('on'); fermeFeuilles(); texteAuto();
   SES.gain=0; CPT.dernier=Date.now(); clearInterval(MINUT); MINUT=setInterval(tic,1000);
+  if(typeof s==='number'&&s>=1&&s<=114)montreLecteur(s,typeof k==='number'&&k>0?k:0);
 };
 window.coranFermer=function(){
   if(!T)return; arret(); cacheBulle(); fermeFeuilles(); crayon(false); if(MEMO)memo(false);

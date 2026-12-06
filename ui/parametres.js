@@ -274,32 +274,36 @@ function showSucces(id){
 function closeSucces(){var m=document.getElementById('succesModal');if(m)m.classList.remove('on');}
 
 /* ═══ L'ONGLET ISLAM et la feuille « Plus » ═══
-   Six cases, trois ouvertes (Le Coran, Les douas, Les noms) ; les trois autres attendent leur contenu (« bientôt », inertes).
+   Six cases, cinq ouvertes ; le hajj attend son contenu (« bientôt », inerte). En sombre, les cases sont crème (app.css).
    La prière porte les ablutions (condition de la prière) ; la case d'index levé présente les cinq piliers.
    (journal : ui/parametres.js · l'onglet Islam) */
 const ISLAM_CASES=[
   {k:'coran',  ic:'isl-coran',   lab:'Le Coran',      go:function(){ coranOuvrir(); }},
   {k:'douas',  ic:'isl-douas',   lab:'Les douas',     go:function(){ douasOuvrir(); }},
-  {k:'piliers',ic:'isl-piliers', lab:'Les 5 piliers'},
-  {k:'priere', ic:'isl-priere',  lab:'La prière'},
+  {k:'piliers',ic:'isl-piliers', lab:'Les 5 piliers', go:function(){ islamOuvrir('piliers'); }},
+  {k:'priere', ic:'isl-priere',  lab:'La prière',     go:function(){ islamOuvrir('priere'); }},
   {k:'hajj',   ic:'isl-hajj',    lab:'Le hajj'},
   {k:'noms',   ic:'isl-noms',    lab:'Les noms',      go:function(){ boiteTap(4); }}
 ];
-/* Les douas : leur écran (douas/) se charge au premier toucher, comme la couche des Mystères — ?v= : jamais un ancien écran sous une
-   app neuve. Données GÉNÉRÉES par outils/fabriquer-donnees-douas.mjs ; l'écran : douas/douas.js (window.__alaqDouas). */
-let _douasCharge=null;
-function douasOuvrir(){
-  if(window.__alaqDouas){ window.__alaqDouas.ouvrir(); return; }
-  if(_douasCharge)return;
+/* Les douas (douas/) et « Les 5 piliers » / « La prière » (islam/) : leur écran se charge au premier toucher, comme la couche des
+   Mystères — ?v= : jamais un ancien écran sous une app neuve. Chaque dossier : <d>.css, donnees.js (GÉNÉRÉ : outils/fabriquer-donnees-
+   douas.mjs, -islam.mjs), puis <d>.js, qui ne pose que son window.__alaq… ; un chargement raté retire ses balises (le toucher suivant
+   réessaie). id : une doua précise (une étape de la prière y mène) ; section : 'piliers' ou 'priere'. */
+const _couches={};
+function chargerCouche(d,glob,ouvrir,refus){
+  if(window[glob]){ ouvrir(window[glob]); return; }
+  if(_couches[d])return;
   const v='?v='+(window.BUILD_NUM||'0'), poses=[];
   const poser=function(n){ return new Promise(function(ok,ko){ n.onload=ok; n.onerror=ko; poses.push(n); document.head.appendChild(n); }); };
-  const lien=document.createElement('link'); lien.rel='stylesheet'; lien.href='douas/douas.css'+v;
-  const script=function(f){ const s=document.createElement('script'); s.src='douas/'+f+v; return poser(s); };
-  _douasCharge=Promise.all([poser(lien),script('donnees.js').then(function(){ return script('douas.js'); })])
-    .then(function(){ _douasCharge=null; if(!window.__alaqDouas||window.__alaqDouas.ouvrir()===false)throw new Error('douas'); })
-    .catch(function(){ _douasCharge=null; poses.forEach(function(n){ n.remove(); }); try{ delete window.__alaqDouas; }catch(e){}
-      toast('Les douas ne se chargent pas. Réessaie.'); });
+  const lien=document.createElement('link'); lien.rel='stylesheet'; lien.href=d+'/'+d+'.css'+v;
+  const script=function(f){ const s=document.createElement('script'); s.src=d+'/'+f+v; return poser(s); };
+  _couches[d]=Promise.all([poser(lien),script('donnees.js').then(function(){ return script(d+'.js'); })])
+    .then(function(){ _couches[d]=null; if(!window[glob]||ouvrir(window[glob])===false)throw new Error(d); })
+    .catch(function(){ _couches[d]=null; poses.forEach(function(n){ n.remove(); }); try{ delete window[glob]; }catch(e){}
+      toast(refus); });
 }
+function douasOuvrir(id){ chargerCouche('douas','__alaqDouas',function(o){ return o.ouvrir(id); },'Les douas ne se chargent pas. Réessaie.'); }
+function islamOuvrir(section){ chargerCouche('islam','__alaqIslam',function(o){ return o.ouvrir(section); },'Cette page ne se charge pas. Réessaie.'); }
 function renderIslam(){
   const v=document.getElementById('view-islam'); if(!v)return;
   v.innerHTML='<div class="isl-grille">'+ISLAM_CASES.map(function(c,i){

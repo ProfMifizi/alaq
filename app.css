@@ -322,6 +322,7 @@
   @media (max-height:720px){:root{--carte-h:88px;--carte-ar:46px}}
   @media (max-height:640px){:root{--carte-h:68px;--carte-ar:36px}}
   html.gtexte{--carte-h:85px;--carte-ar:46px}
+  #islam,
   #douas,#player,#penModal{
     --cle-fond:#F2E9DA;--cle-bord:#BFAE92;--cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:#12607F;--cle-doux:#6B5A48;--cle-appui:#E7DAC3;
     --cle-sel-fond:#E9A92E;--cle-sel-bord:#835305;--cle-sel-encre:#2B1B0A;   /* or ambré (Myriam, 28/11) : le jaune pâle ne se voyait pas */
@@ -329,6 +330,7 @@
     --cle-ok-fond:#DFF0E5;--cle-ok-bord:#37905C;--cle-ok-encre:#124A2E;
     --cle-ko-fond:#FAE3DC;--cle-ko-bord:#DA512F;--cle-ko-encre:#8C2F14;
     --cle-eteint:.55}
+  html.clair #islam,
   html.clair #douas,html.clair #player,html.clair #penModal{
     --cle-fond:#4E3210;--cle-bord:#7A5A30;--cle-encre:#F2E9DA;--cle-ar:#F0C46A;--cle-icone:#F0C46A;--cle-signe:#86C8E8;--cle-doux:#D8C9AE;--cle-appui:#5E3E16;
     --cle-sel-fond:#E9A92E;--cle-sel-bord:#835305;--cle-sel-encre:#2B1B0A;
@@ -3003,6 +3005,11 @@ html.gtexte .trace{width:min(220px,60vw);height:min(220px,60vw)}
 .isl-case.attend img{opacity:.38;filter:grayscale(.5)}.isl-case.attend b{color:var(--lock)}
 .isl-bientot{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:900;letter-spacing:.05em;color:var(--gold2);background:rgba(208,135,13,.14);border:1px solid rgba(208,135,13,.45);border-radius:20px;padding:2px 8px}
 html.clair .isl-bientot{color:#7E4808}
+/* les six cases sur fond crème, en sombre seulement (Myriam, 05/12 : « en crème aussi », préview _apercu-islam-piliers-v2) — les jetons de Réviser */
+html:not(.clair) .isl-case{background:#F2E9DA;border:2px solid #BFAE92}
+html:not(.clair) .isl-case b{color:#3A2410}
+html:not(.clair) .isl-case.attend b{color:#74644F}
+html:not(.clair) .isl-bientot{color:#8A4A00;border-color:rgba(138,74,0,.5)}
 /* la feuille « Plus » : Profil et Paramètres, au-dessus du menu bas */
 .plus-voile{position:fixed;inset:0;z-index:38;background:rgba(8,6,4,.45);display:none}
 .plus-voile.on{display:block}

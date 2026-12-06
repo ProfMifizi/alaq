@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v336-2026-12-05';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v338-2026-12-06';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -27,12 +27,47 @@ const IMGCACHE='alaq-images-v'+IMGV;
    ⛔ Hors de CORE : addAll est atomique, le CDN ferait échouer toute l'installation.
    (journal : sw.js · le bundle supabase pré-caché) */
 const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js';
-const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','squelette.js','assets.js','trace-lettres.js','donnees.js','generateurs.js','son.js','progression.js','parcours.js','ui/accueil.js','ui/navigation.js','ui/parametres.js','ui/reviser.js','revision.js','signalements.js','constance.js','comptes.js','bulles-tutoriels.js','coque.js','rail-ordinateur.js','ciel-v1.js','ciel-v2.js','coran.js','serie-mots.js','rappels.js','mysteres-chargeur.js','mysteres/diya.css','mysteres/carte.css','mysteres/couche.css','mysteres/diya.js','mysteres/carte-donnees.js','mysteres/carte.js','mysteres/donnees.js','mysteres/couche.js','douas/douas.css','douas/donnees.js','douas/douas.js','content/unites.js','confidentialite.html','conditions.html','polices/polices.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icone-alaq-192.png','icone-alaq-512.png','icone-alaq-apple-180.png','icone-diya-192-v1.png','polices/scheherazade-new-sws-v1.woff2'];
+const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','squelette.js','assets.js','trace-lettres.js','donnees.js','generateurs.js','son.js','progression.js','parcours.js','ui/accueil.js','ui/navigation.js','ui/parametres.js','ui/reviser.js','revision.js','signalements.js','constance.js','comptes.js','bulles-tutoriels.js','coque.js','rail-ordinateur.js','ciel-v1.js','ciel-v2.js','coran.js','serie-mots.js','rappels.js','mysteres-chargeur.js','mysteres/diya.css','mysteres/carte.css','mysteres/couche.css','mysteres/diya.js','mysteres/carte-donnees.js','mysteres/carte.js','mysteres/donnees.js','mysteres/couche.js','douas/douas.css','douas/donnees.js','douas/douas.js','islam/islam.css','islam/donnees.js','islam/islam.js','content/unites.js','confidentialite.html','conditions.html','polices/polices.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icone-alaq-192.png','icone-alaq-512.png','icone-alaq-apple-180.png','icone-diya-192-v1.png','polices/scheherazade-new-sws-v1.woff2'];
 /* Chemins du cœur résolus contre l'URL du sw (racine en prod, sous-dossier en local), dérivés
    à l'exécution : ce que le build ajoute à CORE (le paquet u8) y entre tout seul. */
 const COEUR=new Set(CORE.filter(u=>u!=='.'&&u!=='index.html').map(u=>new URL(u,self.location.href).pathname));
 const RACINE_SW=new URL('.',self.location.href).pathname;   // '/' en prod, '/dist/' ou '/alaq-vercel-static/' en local
 const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques sont vides
+/* islam : GÉNÉRÉ par outils/fabriquer-donnees-islam.mjs — début */
+"images-app-alaq/islam/frere-debout.webp?h=b98af1ee",
+"images-app-alaq/islam/frere-takbir.webp?h=dc2a3b35",
+"images-app-alaq/islam/frere-qiyam.webp?h=78b23c65",
+"images-app-alaq/islam/frere-ruku.webp?h=44bdc8b5",
+"images-app-alaq/islam/frere-sujud.webp?h=6fdb7bf6",
+"images-app-alaq/islam/frere-jalsa.webp?h=1aa2a8fe",
+"images-app-alaq/islam/frere-tashahhud.webp?h=e360ea71",
+"images-app-alaq/islam/frere-salam-droite.webp?h=9bf73b13",
+"images-app-alaq/islam/frere-salam-gauche.webp?h=97ee4305",
+"images-app-alaq/islam/soeur-debout.webp?h=a64a7cd9",
+"images-app-alaq/islam/soeur-takbir.webp?h=8a24f4c4",
+"images-app-alaq/islam/soeur-qiyam.webp?h=2c668467",
+"images-app-alaq/islam/soeur-ruku.webp?h=6d81e4d0",
+"images-app-alaq/islam/soeur-sujud.webp?h=ef86b5a3",
+"images-app-alaq/islam/soeur-jalsa.webp?h=a468d413",
+"images-app-alaq/islam/soeur-tashahhud.webp?h=aa9dc854",
+"images-app-alaq/islam/soeur-salam-droite.webp?h=540b9e46",
+"images-app-alaq/islam/soeur-salam-gauche.webp?h=e397395f",
+"images-app-alaq/islam/zakat.webp?h=9b0061d1",
+"images-app-alaq/islam/sawm.webp?h=174e1b68",
+"images-app-alaq/islam/ciel-dhuhr.webp?h=03c92a36",
+"images-app-alaq/islam/icone-aiguiere.webp?h=24902b57",
+"images-app-alaq/islam/ciel-fajr.webp?h=762c1e6d",
+"images-app-alaq/islam/ciel-asr.webp?h=23e5267b",
+"images-app-alaq/islam/ciel-maghrib.webp?h=737a7022",
+"images-app-alaq/islam/ciel-isha.webp?h=366c96d5",
+"images-app-alaq/islam/abl-mains.webp?h=1e34ba72",
+"images-app-alaq/islam/abl-bouche.webp?h=6a3703a7",
+"images-app-alaq/islam/abl-visage.webp?h=3c5aacc6",
+"images-app-alaq/islam/abl-bras.webp?h=f36a5934",
+"images-app-alaq/islam/abl-tete.webp?h=e454d364",
+"images-app-alaq/islam/abl-oreilles.webp?h=623b66d9",
+"images-app-alaq/islam/abl-pieds.webp?h=240679c6",
+/* islam : fin */
 /* douas : GÉNÉRÉ par outils/fabriquer-donnees-douas.mjs — début */
 "images-app-alaq/douas/reveil-480.webp?h=54385431",
 "images-app-alaq/douas/matin-480.webp?h=461d6f01",
