@@ -40,7 +40,12 @@ var PETITS=/^(la|le|les|de|des|du|un|une|à|au|aux|en|se|et|ou|dans|pour|qui|que
 function insec(s){ var w=String(s).split(' '), o=w[0]||''; for(var i=1;i<w.length;i++)o+=(PETITS.test(w[i-1])?'\u00A0':' ')+w[i]; return o; }
 /* l'arabe d'un texte : une proposition par bloc (coupée après ، ؛ ؟ . : ! et au retour à la ligne de la source) — une ligne ne se coupe
    qu'entre deux propositions, un verset tient sur sa ligne ; le texte reste lettre pour lettre celui des données (pas de lookbehind : un vieil iOS le refuse) */
-function propositions(p,ar){ p.replaceChildren(); var s=String(ar), re=/([\u060C\u061B\u061F.:!])(\s+)|\s*\n\s*/g, k=0, r;
+/* un petit mot (مِنْ، فِي، عَلَى، إِنَّ…, seul ou avec وَ / فَ) ne finit jamais une ligne : l'espace qui le suit devient insécable (Myriam, 06/12) */
+var PARTIC=/^[\u0648\u0641]?(?:\u0645\u0646|\u0641\u064A|\u0639\u0644\u0649|\u0627\u0644\u0649|\u0625\u0644\u0649|\u0639\u0646|\u0645\u0627|\u0644\u0627|\u064A\u0627|\u0627\u0646|\u0625\u0646|\u0623\u0646|\u0642\u062F|\u0644\u0645|\u0644\u0646|\u0627\u0630\u0627|\u0625\u0630\u0627|\u062B\u0645|\u0627\u0648|\u0623\u0648|\u0628\u0644|\u0645\u0639|\u0625\u0644\u0627|\u0627\u0644\u0627)$/;
+function coller(s){ var w=String(s).split(' '), o=w[0]||'';
+  for(var i=1;i<w.length;i++){ var a=w[i-1].split('\n').pop().replace(/[\u064B-\u065F\u0670\u0640]/g,''); o+=(PARTIC.test(a)&&w[i].charAt(0)!=='\n'?'\u00A0':' ')+w[i]; }
+  return o; }
+function propositions(p,ar){ p.replaceChildren(); var s=coller(ar), re=/([\u060C\u061B\u061F.:!])(\s+)|\s*\n\s*/g, k=0, r;
   function pose(x){ if(x)p.appendChild(el('span','pr',x)); }
   while((r=re.exec(s))){ pose(s.slice(k,r.index+(r[1]?1:0))); p.appendChild(document.createTextNode(r[1]?r[2]:r[0])); k=re.lastIndex; }
   pose(s.slice(k)); }
@@ -104,7 +109,8 @@ function finEcoute(){ var f=fois();
   F.tour=1; peindreRep();
   if(F.suite){ if(F.i<F.doua.textes.length-1){ diapo(F.i+1); jouer(); } else arreterSuite(); } }
 function fois(){ var f=texte().fois; return (F.suite&&f===0)?1:f; }        // « sans fin » s'écoute une fois dans la suite
-function lancerSuite(){ F.suite=true; peindreTout(); jouer(); }
+function derniere(){ return F.i>0&&F.i===F.doua.textes.length-1; }
+function lancerSuite(){ if(derniere())diapo(0); F.suite=true; peindreTout(); jouer(); }   // sur la dernière diapo, « Jouer tout » repart du début
 function arreterSuite(){ F.suite=false; SRC.attend=false; if(A)try{ A.pause(); }catch(e){} F.tour=1; peindreRep(); peindreTout(); peindreJeu(); }
 function erreur(){ if(A)try{ A.pause(); }catch(e){} E.err.textContent=fine(HORS.etat==='pret'?'Le son ne se charge pas.':'Le son ne se charge pas : vérifie ta connexion.'); E.err.hidden=false;
   F.suite=false; SRC.attend=false; peindreTout(); peindreJeu(); }
@@ -136,8 +142,8 @@ function monte(){
   var eF=el('div','dz-ecran dz-fiche'); E.fTete=tete('','retour',fermerFiche); eF.appendChild(E.fTete);
   var fs=el('div','dz-scroll'); E.fScroll=fs;
   E.fImg=el('img','dz-img'); E.fImg.alt=''; E.fTitre=el('h3','dz-titre'); E.fSous=el('p','dz-sous'); E.fAr=el('p','dz-ar'); E.fAr.lang='ar'; E.fAr.dir='rtl';
-  E.fPuces=el('div','dz-puces'); E.fFr=el('p','dz-fr'); E.fSrc=el('p','dz-src'); E.fNote=el('p','dz-note');
-  fs.append(E.fImg,E.fTitre,E.fSous,E.fAr,E.fPuces,E.fFr,E.fSrc,E.fNote); eF.appendChild(fs);
+  E.fPuces=el('div','dz-puces'); E.fFr=el('p','dz-fr'); E.fSrc=el('p','dz-src');
+  fs.append(E.fImg,E.fTitre,E.fSous,E.fAr,E.fPuces,E.fFr,E.fSrc); eF.appendChild(fs);
   var pied=el('div','dz-pied'), nav=el('div','dz-nav');
   E.bPrec=fl(P.g,'Invocation précédente',function(){ aller(F.i-1); });
   E.cpt=el('span','dz-cpt'); E.bSuiv=fl(P.d,'Invocation suivante',function(){ aller(F.i+1); });
@@ -199,6 +205,7 @@ function feuilleAvion(){ var c=[], p=HORS.total?Math.round(HORS.faits/HORS.total
 function feuilleTag(t){ var k=D.tags[t.tag]; if(!k)return; var c=[el('p',null,fine(k.sens))];
   if(t.div){ var p=el('p','doux'); mixte(p,fine(t.div.charAt(0).toUpperCase()+t.div.slice(1)+'.')); c.push(p); }
   ouvrirFeuille('tag',k.nom,c); }
+function feuilleNote(n){ var p=el('p'); mixte(p,fine(n.texte)); ouvrirFeuille('note',fine(n.titre),[p]); }
 
 /* ── la fiche ── */
 function ouvrirDoua(id){ var d=PAR[id]; if(!d)return; F.doua=d; F.suite=false; F.repeter=true; E.fTete._h.textContent=d.cat;
@@ -206,11 +213,12 @@ function ouvrirDoua(id){ var d=PAR[id]; if(!d)return; F.doua=d; F.suite=false; F
 function fermerFiche(){ couper(); decharger(); SRC.gen++; liberer(); F.doua=null; fermerFeuille(); montrer('liste'); }
 function diapo(k){ var d=F.doua, n=d.textes.length; F.i=Math.max(0,Math.min(n-1,k)); var t=d.textes[F.i];
   SRC.attend=false; decharger(); preparer();
-  E.fSous.hidden=!t.titre; E.fSous.textContent=insec(t.titre||''); propositions(E.fAr,t.ar); E.fAr.classList.toggle('court',t.ar.replace(/[^\u0621-\u064A]/g,'').length<=9); mixte(E.fFr,fine(t.fr));
-  E.fSrc.hidden=!t.src; E.fSrc.textContent=t.src?fine('Source : '+t.src):''; E.fNote.hidden=!t.note; if(t.note)mixte(E.fNote,fine(t.note));
+  E.fSous.hidden=!t.titre; E.fSous.textContent=insec(t.titre||''); propositions(E.fAr,t.ar); E.fAr.classList.toggle('court',t.ar.replace(/[^\u0621-\u064A]/g,'').length<=9); E.fFr.hidden=!t.fr; mixte(E.fFr,fine(t.fr));
+  E.fSrc.hidden=!t.src; E.fSrc.textContent=t.src?fine('Source : '+t.src):'';
   E.fPuces.replaceChildren();
   if(t.rep&&t.rep!=='1 fois'){ var r=el('span','dz-puce'); if(t.fois!==1||/\d/.test(t.rep.replace(/\b1 fois\b/,'')))r.appendChild(svg(P.boucle)); var s=el('span'); mixte(s,fine(t.rep)); r.appendChild(s); E.fPuces.appendChild(r); }
   if(t.tag&&D.tags[t.tag]){ var b=el('button','dz-puce tag-'+t.tag); b.textContent=D.tags[t.tag].nom; b.addEventListener('click',function(){ feuilleTag(t); }); E.fPuces.appendChild(b); }
+  if(t.note){ var nb=el('button','dz-puce dz-puce-note'); nb.textContent=fine(t.note.nom); nb.addEventListener('click',function(){ feuilleNote(t.note); }); E.fPuces.appendChild(nb); }
   E.fPuces.hidden=!E.fPuces.children.length;
   E.nav.hidden=n<2; E.bPrec.disabled=F.i===0; E.bSuiv.disabled=F.i===n-1;
   E.cpt.textContent=(F.i+1)+' / '+n;
@@ -229,7 +237,7 @@ function peindreRep(){ if(!F.doua)return; var f=texte().fois; E.bRep.hidden=f===
   lib.split('∞').forEach(function(m,k){ if(k)E.bRep.appendChild(el('span','inf','∞')); if(m)E.bRep.appendChild(document.createTextNode(m)); });
   E.bRep.setAttribute('aria-label',F.repeter?'Répéter '+(f===0?'sans fin':f+' fois')+' (touche pour une seule fois)':'Une seule fois (touche pour répéter)'); }
 function peindreTout(){ if(!F.doua)return; E.bTout.hidden=F.doua.textes.length<2; E.bTout.classList.toggle('actif',F.suite);
-  E.bTout.replaceChildren(svg(F.suite?P.stop:P.play),document.createTextNode(F.suite?'Arrêter':(F.i===0?'Jouer tout':'Jouer la suite'))); }
+  E.bTout.replaceChildren(svg(F.suite?P.stop:P.play),document.createTextNode(F.suite?'Arrêter':(F.i===0||derniere()?'Jouer tout':'Jouer la suite'))); }
 
 /* le clavier (ordinateur) : Échap referme la feuille, puis la fiche, puis les douas ; les flèches changent de diapo */
 function clavier(e){ if(!R||!R.classList.contains('on'))return;

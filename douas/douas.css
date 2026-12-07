@@ -9,6 +9,8 @@
 /* la bande du haut (iPhone, app installée) prend la couleur de l'en-tête ; sous le voile d'une feuille, elle s'assombrit avec lui */
 body:has(#douas.on){--haut:var(--panel2)}
 body:has(#douas.on .dz-voile:not([hidden])) #bandeHaut{background:color-mix(in srgb,var(--haut) 55%,#000)}
+/* en clair, le voile est celui du Coran (--voile-clair, app.css) : la bande = ce voile à 35 % posé sur --haut */
+html.clair body:has(#douas.on .dz-voile:not([hidden])) #bandeHaut{background:color-mix(in srgb,var(--haut) 65%,rgb(36,29,20))}
 
 #douas .dz-ecran{position:absolute;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
 #douas button{font-family:var(--ui);-webkit-tap-highlight-color:transparent}
@@ -90,9 +92,8 @@ html.clair #douas .tag-daif{color:#9b2f25;border-color:#e3a59d;background:#fbece
 html.clair #douas .tag-coran{color:#2c5a8f;border-color:#a3bfe0;background:#ebf1f9}
 html.clair #douas .tag-divergence{color:#94500f;border-color:#e5b88c;background:#fbf0e4}
 #douas .dz-fr{font-size:15.5px;line-height:1.55;font-weight:700;text-align:center;color:var(--cream);margin:0}
-#douas .dz-fr .ar,#douas .dz-feuille .ar,#douas .dz-note .ar{font-family:var(--ar);font-size:1.15em}
+#douas .dz-fr .ar,#douas .dz-feuille .ar{font-family:var(--ar);font-size:1.15em}
 #douas .dz-src{font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin:12px 0 0;line-height:1.45}
-#douas .dz-note{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center;margin:10px 0 0;line-height:1.5}
 
 /* le pied de la fiche : les diapos, puis le lecteur */
 #douas .dz-pied{flex:0 0 auto;background:var(--panel2);border-top:1px solid var(--line);padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -122,6 +123,7 @@ html.clair #douas .dz-err{color:#9b2f25}
 
 /* la feuille (le sens d'une étiquette, le mode avion), comme celles du Coran */
 #douas .dz-voile{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20}
+html.clair #douas .dz-voile{background:var(--voile-clair)}
 #douas .dz-feuille{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;z-index:21;background:var(--panel);border-top:1.5px solid var(--gold-d);
   border-radius:20px 20px 0 0;padding:14px 18px calc(26px + env(safe-area-inset-bottom,0px));font-size:14.5px;line-height:1.55;font-weight:700;box-sizing:border-box}
 #douas .dz-feuille h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:16px;font-weight:900;color:var(--gold2)}
@@ -139,8 +141,8 @@ html.clair #douas .dz-err{color:#9b2f25}
 #douas .dz-puce span{text-align:center}
 #douas .dz-puce .ar{line-height:1}
 #douas .dz-tout{min-width:10em;justify-content:center}
-#douas .dz-fr,#douas .dz-src,#douas .dz-note,#douas .dz-feuille p{text-wrap:pretty}
-#douas .dz-fr .ar,#douas .dz-note .ar,#douas .dz-feuille .ar,#douas .dz-puce .ar{display:inline-block;max-width:100%}
+#douas .dz-fr,#douas .dz-src,#douas .dz-feuille p{text-wrap:pretty}
+#douas .dz-fr .ar,#douas .dz-feuille .ar,#douas .dz-puce .ar{display:inline-block;max-width:100%}
 
 /* les zones de toucher à 44 px, sans changer le dessin validé (40 px) : une marge invisible */
 #douas .dz-fl,#douas .dz-tout,#douas .dz-rep,#douas button.dz-puce{position:relative}
@@ -153,7 +155,7 @@ html.gtexte #douas .dz-ar{font-size:33px}
 html.gtexte #douas .dz-ar.court{font-size:46px}
 html.gtexte #douas .dz-fr{font-size:18px}
 html.gtexte #douas .dz-titre{font-size:21px}
-html.gtexte #douas .dz-src,html.gtexte #douas .dz-note{font-size:14px}
+html.gtexte #douas .dz-src{font-size:14px}
 html.gtexte #douas .dz-carte b{font-size:15.5px}
 html.gtexte #douas .dz-ligne b{font-size:16.5px}
 html.gtexte #douas .dz-puce{font-size:15px}

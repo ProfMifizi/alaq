@@ -3088,7 +3088,8 @@ html.clair .cor-stop{background:#4E3210;color:#F2E9DA}
 .cor-memo-on .rv-ligne{display:none}   /* elle écrit le mot : elle le dévoilerait */
 /* les feuilles */
 .cor-voile{position:absolute;inset:0;background:rgba(8,6,4,.5);z-index:16;display:none}
-html.clair .cor-voile{background:rgba(36,29,20,.35)}
+html.clair{--voile-clair:rgba(36,29,20,.35)}   /* le voile d'une feuille en thème clair : le Coran et les douas (douas.css) */
+html.clair .cor-voile{background:var(--voile-clair)}
 .cor-feuille{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--panel);border-top:2px solid var(--gold-d);border-radius:22px 22px 0 0;z-index:17;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));display:none;max-height:86%;overflow-y:auto}
 .f-ecoute .cor-voile,.f-marques .cor-voile,.f-sourates .cor-voile,.f-qari .cor-voile,.f-copie .cor-voile,.f-partage .cor-voile,.f-ecriture .cor-voile,.f-code .cor-voile,.f-erreur .cor-voile{display:block}
 .f-ecoute .fe,.f-marques .fm,.f-sourates .fs,.f-qari .fq,.f-copie .fc,.f-partage .fp,.f-ecriture .fa,.f-code .fk,.f-erreur .fz{display:block}
