@@ -38,6 +38,13 @@
        l'or est la complémentaire du bleu, un bleu clair y vibre (1,08:1 de contraste). */
     --info:#5BA3C4;    /* le point, sur le fond brun — 5,7:1 */
     --info-d:#1E4658;  /* la bulle, sur le bouton doré — 3,9:1 */
+    /* LE SIGNE (lot 2, 07/12) : un bleu par FOND, jamais par thème — #12607F sur un fond clair (crème, blanc, or pâle), #86C8E8 sur un
+       fond foncé (le bleu des médaillons, R-63) ; #7AD9FF sur le vert de la pièce bien placée. Chaque SURFACE pose --hl/--info/--tach selon
+       son fond : les boîtes et les feuilles par le signe de leur boîte (posé sur #player), les surfaces claires par --signe-sur-clair, une pièce posée sur la page par
+       --signe-sur-page. Aucun module n'écrit ce bleu en dur (garde outils/verifier-couleur-signe.mjs). */
+    --signe-sur-clair:#12607F; --signe-sur-fonce:#86C8E8; --signe-sur-vert:#7AD9FF; --signe-sur-page:var(--signe-sur-fonce);
+    /* le ل muet de l'article (unité 8), gris marqué : 4,55:1 sur la crème comme sur le marron (Myriam, 07/12) */
+    --muet-sur-clair:#786655; --muet-sur-fonce:#B39E83;
     --lock:#5A504A;
     /* ⚠️ LA PILE --ui EST LA RÈGLE DYNAMIQUE DU CHANTIER DU 18/08 (« pourquoi c'est
        pas dynamique ? »), ET SON ORDRE EST MESURÉ, PAS DEVINÉ (simulateur iOS, 20/08).
@@ -324,7 +331,7 @@
   html.gtexte{--carte-h:85px;--carte-ar:46px}
   #islam,
   #douas,#player,#penModal{
-    --cle-fond:#F2E9DA;--cle-bord:#BFAE92;--cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:#12607F;--cle-doux:#6B5A48;--cle-appui:#E7DAC3;
+    --cle-fond:#F2E9DA;--cle-bord:#BFAE92;--cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:var(--signe-sur-clair);--cle-muet:var(--muet-sur-clair);--cle-doux:#6B5A48;--cle-appui:#E7DAC3;
     --cle-sel-fond:#E9A92E;--cle-sel-bord:#835305;--cle-sel-encre:#2B1B0A;   /* or ambré (Myriam, 28/11) : le jaune pâle ne se voyait pas */
     --cle-on-fond:#FBE9C0;--cle-on-bord:#B5751F;--cle-on-lueur:rgba(181,117,31,.5);
     --cle-ok-fond:#DFF0E5;--cle-ok-bord:#37905C;--cle-ok-encre:#124A2E;
@@ -332,7 +339,7 @@
     --cle-eteint:.55}
   html.clair #islam,
   html.clair #douas,html.clair #player,html.clair #penModal{
-    --cle-fond:#4E3210;--cle-bord:#7A5A30;--cle-encre:#F2E9DA;--cle-ar:#F0C46A;--cle-icone:#F0C46A;--cle-signe:#86C8E8;--cle-doux:#D8C9AE;--cle-appui:#5E3E16;
+    --cle-fond:#4E3210;--cle-bord:#7A5A30;--cle-encre:#F2E9DA;--cle-ar:#F0C46A;--cle-icone:#F0C46A;--cle-signe:var(--signe-sur-fonce);--cle-muet:var(--muet-sur-fonce);--cle-doux:#D8C9AE;--cle-appui:#5E3E16;
     --cle-sel-fond:#E9A92E;--cle-sel-bord:#835305;--cle-sel-encre:#2B1B0A;
     --cle-on-fond:#4E3210;--cle-on-bord:#BA7A1F;--cle-on-lueur:rgba(186,122,31,.55);
     --cle-ok-fond:#21362B;--cle-ok-bord:#389466;--cle-ok-encre:#A8E6C7;
@@ -356,7 +363,7 @@
   /* ── TOUTES LES BOÎTES À TOUCHER, dans tous les exercices (Myriam, 26/11) : crème en sombre, marron foncé en clair ; choisie jaune, juste verte,
      fausse rouge. Les jetons de couleur sont redéfinis DANS la boîte : le texte des modules suit sans être réécrit un par un. Une famille neuve
      de boîtes s'ajoute à cette liste (outils/inventaire-boites.mjs les relève). */
-  #player #p-body :is(.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button){--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
+  #player #p-body :is(.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button){--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--hl:var(--cle-signe);--muet:var(--cle-muet);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
     background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre)}
   #player #p-body :is(.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button) .ar{color:var(--cle-ar)}
   #player #p-body :is(.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button) small{color:var(--cle-doux)}
@@ -831,8 +838,8 @@
   .fuserow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
   /* carrés de lettres et ronds de prolongation en crème, en sombre (Myriam, 27/11) ; couleurs écrites en clair : la copie qu'on glisse
      (.drag-clone) vit hors de #player, là où les jetons --cle-* n'existent pas */
-  html:not(.clair) :is(.mimC,.dm-target,.da-cell){background:#F2E9DA;border-color:#BFAE92;color:#3A2410;--tach:#12607F}
-  html:not(.clair) :is(.fchip,.dm-tile,.da-tile){background:#F2E9DA;border-color:#BFAE92;color:#3A2410;--gold:#3A2410;--tach:#12607F;--info:#12607F;
+  html:not(.clair) :is(.mimC,.dm-target,.da-cell){background:#F2E9DA;border-color:#BFAE92;color:#3A2410;--tach:var(--signe-sur-clair)}
+  html:not(.clair) :is(.fchip,.dm-tile,.da-tile){background:#F2E9DA;border-color:#BFAE92;color:#3A2410;--gold:#3A2410;--tach:var(--signe-sur-clair);--info:var(--signe-sur-clair);
     box-shadow:inset -4px -6px 10px rgba(154,90,11,.18),inset 4px 5px 8px rgba(255,255,255,.7),2px 2px 0 var(--filet-c,rgba(208,135,13,.7))}
   html:not(.clair) .drag-clone:is(.fchip,.dm-tile,.da-tile){box-shadow:0 12px 26px rgba(0,0,0,.45)}
   html:not(.clair) :is(.dm-tile,.da-tile).drag{border-color:#D0870D}
@@ -2365,9 +2372,9 @@ html.clair{
   --muted:#63543F;
   --green:#1F6B45; --green-d:#145233; --green-bg:#DCEFE3;
   --coral:#B3411F; --coral-d:#8C3117; --coral-bg:#FAE2DA;
-  --info:#12607F; --info-d:#D6EAF3;
+  --info:var(--signe-sur-clair); --info-d:#D6EAF3; --signe-sur-page:var(--signe-sur-clair);
   --lock:#8E8071;
-  --tach:#12607F;       /* 17/08 : le bleu de la tachkīl, version claire (le `--info` du mode
+  --tach:var(--signe-sur-clair);       /* 17/08 : le bleu de la tachkīl, version claire (le `--info` du mode
                            clair) — 6,93:1 sur blanc, MESURÉ. Remplace le rouge #A8300B. */
   --ar:'Noto Naskh Arabic',serif;
   /* tokens NEUFS, créés pour ce thème (les 154 règles en dur s'y branchent) */
@@ -3242,7 +3249,7 @@ html.clair .ghub .gc-va{color:#F0C46A}
 @media (max-height:720px){#player.on #p-body .tapset.compact .ts-card .ar{font-size:34px}}
 
 /* 2 · les deux boîtes restées sombres du disque 1 et 2 passent en crème */
-#player.on #p-body .learn,#player.on #p-body .srcL{--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
+#player.on #p-body .learn,#player.on #p-body .srcL{--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--hl:var(--cle-signe);--muet:var(--cle-muet);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
   background:var(--cle-fond);border:2px solid var(--cle-bord);color:var(--cle-encre)}
 #player.on #p-body .srcL{border-color:#D0870D;color:var(--enc)}
 #player.on #p-body .learn .ar-tap{color:var(--enc)}
@@ -3298,7 +3305,7 @@ html.clair #player.on #p-body .ae-carte.verso:not(.ok,.bad,.sel,.miss){backgroun
 #player.on #p-body :is(.dm-tile,.da-tile,.dm-target,.da-cell){color:var(--enc)}
 html.clair #player.on #p-body :is(.dm-tile,.da-tile,.dm-target,.da-cell){--enc:#8A4A00}
 /* les mots et signes à saisir restés sombres : crème, comme les autres */
-#player.on #p-body :is(.sigchip,.clh-jeton,.asp-jeton,.chk-disque,.ga-mot[role=button],.lnc-projectile,.d4-projectile){--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
+#player.on #p-body :is(.sigchip,.clh-jeton,.asp-jeton,.chk-disque,.ga-mot[role=button],.lnc-projectile,.d4-projectile){--cream:var(--cle-encre);--muted:var(--cle-doux);--gold:var(--cle-icone);--gold2:var(--cle-icone);--tach:var(--cle-signe);--info:var(--cle-signe);--hl:var(--cle-signe);--muet:var(--cle-muet);--line:var(--cle-bord);--panel:var(--cle-fond);--panel2:var(--cle-appui);
   background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre)}
 #player.on #p-body :is(.clh-jeton,.chk-disque).pose{background:var(--cle-appui)}
 #player.on #p-body .ga-mot.juste{background:var(--cle-ok-fond);border-color:var(--cle-ok-bord);color:var(--cle-ok-encre)}
@@ -3430,7 +3437,7 @@ html.clair #player .aide-mot{background:#F0C46A !important;box-shadow:0 0 0 3px 
 #player .scb-nomtrou,#player .scb-nom.pose{min-width:78px;text-align:center}   /* la place et le prénom posé : la même largeur */
 /* une fin colorée ou un rôle de grammaire : la même teinte, éclaircie et franche (4,5:1 au moins sur ce vert). !important : le thème
    clair redéfinit les rôles. */
-#player :is(.clh-pose,.scb-depot.plein,.scb-nom.pose,.fa-slot.ok:not(#faSaisie),.cna-slot.ok) :is(.hl,.hkm,.hkc){color:#7AD9FF !important}
+#player :is(.clh-pose,.scb-depot.plein,.scb-nom.pose,.fa-slot.ok:not(#faSaisie),.cna-slot.ok) :is(.hl,.hkm,.hkc){color:var(--signe-sur-vert) !important}
 #player #p-body :is(.scb-depot.plein,.scb-nom.pose,.fa-slot.ok:not(#faSaisie),.cna-slot.ok){
   --role-mnt:#6FD6FF !important;--role-nat:#FFA8D6 !important;--role-pr:#B6F255 !important;--role-ind:#C6BCFF !important;--role-conj:#FFB85C !important}
 #player #p-body :is(.scb-depot.plein,.fa-slot.ok:not(#faSaisie),.cna-slot.ok) .hl2{color:#B6F255 !important}
@@ -3488,7 +3495,7 @@ html.clair #player.on #p-body .readbox.reveal .rc{color:#C2AA84}
 #player.on #p-body .chf-rangee :is(.spk,svg){color:var(--cle-icone)}
 #player.on #p-body .chf-rangee .chf-mot.miss{color:var(--cle-ko-encre)}
 /* le mot trouvé : la pastille des lettres ; son harf garde sa couleur (4,9:1 sur l'or pâle, 4,7:1 sur l'or brun du clair) */
-#player.on #p-body .chf-rangee .chf-mot[data-fait="1"]{background:#F6D58A;box-shadow:inset 0 -3px 0 #D0870D;border-radius:10px;color:#2B1B0A;--hl:#12607F;--info:#12607F}
+#player.on #p-body .chf-rangee .chf-mot[data-fait="1"]{background:#F6D58A;box-shadow:inset 0 -3px 0 #D0870D;border-radius:10px;color:#2B1B0A;--hl:var(--signe-sur-clair);--info:var(--signe-sur-clair)}
 #player.on #p-body .u8mushaf .vrs{margin:0 2px 8px 0;padding:0 6px;min-height:0;display:flex;flex-wrap:wrap;align-items:center;
   justify-content:center;column-gap:4px;position:relative}
 #player.on #p-body .u8mushaf .vmot,html.clair #player.on #p-body .u8mushaf .vmot{color:var(--cle-encre)}
@@ -3501,6 +3508,7 @@ html.clair #player.on #p-body .readbox.reveal .rc{color:#C2AA84}
 /* les places où déposer : l'empreinte dorée (vide ou en attente seulement) */
 #player.on #p-body :is(.cna-slot,.scb-nomtrou,.scb-depot,.scb-trou,.fa-slot,.chk-trou,.asp-trou,.ga-place,.ae-zone,.clh-pose:empty,.fourc,.grp,
   .trc-col,.panier,.odb-zone,.ext-zone,.col):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+  --hl:var(--signe-sur-page);--info:var(--signe-sur-page);--tach:var(--signe-sur-page);
   background:var(--empreinte-f) !important;border:1.5px solid var(--empreinte-b) !important;border-radius:14px;box-shadow:none}
 /* en attente (armée, visée, la prochaine) : le bord or vif */
 #player.on #p-body :is(.cna-slot,.scb-nomtrou,.scb-depot,.scb-trou,.fa-slot,.chk-trou,.asp-trou,.ga-place,.ae-zone,.fourc,.trc-col,.odb-zone,
@@ -3522,9 +3530,9 @@ body > :is(.drag-clone,.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-f
 /* le fantôme EST la pièce prise : il garde sa couleur. Il vit dans <body>, hors des jetons --cle-* : couleurs écrites en clair
    (les objets dessinés .glc/.gls n'ont pas de boîte ; .drag-clone a sa règle plus haut) */
 html:not(.clair) body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome){
-  background:#F2E9DA;color:#3A2410;--cream:#3A2410;--muted:#6B5A48;--gold:#9A5A0B;--gold2:#9A5A0B;--tach:#12607F;--info:#12607F}
+  background:#F2E9DA;color:#3A2410;--cream:#3A2410;--muted:#6B5A48;--gold:#9A5A0B;--gold2:#9A5A0B;--tach:var(--signe-sur-clair);--info:var(--signe-sur-clair)}
 html.clair body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome){
-  background:#4E3210;color:#F2E9DA;--cream:#F2E9DA;--muted:#D8C9AE;--gold:#F0C46A;--gold2:#F0C46A;--tach:#86C8E8;--info:#86C8E8}
+  background:#4E3210;color:#F2E9DA;--cream:#F2E9DA;--muted:#D8C9AE;--gold:#F0C46A;--gold2:#F0C46A;--tach:var(--signe-sur-fonce);--info:var(--signe-sur-fonce)}
 html:not(.clair) body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome) :is(.ar,.mc){color:#3A2410}
 html.clair body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome) :is(.ar,.mc){color:#F0C46A}
 /* « garder le doigt » : les places plus écartées dès le départ (Myriam, 27/11 et 03/12) */
@@ -3592,7 +3600,7 @@ html.clair #player.on #p-body .lvp-flip.flipped{--role:var(--rd)}
 #player.on #p-body :is(.scb-expr,.scb-z).hl,#player.on #p-body .scb-expr :is(.hl,.hl .motw,.mc .hl){color:var(--cle-signe)}
 /* un mot doré ou choisi garde son fond pâle : son encre reste foncée dans les deux thèmes */
 #player.on #p-body :is(.scb-w.trouve,.scb-w.sel) .scb-wa{color:#3A2410}
-#player.on #p-body :is(.scb-w.trouve,.scb-w.sel) :is(.hl,.scb-z.hl){color:#12607F}
+#player.on #p-body :is(.scb-w.trouve,.scb-w.sel) :is(.hl,.scb-z.hl){color:var(--signe-sur-clair)}
 /* une étiquette (unité 11) : le contour or ne prend aucune place, le doré du mot trouvé remplit toute l'étiquette (Myriam, 01/11) */
 #player.on #p-body .scb-passages.cases .scb-case{border:0;box-shadow:inset 0 0 0 2px #D0870D}
 /* la lecture suivie : un mot pas encore lu reste estompé, mais lisible sur la feuille (3,4:1 en sombre, 4:1 en clair) */
@@ -3608,12 +3616,13 @@ html.clair #player.on #p-body :is(.scb-bulle,.scb-expr,.lnc-boite,.ae-phrase,.sc
 html.clair #player.on #p-body .scb-bulle .scb-trou:not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
   background:#F6D58A !important;border-color:#D0870D !important;color:#3A2410}
 html.clair #player.on #p-body .scb-cart .scb-expr{--voile:rgba(255,255,255,.55);--cle-fond:#F2E9DA;--feuille:linear-gradient(180deg,var(--voile),rgba(255,255,255,0) 46%) var(--cle-fond);
-  --cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:#12607F;--cle-doux:#6B5A48;--hl:#12607F;--info:#12607F;
+  --cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:var(--signe-sur-clair);--cle-muet:var(--muet-sur-clair);--cle-doux:#6B5A48;--hl:var(--signe-sur-clair);--info:var(--signe-sur-clair);
   --role-mnt:#12607F;--role-nat:#8E2A63;--role-pr:#3D7A12;--role-ind:#4338CA;--role-conj:#B45309;--role-fleche:#7B3FA0}
 
 /* une lettre dans un mot : le feuillet, et la pastille qui couvre la lettre ET ses harakat ; les liaisons restent entières */
 #player.on #p-body :is(.verse.spot,.tz-ligne,.tz-duo,.phz-mot,.lm-ligne,.letrow){border:1.5px solid var(--cle-bord);border-radius:16px;
-  background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c);color:var(--cle-encre);isolation:isolate}
+  background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c);color:var(--cle-encre);isolation:isolate;
+  --hl:var(--cle-signe);--info:var(--cle-signe);--tach:var(--cle-signe);--muet:var(--cle-muet)}
 /* les marges verticales hors du :is() commun : .verse.spot (deux classes) y donnerait sa force à toutes les feuilles */
 #player.on #p-body .verse.spot{padding-top:10px;padding-bottom:10px}
 #player.on #p-body :is(.tz-ligne,.tz-duo,.phz-mot,.lm-ligne,.letrow){width:100%;box-sizing:border-box;text-align:center;justify-content:center;padding:10px 8px}
@@ -3627,6 +3636,20 @@ html.clair #player.on #p-body .verse.spot .vl{color:var(--cle-encre);position:re
 /* la pastille dorée, lettre noire, dans les DEUX thèmes (Myriam, 03/12) ; elle monte au-dessus de la lettre pour couvrir ses harakat et le petit alif suscrit */
 #player.on #p-body :is(.verse.spot .vl.hit,:is(.tz-ligne,.tz-duo) .tz-let.trouve,.lm-ligne .lm-u.trouve)::before{content:"";position:absolute;z-index:-1;left:-4px;right:-4px;top:-20%;bottom:8%;
   border-radius:14px;background:#F6D58A;box-shadow:inset 0 -3px 0 #D0870D}
+/* LE SIGNE sur une surface CLAIRE posée dans une boîte, dans les deux thèmes (lot 2, 07/12) : la pastille dorée, le mot trouvé ou choisi, la
+   paire dorée, la place dorée du verset. Encre brune et bleu « sur clair » : en clair, la boîte marron autour leur donnait son encre crème
+   (1,0:1, le mot disparaissait). Un mot NOMMÉ (_roles.js, .r-mnt…) garde sa couleur de rôle, remise à sa valeur « sur clair » ; une case
+   qui porte ses lettres sans .mc (le سْمِ de بِسْمِ) prend l'encre sur la case même. */
+#player.on #p-body :is(.verse.spot .vl.hit,:is(.tz-ligne,.tz-duo) .tz-let.trouve,.lm-ligne .lm-u.trouve,.chf-rangee .chf-mot[data-fait="1"],
+  .scb-w.trouve .scb-wa,.scb-w.sel .scb-wa,.scb-w.paire .scb-wa,.scb-z.paire,.scb-passages.verset .scb-z.r-dore){
+  --cle-encre:#3A2410;--cle-signe:var(--signe-sur-clair);--hl:var(--signe-sur-clair);--info:var(--signe-sur-clair);--tach:var(--signe-sur-clair);
+  --role-mnt:#12607F;--role-nat:#8E2A63;--role-pr:#3D7A12;--role-ind:#4338CA;--role-conj:#B45309;--role-fleche:#7B3FA0}
+#player.on #p-body :is(.scb-w.trouve .scb-wa,.scb-w.sel .scb-wa,.scb-w.paire .scb-wa,.scb-z.paire,.scb-passages.verset .scb-z.r-dore):not(.r-mnt,.r-nat,.r-pr,.r-ind,.r-conj){color:var(--cle-encre)}
+/* le disque derrière une kasra (scene-bulle.js, lanceur-mots.js) : sur un fond clair, un bleu pâle OPAQUE, la kasra s'y lit (5,3:1) ; sur le
+   marron (la boîte du lanceur en clair), le voile du module, et la kasra suit la boîte : un disque pâle y effaçait la lettre crème qui
+   le traverse (1,1:1). Le disque blanc de la paire et le violet de la kasra d'Allah gardent leur règle. */
+html:not(.clair) #player.on #p-body,#player.on #p-body :is(.scb-w.trouve,.scb-w.sel){--kasra-disque:color-mix(in srgb,var(--signe-sur-clair) 18%,#fff)}
+#player.on #p-body .lnc-boite{--hl:var(--cle-signe);--info:var(--cle-signe)}
 /* le mot de l'unité 8 partage sa rangée avec l'objectif : la feuille prend la place qui reste, jamais plus (débordait de 5 px à 390) */
 #player.on #p-body .suwrap > .letrow{width:auto;flex:1 1 0;min-width:0}
 
