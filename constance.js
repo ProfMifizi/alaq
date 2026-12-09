@@ -426,7 +426,7 @@ function validerJour(){
      (journal : constance.js · le filet de la série) */
   if(S.lastDay&&S.lastDay!==y){
     var _gJ=Math.max(0,daysGap(S.lastDay,t)-1);
-    if(_gJ>0){ S.pendingMiss=Math.max(S.pendingMiss||0,_gJ); S._streakAvantMiss=S.streak; }
+    if(_gJ>0){ S.pendingMiss=Math.max(S.pendingMiss||0,_gJ); S._streakAvantMiss=S.streak; S._casseJour=t; }
   }
   S.streak=(S.lastDay===y)?S.streak+1:1; S.lastDay=t; noterSerieMax();
   feteJourPending=true;                       // l'écran « 7 épis » se montrera à la fin de l'exercice
@@ -458,14 +458,14 @@ function bumpConstance(kind){
   save();
 }
 /* Ghufrān غفران : gel de série activé par l’élève (2/mois, jamais à vendre) */
-const GHUF_MAX_JOURS=2; // au-delà, aucun rattrapage : c'est la régularité qui est récompensée
+const GHUF_MAX_JOURS=2; // un Ghufrān par jour manqué, deux jours au plus ; au-delà, aucun rattrapage (Myriam, 09/12)
 function maybeGhufranPrompt(){
   if(!(S.pendingMiss>0)) return;
   if(document.getElementById('ghufModal')) return;
   var m=document.createElement('div'); m.className='finish on'; m.id='ghufModal';
-  /* Un Ghufrān couvre UNE absence entière (1 ou 2 jours), 2 par mois ; au-delà, la série repart à zéro.
+  /* Un Ghufrān par jour manqué (2 jours : 2 Ghufrān), 2 par mois ; 3 jours, ou pas assez de Ghufrān : la série repart à zéro.
      L’écran qui propose un Ghufrān : un titre et des boutons, pas de texte (la définition vit dans Progrès). */
-  var perdu = S.pendingMiss>GHUF_MAX_JOURS || (S.ghufLeft||0)<1;
+  var perdu = S.pendingMiss>GHUF_MAX_JOURS || (S.ghufLeft||0)<S.pendingMiss;
   if(perdu){
     /* Le rang perdu est annoncé avant le bouton, et calculé ici, avant acceptMiss() : après, l'ancien
        rang n'est plus lisible. Trois cas, trois phrases vraies : on redescend, on garde son rang de
@@ -490,7 +490,7 @@ function maybeGhufranPrompt(){
   m.innerHTML='<div style="max-width:340px;width:100%;margin:0 auto;text-align:center;position:relative">'+
     icoEcran('ecran-ghufran','width:104px;height:auto;margin:0 auto')+
     '<h2 style="margin:6px 0 18px">Tu as manqu\u00e9 '+S.pendingMiss+' jour'+(S.pendingMiss>1?'s':'')+'</h2>'+
-    '<button class="cbtn" onclick="useGhufran()">Utiliser un Ghufr\u0101n</button>'+
+    '<button class="cbtn" onclick="useGhufran()">Utiliser '+(S.pendingMiss>1?S.pendingMiss:'un')+' Ghufr\u0101n</button>'+
     '<button class="cbtn" style="background:var(--panel2);color:var(--cream);border:1px solid var(--line);margin-top:8px" onclick="acceptMiss()">Non, j\u2019assume</button>'+
     '</div>';
   document.body.appendChild(m);
@@ -504,23 +504,30 @@ function showGhufranInfo(){
     icoEcran('ecran-ghufran','width:92px;height:auto;margin:0 auto')+
     '<h2 style="margin:6px 0 8px">Le Ghufr\u0101n <span class="arw" style="font-size:22px">\u063a\u0641\u0631\u0627\u0646</span></h2>'+
     '<p class="succ-desc" style="margin:0 0 10px">Une absence pardonn\u00e9e : ta s\u00e9rie continue comme si tu \u00e9tais venue.</p>'+
-    '<p class="succ-desc" style="margin:0 auto;width:fit-content;text-align:left">\u2022 2 par mois<br>\u2022 pour une absence de 1 ou 2 jours<br>\u2022 au-del\u00e0, la s\u00e9rie repart \u00e0 z\u00e9ro</p>'+
+    '<p class="succ-desc" style="margin:0 auto;width:fit-content;text-align:left">\u2022 un par jour manqu\u00e9<br>\u2022 2 par mois<br>\u2022 '+(GHUF_MAX_JOURS+1)+' jours manqu\u00e9s : la s\u00e9rie repart \u00e0 z\u00e9ro</p>'+
     '<p style="color:var(--muted);font-size:12px;font-style:italic;margin:12px 0 0">C\u2019est la r\u00e9gularit\u00e9 qui est r\u00e9compens\u00e9e.</p>'+
     '</div>';
   m.classList.add('on');
 }
 function closeGhufran(){ var m=document.getElementById('ghufModal'); if(m)m.remove(); }
 function _progVisible(){ var v=document.getElementById('view-prog'); return v && v.offsetParent!==null; }
+/* validerJour a-t-il déjà cassé la série pour CETTE absence ? Vrai dès qu'un jour a été validé depuis la casse (_casseJour),
+   même si le Ghufrān n'est accepté que le lendemain ; un état sans marque ne compte que la leçon du jour (vieil état). */
+function _casseEnCours(){
+  if(typeof S._streakAvantMiss!=='number'||!S.lastDay)return false;
+  return S._casseJour ? S.lastDay>=S._casseJour : S.lastDay===today();
+}
 function useGhufran(){
   var m=S.pendingMiss||0; if(m<=0){ closeGhufran(); return; }
-  if(m>GHUF_MAX_JOURS||(S.ghufLeft||0)<1){ acceptMiss(); return; }  // le plafond est une RÈGLE, pas un affichage
-  S.ghufLeft-=1;               // UN Ghufrān pardonne UNE absence entière
+  if(m>GHUF_MAX_JOURS||(S.ghufLeft||0)<m){ acceptMiss(); return; }  // le plafond est une RÈGLE, pas un affichage
+  S.ghufLeft-=m;               // un Ghufrān par jour manqué
   S.pendingMiss=0;
-  /* Deux moments pour ce clic : ① avant toute leçon du jour, le pont par hier suffit ;
-     ② après une leçon du jour (validerJour a déjà remis la série à 1), on restaure depuis S._streakAvantMiss.
-     (journal : constance.js · Ghufrān rendu après coup) */
-  if(S.lastDay===today()){ S.streak=(S._streakAvantMiss||0)+1; delete S._streakAvantMiss; }
+  /* Deux moments pour ce clic : ① avant toute leçon depuis l'absence, le pont par hier suffit ;
+     ② après (validerJour a remis la série à 1, le jour même OU la veille) : la série mise de côté + les jours validés depuis.
+     (journal : constance.js · Ghufrān rendu après coup · le Ghufrān du lendemain) */
+  if(_casseEnCours()) S.streak=S._streakAvantMiss+Math.max(1,S.streak||0);
   else S.lastDay=yesterday();       // pont : la série continue comme si elle était venue
+  delete S._streakAvantMiss; delete S._casseJour;
   noterSerieMax(); save(); closeGhufran();
   toast('Ghufr\u0101n utilis\u00e9 — '+(S.ghufLeft||0)+' restant'+((S.ghufLeft||0)>1?'s':'')+' ce mois');
   try{refreshStats();}catch(e){}
@@ -545,7 +552,8 @@ function acceptMiss(){
   var r=retrogradation();
   noterSerieMax();   // le record est écrit AVANT que l'absence remette l'épi à zéro
   S.consScore=Math.max(0,r.score);
-  S.streak=(S.lastDay===today())?1:0; S.pendingMiss=0; delete S._streakAvantMiss;   // la leçon du jour compte déjà
+  /* les jours validés depuis l'absence comptent déjà (la leçon du jour, ou celle de la veille si l'élève tranche le lendemain) */
+  S.streak=_casseEnCours()?Math.max(1,S.streak||0):((S.lastDay===today())?1:0); S.pendingMiss=0; delete S._streakAvantMiss; delete S._casseJour;
   /* L'absence est TRANCHÉE : un pont jusqu'à hier, comme useGhufran, mais série à 0. Sans lui, la leçon du jour revoyait
      le même trou depuis lastDay : second Ghufrān, seconde rétrogradation (journal : constance.js · le Ghufrān redemandé après la leçon) */
   if(S.lastDay&&S.lastDay!==today())S.lastDay=yesterday();

@@ -227,9 +227,10 @@ function renderProg(){
         return '<div class="ecu-cell'+(pris?'':' lk')+'">'+ecussonHTML(SR.ar,58)+'<span>'+escHTML(SR.nom)+'</span></div>';
      }).join('')+'</div>'+
      '<div class="sgrid">'+
-     BADGES.map(function(b){var got=!!(S.badges&&S.badges[b[0]]);
+     BADGES.map(function(b,k){var got=!!(S.badges&&S.badges[b[0]]);
        return '<button class="scell'+(got?'':' locked')+'" onclick="showSucces(\''+b[0]+'\')" aria-label="'+b[2].replace(/"/g,'')+'">'+
               '<img src="badges/'+b[0]+'.png" onerror="this.onerror=null;this.src=\'badges/ecusson-vierge.png\'">'+
+              (got?'<span class="scell-reflet" style="--d:'+(k%8)*0.15+'s;-webkit-mask-image:url(badges/'+b[0]+'.png);mask-image:url(badges/'+b[0]+'.png)" aria-hidden="true"></span>':'')+
               '</button>';}).join('')+
      '</div></div>';
   /* tout en bas : supprimer son compte (Myriam, 29/11). « Se déconnecter » vit dans le menu Plus. */

@@ -779,6 +779,16 @@ html.gtexte #lmObjetNeuf .lmz-neuve-img{zoom:.82}      /* la pièce garde sa tai
   .lmz-eclats,.lmz-fin::after{display:none}
 }
 
+/* LE PROFIL (Myriam, 09/12) : ses cases sont crème en sombre, brunes en clair (les jetons --cle-* d'app.css, posés sur #view-prog) ; les Ghufrān du mois en deux colombes */
+#view-prog :is(.lm7-champ,.lm7-ligne,.lm7-tuile){background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre)}
+#view-prog :is(.lm7-lib,.lm7-val.vide){color:var(--cle-doux)}
+#view-prog .lm7-val{color:var(--cle-encre)}
+#view-prog .lm7-champ .lm7-ic{color:var(--cle-icone)}
+.lm7-gh{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;margin:0 0 14px;padding:10px 14px;border:1px solid var(--cle-bord);border-radius:13px;background:var(--cle-fond);color:var(--cle-encre);font:inherit;cursor:pointer}
+.lm7-gh-lib{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cle-doux)}
+.lm7-gh-j{width:34px;height:34px;object-fit:contain}
+.lm7-gh-j.off{opacity:.45;filter:grayscale(1)}
+.lm7-gh:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 /* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
 #lmFilm .lm-masc{position:absolute;left:50%;top:84%;width:calc(var(--s,.34) * 52%);transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;z-index:2;pointer-events:none}
 #lmFilm .lm-masc svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
