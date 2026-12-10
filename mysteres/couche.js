@@ -713,7 +713,7 @@ const _rp = window.renderProg;
 window.renderProg = function(){
   if(P.page){ rendrePage(); return; }
   _rp.apply(this, arguments);
-  try{ profilB(); }catch(e){ console.error('LM renderProg', e); }
+  try{ profilB(); ajusterPuzzle(); }catch(e){ console.error('LM renderProg', e); }
 };
 const _st = window.showTab;
 window.showTab = function(name, sub){
@@ -734,9 +734,35 @@ function ouvrir(page, depuis){
   if(P.depuis !== 'prog' && !dansLeProfil){ const bp = D.getElementById('bn-plus'); if(bp) bp.classList.remove('active'); const b = D.getElementById('bn-'+P.depuis); if(b) b.classList.add('active'); }
 }
 function retour(){ P.page = null; showTab(P.depuis || 'prog'); }
+/* le plateau : la plus grande largeur (4:5) qui tient entre son haut et ce qui le suit (« Continuer mon unité »), au-dessus du menu du bas ; jamais plus large que sa colonne */
+function ajusterPuzzle(){
+  const p = D.querySelector('#view-prog .lmz-plateau-w'); if(!p || p.offsetParent === null) return;
+  const c = p.parentElement.querySelector(':scope > .lmz-casier');
+  if(c) c.style.justifyContent = c.scrollWidth > c.clientWidth + 1 ? 'flex-start' : 'center';      // centré s'il tient, sinon la rangée part du bord (le reste glisse)
+  const nav = D.getElementById('botnav'), rn = nav ? nav.getBoundingClientRect() : null, bas = (rn && rn.height ? rn.top : innerHeight) + scrollY;
+  let apres = 0; for(let e = p.nextElementSibling; e; e = e.nextElementSibling) apres += e.getBoundingClientRect().height + 10;
+  const rp = p.getBoundingClientRect(), z = p.offsetWidth ? rp.width / p.offsetWidth : 1;           // z : le zoom des grands caractères
+  const l = Math.max(200, Math.min(p.parentElement.getBoundingClientRect().width, (bas - 10 - apres - (rp.top + scrollY)) * .8));
+  p.style.width = (l / z) + 'px';
+}
+window.addEventListener('resize', ajusterPuzzle);
+/* une pièce posée (ou reposée) : la rangée garde où le doigt l'avait fait glisser, et les pièces qui suivent glissent vers la gauche boucher le trou */
+function glisserCasier(sx, avant){
+  const c = D.querySelector('#view-prog .lmz-casier'); if(!c) return;
+  c.scrollLeft = sx;
+  if(!avant.size || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  c.querySelectorAll('.lmz-piece[data-i]').forEach(b => {
+    const x0 = avant.get(b.dataset.i), dx = x0 === undefined ? 0 : x0 - b.getBoundingClientRect().left; if(Math.abs(dx) < 1) return;
+    b.style.transition = 'none'; b.style.translate = dx + 'px 0'; void b.offsetWidth;
+    b.style.transition = 'translate .35s ease'; b.style.translate = '0px 0px';
+    setTimeout(() => { b.style.transition = ''; b.style.translate = ''; }, 400);
+  });
+}
 function rerendre(){
   const y = window.scrollY, f = !pop && D.activeElement && D.activeElement.getAttribute ? D.activeElement.getAttribute('data-lm') : null;
-  window.renderProg(); window.scrollTo(0, y);
+  const c0 = D.querySelector('#view-prog .lmz-casier'), sx = c0 ? c0.scrollLeft : 0, avant = new Map();
+  if(c0) c0.querySelectorAll('.lmz-piece[data-i]').forEach(b => avant.set(b.dataset.i, b.getBoundingClientRect().left));
+  window.renderProg(); window.scrollTo(0, y); glisserCasier(sx, avant);
   if(f){ const n = Array.from(D.querySelectorAll('[data-lm]')).find(x => x.getAttribute('data-lm') === f); if(n) try{ n.focus({preventScroll:true}); }catch(x){} }
 }
 

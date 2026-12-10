@@ -792,3 +792,9 @@ html.gtexte #lmObjetNeuf .lmz-neuve-img{zoom:.82}      /* la pièce garde sa tai
 /* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
 #lmFilm .lm-masc{position:absolute;left:50%;top:84%;width:calc(var(--s,.34) * 52%);transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;z-index:2;pointer-events:none}
 #lmFilm .lm-masc svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+/* LE PUZZLE TIENT DANS L'ÉCRAN (Myriam, 10/12, préview _apercu-puzzle-ecran-v28, variante 1) : les pièces sur UNE rangée qui glisse sous le doigt,
+   le plateau prend la hauteur qui reste au-dessus de « Continuer mon unité » et du menu (ajusterPuzzle, couche.js) ; une pièce posée, les suivantes se resserrent */
+#view-prog .lmz-casier{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;--pzk:.115px!important;scrollbar-width:none;overscroll-behavior-x:contain}
+#view-prog .lmz-casier::-webkit-scrollbar{display:none}
+#view-prog .lmz-casier>:is(.lmz-saut,.lmz-piece-trou){display:none}
+#view-prog .lmz-casier>.lmz-piece{flex:0 0 auto;touch-action:pan-x}
