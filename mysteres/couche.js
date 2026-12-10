@@ -2,7 +2,7 @@
    Elle ENVELOPPE les vraies fonctions de rendu (renderHome, renderIslam, renderProg, showTab, setBanner) et ajoute ses écrans : les neuf indices d'une unité, la scène à compléter, l'histoire, la collection,
    le Profil en trois volets avec la carte joueuse, le disque qui change de tenue et d'arrière-plan. Script classique chargé À LA DEMANDE par mysteres-chargeur.js (chez tout le monde).
    ÉTAT : ce qui se garde vit dans S.louma (créé au premier besoin, jamais dans DEF : doReset ne recharge pas la page), l'état d'écran vit ici. L'attribution des indices est DÉRIVÉE des disques faits
-   (S.done) : objet k de l'unité u = disque k ; les unités 1 (« Le visiteur de la nuit ») et 2 (« La coupe de lait ») ont leur histoire, les autres montrent leurs neuf carrés vides et « Mystère à venir ». LA BOUTIQUE EST OUVERTE : l'achat se fait chez le SERVEUR (acheter_diya), jamais sur le téléphone. */
+   (S.done) : la leçon k de l'unité u donne une pièce du puzzle de SON histoire ; une histoire par unité (histoire n = unité n, 09/12 : DV5_HIST), une unité sans histoire montre ses neuf carrés vides et « Mystère à venir ». LA BOUTIQUE EST OUVERTE : l'achat se fait chez le SERVEUR (acheter_diya), jamais sur le téléphone. */
 (function(){
 'use strict';
 if(window.LM) return;
@@ -14,10 +14,11 @@ const NB = 9;
 /* l'état : ce qui se garde vit dans S.louma (réparé à chaque lecture), l'état d'écran dans UI, les choix de Myriam du 24/11 dans FIXE */
 const UI = {page:null, onglet:'carte', depuis:'prog', vue:null};
 const FIXE = {bandeau:'integre', filmAr:18, filmPos:'haut', coins:'epi', valo:3, retouches:true, nom:'Diya'};
-const DEFAUT = () => ({poses:{}, vus:{}, collectees:{}, habillage:'classique', possedes:['classique'], fondsPoss:['nuit'], fondCarte:'uni', fondProfil:'uni', coulCarte:'', coulProfil:'', recitBonus:false, frSous:true});
+const DEFAUT = () => ({ordre:DV5_ORDRE, acquises:{}, poses2:{}, vus2:{}, collectees2:{}, habillage:'classique', possedes:['classique'], fondsPoss:['nuit'], fondCarte:'uni', fondProfil:'uni', coulCarte:'', coulProfil:'', recitBonus:false, frSous:true});
 function L(){
   const s = window.S; if(!s.louma || typeof s.louma !== 'object' || Array.isArray(s.louma)) s.louma = DEFAUT();
   const l = s.louma, d = DEFAUT();
+  DV5_MIGRER(l, u => Array.from({length:NB}, (_, k) => !!(s.done || {})[dkey(u, k)]));       // le nouvel ordre des histoires (09/12) : avant toute réparation, à chaque lecture (idempotent)
   for(const k in d){ if(l[k] == null || typeof l[k] !== typeof d[k] || Array.isArray(l[k]) !== Array.isArray(d[k])) l[k] = d[k]; }
   if(l.possedes.indexOf('classique') < 0) l.possedes.unshift('classique');
   if(l.fondsPoss.indexOf('nuit') < 0) l.fondsPoss.unshift('nuit');
@@ -29,8 +30,8 @@ function L(){
 }
 const mailCompte = () => { try{ return (CLOUD && CLOUD.user && CLOUD.user.email) || ''; }catch(e){ return ''; } };
 const P = new Proxy({}, {
-  get(_, k){ if(k in UI) return UI[k]; if(k in FIXE) return FIXE[k]; if(k === 'graines') return window.S.graines || 0; if(k === 'mail') return mailCompte(); return L()[k]; },
-  set(_, k, v){ if(k in UI){ UI[k] = v; return true; } if(k in FIXE || k === 'mail') return true; if(k === 'graines'){ window.S.graines = v; return true; } L()[k] = v; return true; }
+  get(_, k){ if(k in UI) return UI[k]; if(k in FIXE) return FIXE[k]; if(k === 'graines') return window.S.graines || 0; if(k === 'mail') return mailCompte(); return L()[DV5_CHAMPS[k] || k]; },      // P.poses lit poses2 : le nouvel ordre (09/12)
+  set(_, k, v){ if(k in UI){ UI[k] = v; return true; } if(k in FIXE || k === 'mail') return true; if(k === 'graines'){ window.S.graines = v; return true; } L()[DV5_CHAMPS[k] || k] = v; return true; }
 });
 /* les arrière-plans (Boutique) — possédés, celui de la carte et celui du disque ; « uni » (crème en mode sombre, marron foncé en mode clair) est le défaut des DEUX */
 const fondConnu = id => !!CARTE.fondDeBoutique(id);
@@ -53,14 +54,19 @@ const OBJ = [
   {id:'bulle',    nom:'La bulle de protection'},
   {id:'sandales', nom:'Les sandales et le turban'}
 ];
-/* ——— v20 (29/11) : chaque unité a SON mystère (ses neuf objets, son décor, ses emplacements, sa couverture). La bulle en deux couches n'existe que dans le premier. ——— */
-const M2 = window.DV5_M2 || null;
-const SCENES = { 0: {obj: OBJ, base: DV.base, positions: DV.positions, emplacements: DV.emplacements, couverture: 'couverture-v3', bulle: 7, lieu: 'la cour de nuit'} };
-if(M2) SCENES[1] = {obj: M2.objets, base: M2.base, positions: M2.positions, emplacements: M2.emplacements, couverture: 'couverture', bulle: -1, lieu: M2.lieu};
-/* v21 (30/11) : le mystère n° 3, rattaché à l'unité 3 */
-const M3 = window.DV5_M3 || null;
-if(M3) SCENES[2] = {obj: M3.objets, base: M3.base, positions: M3.positions, emplacements: M3.emplacements, couverture: 'couverture', bulle: -1, lieu: M3.lieu};
-const SC = u => SCENES[u] || SCENES[0];
+/* ——— une histoire par unité (histoire n = unité n, 09/12) : DV5_HIST[u] (u = l'indice de l'unité, 0 = unité 1) porte son récit et son identifiant PERMANENT `id`
+   (le nom de ses fichiers : puzzle-<id>, recit-<id>, mystere-<id>-mNN), la graine du mélange de ses pièces et l'encre de son titre : une histoire qui change d'unité
+   garde son visage. La bulle en deux couches n'existe que dans le visiteur de la nuit. ——— */
+const HIST = window.DV5_HIST || {};
+const SCENES = {}, RECIT = {}, ENCRES = {};
+Object.keys(HIST).forEach(k => {
+  const h = HIST[k], u = +k; RECIT[u] = h.recit; ENCRES[u] = h.encre;
+  SCENES[u] = h.visiteur ? {obj: OBJ, base: DV.base, positions: DV.positions, emplacements: DV.emplacements, couverture: 'couverture-v3', bulle: 7, lieu: 'la cour de nuit'}
+                         : {obj: h.objets, base: h.base, positions: h.positions, emplacements: h.emplacements, couverture: 'couverture', bulle: -1, lieu: h.lieu};
+});
+const U_VISITEUR = +(Object.keys(HIST).find(k => HIST[k].visiteur) || 0);
+const GRAINE = u => HIST[u] ? HIST[u].graine : u;
+const SC = u => SCENES[u] || SCENES[U_VISITEUR];
 const objDe = (u, i) => SC(u).obj[i];
 const objSrc = (u, i) => SC(u).base + (i === SC(u).bulle ? 'bulle-icone' : objDe(u, i).id) + '.webp';
 const objImg = (u, i) => '<img src="'+objSrc(u, i)+'" alt="">';
@@ -69,12 +75,8 @@ const IMG_VENIR = () => 'images-app-alaq/mysteres/indices/venir-v2.webp';
 const venirHTML = u => '<div class="lm-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><img class="lm-venir-img" src="'+IMG_VENIR()+'" alt=""></div>';
 CARTE.cfg.objBase = DV.base; CARTE.cfg.policesBase = 'polices/'; CARTE.cfg.images = IMG_CARTE; CARTE.cfg.cssUrl = 'mysteres/carte.css';       // la carte vit ici dans l'app : ses images et ses polices ont d'autres adresses que dans sa préview
 
-/* ——— le récit : des DIAPOS (une image, l'arabe du hadith, sa traduction), coupées ENTRE deux phrases du hadith ; les images retouchées (ombre plus petite, porte en arche) sont les par défaut ——— */
-const RECIT = { 0: DV.recit };
-if(M2) RECIT[1] = M2.recit;
-if(M3) RECIT[2] = M3.recit;
-const IMAGES_RECIT = () => 'images-app-alaq/mysteres/recit-1/';
-const imagesDe = u => u === 0 ? IMAGES_RECIT() : RECIT[u].base_images;
+/* ——— le récit : des DIAPOS (une image, l'arabe du hadith, sa traduction), coupées ENTRE deux phrases du hadith ; chaque histoire dit où vivent ses images ——— */
+const imagesDe = u => RECIT[u].base_images;
 const DUREE_DIAPO = d => d.voix ? Math.round(d.voix.duree * 1000) + 1400 : 4500 + d.ar.length * 28;     // avec la voix : sa durée + 1,4 s de souffle ; sans : le temps de lire (6 à 9 s)
 /* la voix de Sara : une prise = une clé de SONS (son.js) ; rien n'est assemblé à la lecture. Une diapo peut avoir PLUSIEURS parties, sur le même élément audio :
    la 16 = Sara, le verset d'al-Ḥuṣarī STREAMÉ (jamais copié : son adresse est dans la donnée, coupé à `de` + `duree`), Sara. Les horaires des cases sont sur la ligne du temps de la diapo entière. */
@@ -166,7 +168,7 @@ const typo = t => String(t).replace(/\bal-/g, 'al\u2011').replace(/n° /g, 'n°\
 
 /* ——— v22 (02/12) : le PUZZLE — les neuf indices deviennent neuf pièces (3 × 3) de la couverture ; mêmes formes pour toutes les histoires, ordre mélangé (fixe pour une histoire) ——— */
 const IMG_PUZZLE = 'images-app-alaq/mysteres/puzzle/';
-const puzzleSrc = u => IMG_PUZZLE + 'puzzle-' + (RECIT[u] ? u + 1 : 1) + '.webp';
+const puzzleSrc = u => IMG_PUZZLE + 'puzzle-' + (HIST[u] ? HIST[u].id : HIST[U_VISITEUR].id) + '.webp';
 const PZ_W = 1080, PZ_H = 1350, PZ_CW = 360, PZ_CH = 450, PZ_S = 360, PZ_T = 0.1, PZ_K_CASIER = 0.13, PZ_MARGE_G = 112;
 /* le hasard est FIXE (une graine) : les formes ne changent jamais d'un appareil à l'autre ni d'une histoire à l'autre */
 function pzAlea(a){ return function(){ let t = a += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -216,7 +218,7 @@ const NOMS_PLACES = ['en haut à gauche', 'en haut au milieu', 'en haut à droit
 const ORDRES = {};
 function ordre(u){
   if(ORDRES[u]) return ORDRES[u];
-  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = pzAlea(9001 + 131 * u);
+  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = pzAlea(9001 + 131 * GRAINE(u));
   for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
   return (ORDRES[u] = a);
 }
@@ -226,7 +228,7 @@ const poseesPieces = u => { const o = ordre(u), pk = poses(u), r = Array(NB).fil
 const CASES = {};
 function cases(u){
   if(CASES[u]) return CASES[u];
-  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = pzAlea(5003 + 977 * u);
+  const a = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = pzAlea(5003 + 977 * GRAINE(u));
   for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
   return (CASES[u] = a);
 }
@@ -273,8 +275,7 @@ function casier(u){
   const k = rangees.map(x => 'calc((100cqw - '+(x.length * 16 - 6)+'px) / '+x.reduce((s, q) => s + PZ_BOITES[o[q]].w, 0)+')').join(',');
   return '<div class="lmz-casier'+(vide ? ' lmz-casier-vide" aria-hidden="true"' : '" role="group" aria-label="Les pièces à placer"')+' style="--pzk:min('+PZ_K_CASIER+'px,'+k+')'+(casierHaut > 0 ? ';min-height:'+casierHaut+'px' : '')+'">'+places.map((k, i) => (i === par ? '<span class="lmz-saut" aria-hidden="true"></span>' : '')+(liste.indexOf(k) < 0 ? '<span class="lmz-piece-trou" aria-hidden="true">'+pieceSVG(u, o[k], 'casier')+'</span>' : '<button class="lmz-piece" data-lm="choisir:'+k+'" data-i="'+k+'" aria-pressed="'+(sel === k)+'" aria-label="Une pièce à placer : elle va '+NOMS_PLACES[o[k]]+'" style="--rot:'+pzRot(o[k])+'deg">'+pieceSVG(u, o[k], 'casier')+'</button>')).join('')+'</div>';
 }
-/* le titre est COMPOSÉ (jamais dans l'image) : il se traduira ; son encre suit le ciel de chaque couverture */
-const ENCRES = {0:'clair', 1:'sombre', 2:'sombre'};
+/* le titre est COMPOSÉ (jamais dans l'image) : il se traduira ; son encre suit le ciel de chaque couverture (ENCRES, plus haut : DV5_HIST) */
 /* un petit mot (article, préposition, « Abū ») reste avec le mot qui le suit : jamais « de la » seul en fin de ligne ; sans lookbehind (iOS < 16.4) */
 const COURTS = new Set(['la','le','les','un','une','des','du','de','à','au','aux','et','abū','abu','umm','ibn','a','y','sa','son','ses','ma','mon','mes','ta','ton','tes','ce','ces','ne']);
 const colleMots = t => String(t).split(' ').map((m, i, a) => m + (i === a.length - 1 ? '' : COURTS.has(m.toLowerCase().replace(/^[dl]['’]/, '')) ? '\u00a0' : ' ')).join('');
@@ -339,7 +340,7 @@ const masc = (W, portrait) => diya(tenue(), W, portrait);
 /* ——— l'état dérivé ——— */
 const poses = u => (P.poses[u] = P.poses[u] || Array(NB).fill(false));
 const vus = u => (P.vus[u] = P.vus[u] || Array(NB).fill(false));
-const rec = u => RECIT[u] ? Array.from({length:NB}, (_, k) => !!S.done[dkey(u, k)]) : Array(NB).fill(false);      // v16 : une unité SANS histoire n'a aucun indice (les neuf objets sont ceux du mystère n° 1, pas les siens)
+const rec = u => RECIT[u] ? Array.from({length:NB}, (_, k) => !!S.done[dkey(u, k)] || !!(P.acquises[u] || [])[k]) : Array(NB).fill(false);      // v16 : une unité SANS histoire n'a aucun indice (les neuf objets sont ceux du mystère n° 1, pas les siens)
 const cnt = a => a.filter(Boolean).length;
 function uniteCourante(){ let der = 0; for(let u=0; u<UNITS.length; u++){ if(!UNITS[u].ready) continue; der = u; if(!unitValidated(u)) return u; } return der; }
 function unitesAvecObjets(){ const r = []; for(let u=0; u<UNITS.length; u++) if(UNITS[u].ready && RECIT[u] && cnt(rec(u)) > 0) r.push(u); return r; }
@@ -1292,6 +1293,7 @@ function onglet(){
 }
 const LMAPI = {
   env,
+  U_VISITEUR,
   enAttente(){ return dus().length; },
   etat(){ const u = uniteCourante(); return {unite:UNITS[u].no, recoltes:cnt(rec(u)), poses:cnt(poses(u)), graines:P.graines, cartes:nCartes(), tenue:tenue(), ecran:onglet(), page:P.page, onglet:P.onglet}; },
   reglerFilm,
@@ -1299,13 +1301,13 @@ const LMAPI = {
   rafraichir(){ appliquerPortes(); const t = onglet(); if(t === 'Apprendre') showTab('home'); else if(t === 'Islam') showTab('islam'); else if(t === 'Profil') window.renderProg(); },
   aller(tab, page, depuis){ if(page){ ouvrir(page, depuis || 'prog'); } else { P.page = null; showTab(tab); } },
   scenePresqueComplete(){
-    for(let k = 0; k < NB; k++) S.done[dkey(0, k)] = true;
-    P.poses[0] = Array(NB).fill(false).map((_, i) => i < 8); P.vus[0] = Array(NB).fill(true); P.collectees[0] = false;
+    const u = U_VISITEUR; for(let k = 0; k < NB; k++) S.done[dkey(u, k)] = true;
+    P.poses[u] = Array(NB).fill(false).map((_, i) => i < 8); P.vus[u] = Array(NB).fill(true); P.collectees[u] = false;
     try{ saveLocal(); }catch(e){}
-    ouvrir('indices', 'home'); P.vue = 0; rerendre();
+    ouvrir('indices', 'home'); P.vue = u; rerendre();
   },
   eleveExistante(){
-    S.done = {}; for(let k = 0; k < NB; k++) S.done[dkey(0, k)] = true; for(let k = 0; k < 3; k++) S.done[dkey(1, k)] = true;
+    S.done = {}; for(let k = 0; k < NB; k++) S.done[dkey(U_VISITEUR, k)] = true; for(let k = 0; k < 3; k++) S.done[dkey(U_VISITEUR + 1, k)] = true;
     P.poses = {}; P.vus = {}; P.collectees = {}; P.recitBonus = false; P.vue = null;
     try{ saveLocal(); }catch(e){}
     P.page = null; try{ _homeFocusPending = true; }catch(e){} showTab('home');      // comme l'app à l'ouverture : l'accueil se recentre sur le disque courant
