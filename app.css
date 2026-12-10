@@ -321,14 +321,18 @@
         servent encore le film : celles-ci passent par-dessus, grâce à l'ID de #p-body.
         PORTÉE : les cartes du lecteur seulement (#p-body > .opts) — pas le film (#film), ni l'histoire du disque 6 (.opts imbriqué dans .d6-feuille), dont les
         mises en page sont validées. (journal : app.css · les cartes crème, 25/11) */
-  /* Trois paliers de hauteur d'écran (mesuré sur 170 QCM des unités 1, 4 et 7 : la 3ᵉ carte doit rester visible avant la réponse, règle du 1/11) :
-     ≥ 721 px (les trois téléphones de Myriam) 104 px et 56 px · ≤ 720 px (375×667 : 43 px cachés à 104) 88 px et 46 px · ≤ 640 px (320×568 : 10 px cachés à 72) 68 px et 36 px.
-     À chaque palier le mot le plus haut garde de l'air : 6 px à 104, 5,7 px à 88, 3,6 px à 68. Grands caractères : 85 px et 46 px (le zoom 1,22 par-dessus : l'arabe
-     y est plus gros qu'avant) ; la 3ᵉ carte y peut être cachée sur un petit écran (dette écrite dans previews/_verif_cartes_colonne.html). */
-  :root{--carte-h:104px;--carte-ar:56px}
-  @media (max-height:720px){:root{--carte-h:88px;--carte-ar:46px}}
+  /* Avant le 08/12 : trois paliers 104 / 88 / 68 px (journal : app.css · les cartes crème, 25/11). */
+  /* ⓪ UNE SEULE CARTE DE QCM (Myriam, 08/12, préview _apercu-qcm-une-carte-v2) : « 80 px partout, l'arabe à 42 px » — deux lignes tiennent dans 80 px ;
+     la plus haute de la question donne sa hauteur aux autres (trois lignes : toutes à ≈105 px), et quand la place manque elles rapetissent ENSEMBLE.
+     La règle vaut pour TOUTES les familles de cartes de QCM du lecteur (la liste est celle de src/player/cartes-egales.js, qui mesure et pose
+     --carte-egale et, s'il faut rapetisser, --carte-h sur le parent de la question). !important : les feuilles des exercices posent des hauteurs fixes.
+     ≤ 640 px de haut (320×568) : 68 px et 36 px. */
+  :root{--carte-h:80px;--carte-ar:42px}
   @media (max-height:640px){:root{--carte-h:68px;--carte-ar:36px}}
-  html.gtexte{--carte-h:85px;--carte-ar:46px}
+  html #player :is(#p-body > .opts > .opt,#p-body .lsr-choix .hz,#p-body .sg-choix .hz,#p-body .qzopt,#p-body .checrit,#p-body .chcard,#p-body .chspk,
+    #p-body .asm2-choix:not(:has(img)),#p-body .qrg-rep,#p-body .scr-candidat,#p-body .tra-prop,#p-body .fa-tuile,#p-body .ga-rep,
+    #p-body .scb-choix:not(.glisse) .scb-carte,#p-body .vfj-b,#p-body .vfb,#p-body .apf-carte){
+    box-sizing:border-box!important;min-height:max(var(--carte-h),var(--carte-egale,0px))!important;height:auto!important;max-height:none!important}
   #view-prog,
   #islam,
   #douas,#player,#penModal{
@@ -352,8 +356,8 @@
   #p-body > .opts > .opt:not(.fopt).on:not(.ok):not(.bad){background:var(--cle-on-fond);border-color:var(--cle-on-bord);box-shadow:2px 2px 0 var(--filet-c),0 0 16px var(--cle-on-lueur)}
   #p-body > .opts > .opt:not(.fopt).sel:not(.ok):not(.bad){background:var(--cle-sel-fond);border-color:var(--cle-sel-bord);box-shadow:inset 0 0 0 2px var(--cle-sel-bord),2px 2px 0 var(--filet-c)}
   #p-body > .opts > .opt:not(.fopt).sel.on:not(.ok):not(.bad){box-shadow:inset 0 0 0 2px var(--cle-sel-bord),2px 2px 0 var(--filet-c),0 0 16px var(--cle-on-lueur)}
-  /* quatre sens en français passés en colonne : cartes basses, sinon la colonne ne tient pas et un mot reste seul sur sa ligne */
-  #p-body > .opts.sens4.colonne > .opt{min-height:62px}
+  /* quatre sens en français passés en colonne : deux-cartes.js pose --sens4-h quand la colonne doit rapetisser pour tenir (jamais sous 56 px) */
+  #p-body > .opts.sens4.colonne.serree{--carte-h:var(--sens4-h)}
   /* le tracé en grands caractères : les boutons démo / recommencer restent au-dessus du pied */
   html.gtexte #p-body #traceMsg{margin-top:0}
   html.gtexte #p-body .tico{margin-top:-8px}
@@ -3663,6 +3667,22 @@ html:not(.clair) #player.on #p-body,#player.on #p-body :is(.scb-w.trouve,.scb-w.
 #player.on #p-body :is(.pzm-piece,.pz){--hl:var(--cle-signe);--info:var(--cle-signe);--tach:var(--cle-signe)}
 #player.on #p-body :is(.pzm-piece,.pz){filter:drop-shadow(2px 2px 0 rgba(208,135,13,.7))}
 @media (prefers-reduced-motion:reduce){#player.on #p-body .hkcirc.lit .sign{animation:none}}
+/* ═══ LE VRAI OU FAUX A UNE APPARENCE PARTOUT (Myriam, 08/12, préview _apercu-qcm-une-carte-v2 : « Les boutons de couleur, partout ») ═══
+   ✓ vert, ✗ rouge, comme .vfb (Réviser) et .vfj-b (unité 12) ; l'unité 10 (OUI / NON) porte .vf-oui / .vf-non et la carte entière prend la couleur.
+   En dernier, sous #player.on : il passe devant la crème des boîtes (« habillage C »). La lueur de l'aide garde la main (!important). */
+#player.on #p-body :is(.vf-oui:not(.asm2-vf),.asm2-choix:has(.vf-oui)){background:var(--green,#6FB08A);border-color:transparent;box-shadow:2px 2px 0 var(--green-d,#558B6E)}
+#player.on #p-body :is(.vf-non:not(.asm2-vf),.asm2-choix:has(.vf-non)){background:var(--coral,#E07A5F);border-color:transparent;box-shadow:2px 2px 0 var(--coral-d,#BC5B43)}
+#player.on #p-body :is(.vf-oui,.asm2-vf.vf-oui,.vf-oui *){color:#1b2620}
+#player.on #p-body :is(.vf-non,.asm2-vf.vf-non,.vf-non *){color:#2a1712}
+html.clair #player.on #p-body :is(.vf-oui,.vf-non,.vf-oui *,.vf-non *){color:var(--on-gold,#FFF8EA)}
+#player.on #p-body .asm2-choix.efface:is(:has(.vf-oui),:has(.vf-non)){opacity:.4}
+#player.on #p-body .asm2-choix.efface .asm2-vf:is(.vf-oui,.vf-non){opacity:1}
+/* le badge ✓ OUI / ✗ NON de l'unité 10 (asm2) n'est que du texte dans la carte colorée : ni fond ni ombre à lui */
+#player.on #p-body .asm2-vf:is(.vf-oui,.vf-non){background:none;box-shadow:none;border:0}
+/* le verdict reste lisible sur la couleur : un anneau vert autour de la juste, corail autour de la fausse, l'autre s'estompe */
+#player.on #p-body :is(.tra-prop.ok,.asm2-choix.ok):is(.vf-oui,.vf-non,:has(.vf-oui),:has(.vf-non)){outline:3px solid var(--green,#6FB08A);outline-offset:3px}
+#player.on #p-body :is(.tra-prop.bad-shk,.asm2-choix.bad):is(.vf-oui,.vf-non,:has(.vf-oui),:has(.vf-non)){outline:3px solid var(--coral,#E07A5F);outline-offset:3px}
+#player.on #p-body .tra-prop.gele:not(.ok):is(.vf-oui,.vf-non){opacity:.4}
 
 /* LE PROFIL (Myriam, 09/12) : en sombre, les cartes Succès et Mon compte sont crème ; en clair comme en sombre, chaque succès est une case marron,
    l'icône d'un succès gagné est vive et un reflet y passe de temps en temps (automatique : aucune autorisation de mouvement demandée), celle d'un succès à gagner crème grisée */
