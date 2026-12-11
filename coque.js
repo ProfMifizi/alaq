@@ -226,7 +226,7 @@ window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche qu
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-11T15:30';
+const BUILD_DATE='2026-12-11T15:20';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -581,23 +581,3 @@ if(location.hash==='#connexion'){
   /* vitrine.js a pris l'arrivée en charge : le cadre du site (mode vitrine), #bienvenue=<charge> ou #retour */
   _voileAttendu=true;
 } else if(!S.onboarded&&localStorage.getItem('alaq_cnx')!=='1'){ _voileAttendu=true; setTimeout(function(){try{onbStart();}catch(e){}},120); } // 1er lancement : parcours de bienvenue (déconnectée sur un appareil déjà servi : la page de connexion s'ouvre à la place, comptes.js · verrouConnexion)
-
-/* ⛔ PRÉVIEW DU LOT 1 SEULEMENT — à RETIRER avant la mise en ligne : l'adresse …#essai-lam ouvre directement l'écran « Touche ce qui
-   ne se prononce pas » (unité 12, disque 3, écran 4), pour que Myriam le teste sans passer les écrans d'avant. */
-(function(){
-  function essaiLam(){
-    if(location.hash!=='#essai-lam')return;
-    var n=0;
-    (function tente(){
-      if(typeof window.startDisque!=='function'||typeof window.renderStep!=='function'||!window.__alaqU12){ if(n++<150)setTimeout(tente,100); return; }
-      try{
-        history.replaceState(null,'',location.pathname+location.search);
-        document.querySelectorAll('.onb.on').forEach(function(x){ x.classList.remove('on'); });
-        startDisque(11,2,true);
-        setTimeout(function(){ qi=3; renderStep(); },300);
-      }catch(e){}
-    })();
-  }
-  window.addEventListener('load',function(){ setTimeout(essaiLam,1200); });
-  window.addEventListener('hashchange',essaiLam);
-})();
