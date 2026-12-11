@@ -581,3 +581,23 @@ if(location.hash==='#connexion'){
   /* vitrine.js a pris l'arrivée en charge : le cadre du site (mode vitrine), #bienvenue=<charge> ou #retour */
   _voileAttendu=true;
 } else if(!S.onboarded&&localStorage.getItem('alaq_cnx')!=='1'){ _voileAttendu=true; setTimeout(function(){try{onbStart();}catch(e){}},120); } // 1er lancement : parcours de bienvenue (déconnectée sur un appareil déjà servi : la page de connexion s'ouvre à la place, comptes.js · verrouConnexion)
+
+/* ⛔ PRÉVIEW DU LOT 1 SEULEMENT — à RETIRER avant la mise en ligne : l'adresse …#essai-lam ouvre directement l'écran « Touche ce qui
+   ne se prononce pas » (unité 12, disque 3, écran 4), pour que Myriam le teste sans passer les écrans d'avant. */
+(function(){
+  function essaiLam(){
+    if(location.hash!=='#essai-lam')return;
+    var n=0;
+    (function tente(){
+      if(typeof window.startDisque!=='function'||typeof window.renderStep!=='function'||!window.__alaqU12){ if(n++<150)setTimeout(tente,100); return; }
+      try{
+        history.replaceState(null,'',location.pathname+location.search);
+        document.querySelectorAll('.onb.on').forEach(function(x){ x.classList.remove('on'); });
+        startDisque(11,2,true);
+        setTimeout(function(){ qi=3; renderStep(); },300);
+      }catch(e){}
+    })();
+  }
+  window.addEventListener('load',function(){ setTimeout(essaiLam,1200); });
+  window.addEventListener('hashchange',essaiLam);
+})();
