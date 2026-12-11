@@ -3427,23 +3427,19 @@ html.clair .ts-grande .ar{color:#F0C46A}
 #player .aide-mot{background:#FBE3AE !important;box-shadow:0 0 0 2px #AC6F0C !important;color:#2B1B0A !important;border-radius:6px;
   transition:background .35s,box-shadow .35s}
 html.clair #player .aide-mot{background:#F0C46A !important;box-shadow:0 0 0 3px #D0870D !important;color:#2B1B0A !important}
-/* LE VERSET DES LETTRES MUETTES (unité 12, « Touche ce qui ne se prononce pas ») : la lettre à toucher devient de l'OR QUI BRILLE, jamais
-   surlignée (Myriam, 11/12 : « rendre les lettres lumineuses comme de l'or qui brille ») — la lettre elle-même est remplie d'un dégradé d'or
-   où passe un reflet ; ni fond, ni anneau, ni halo flou (sur iPhone, le halo d'une lettre se découpait en rectangles). Vaut pour les deux
-   aides de l'écran : deux touchers ratés, et la bonne réponse à 10 s. Sans background-clip:text, la lettre reste simplement dorée. */
+/* LE VERSET DES LETTRES MUETTES (unité 12, « Touche ce qui ne se prononce pas ») : plus aucune lettre SURLIGNÉE, ni la trouvée (sa pastille
+   jaune s'efface) ni celle que montre l'aide (Myriam, 11/12) — la lettre elle-même prend la couleur dorée de l'app : fixe quand elle est
+   trouvée, qui brille en battant quand l'aide la montre (deux touchers ratés, bonne réponse à 10 s). Aucun halo flou : sur iPhone il se
+   découpait en rectangles autour des lettres. Or #B87508 sur la feuille crème (3,1:1, texte large), or clair sur la feuille marron du clair. */
+#player.on #p-body .lm-ligne .lm-u.trouve::before{content:none !important;display:none !important}
+#player.on #p-body .lm-ligne .lm-u.trouve{color:#B87508 !important;text-shadow:none !important}
+html.clair #player.on #p-body .lm-ligne .lm-u.trouve{color:#FFC23D !important}
+/* ⚠️ la couleur de .aide-mot est en !important, qu'une animation ne peut pas battre : la lettre bat par -webkit-text-fill-color */
 #player .lm-ligne .lm-u.aide-mot,html.clair #player .lm-ligne .lm-u.aide-mot{background:none !important;box-shadow:none !important;border-radius:0;
-  color:#9A5A0B !important;text-shadow:none !important}
-html.clair #player .lm-ligne .lm-u.aide-mot{color:#FFC23D !important}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-#player .lm-ligne .lm-u.aide-mot,html.clair #player .lm-ligne .lm-u.aide-mot{
-  background:linear-gradient(100deg,#7A4500 0%,#B87508 22%,#E9A52E 36%,#FFF1BE 46%,#F4C04A 54%,#B87508 70%,#7A4500 100%) !important;
-  background-size:260% 100% !important;-webkit-background-clip:text !important;background-clip:text !important;
-  -webkit-text-fill-color:transparent;color:transparent !important;animation:lm-or 1.8s linear infinite}
-html.clair #player .lm-ligne .lm-u.aide-mot{
-  background:linear-gradient(100deg,#D99A1E 0%,#F2B33A 25%,#FFD873 38%,#FFFBE8 47%,#FFD873 56%,#F2B33A 72%,#D99A1E 100%) !important;
-  background-size:260% 100% !important;-webkit-background-clip:text !important;background-clip:text !important}
-}
-@keyframes lm-or{0%{background-position:100% 0}100%{background-position:0% 0}}
+  text-shadow:none !important;color:#B87508 !important;-webkit-text-fill-color:#B87508;animation:lm-brille 1.1s ease-in-out infinite}
+html.clair #player .lm-ligne .lm-u.aide-mot{color:#FFC23D !important;-webkit-text-fill-color:#FFC23D;animation-name:lm-brille-clair}
+@keyframes lm-brille{0%,100%{-webkit-text-fill-color:#9A5A0B}50%{-webkit-text-fill-color:#EDAA30}}
+@keyframes lm-brille-clair{0%,100%{-webkit-text-fill-color:#E8A94F}50%{-webkit-text-fill-color:#FFE08A}}
 @media (prefers-reduced-motion:reduce){#player .lm-ligne .lm-u.aide-mot,html.clair #player .lm-ligne .lm-u.aide-mot{animation:none}}
 
 /* ═══ LE MOT BIEN PLACÉ (Myriam, 27/11, aperçu v4 « A » ; précisé le 28/11) : le vert foncé (lettre crème, sans liseré) SEULEMENT quand
