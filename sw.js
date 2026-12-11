@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v355-2026-12-10';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v356-2026-12-11';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -981,10 +981,23 @@ self.addEventListener('install',e=>{
     const c=await caches.open(CACHE);
     try{ await c.addAll(CORE); }   // le cœur SEULEMENT : l'installation doit être rapide
     catch(err){ await coeurUnParUn(c,err); }
+    await garderSfx();
     await pecherSupabase();
     self.skipWaiting();
   })());
 });
+/* LA MARQUE SONORE (la signature, l'erreur, la clôture de leçon) : au téléphone dès l'installation, dans MEDIA, sans attendre le
+   pré-chargement lourd. Elle était jetée à CHAQUE livraison (liste de purge de MEDIA) et ne revenait que par le réseau : la fin de
+   leçon sonnait ou non selon la connexion. Hors de CORE (addAll est atomique) ; tout est avalé. (journal : sw.js · la marque sonore, 11/12) */
+const SFX=['audios-app-alaq/sfx-bonne-reponse.mp3','audios-app-alaq/sfx-erreur.mp3','audios-app-alaq/sfx-fin-lecon.mp3'];
+async function garderSfx(){
+  try{
+    const m=await caches.open(MEDIA);
+    /* une seule fois : la version d'avant le 11/12 a pu garder une ancienne prise sous ce nom (témoin dans MEDIA) */
+    if(!(await m.match('temoin-sfx-11dec'))){ await Promise.all(SFX.map(u=>m.delete(u,{ignoreSearch:true}))); await m.put('temoin-sfx-11dec',new Response('1')); }
+    await Promise.all(SFX.map(async u=>{ try{ if(await m.match(u))return; const r=await fetch(u,{cache:'reload'}); if(r&&r.ok)await m.put(u,r); }catch(_){ } }));
+  }catch(_){ }
+}
 /* LA DEUXIÈME CHANCE DU CŒUR (17/11 : deux élèves restées des semaines sur une version d'octobre). addAll est
    atomique : un seul fichier raté et toute la mise à jour tombait, en silence. On reprend fichier par fichier, sans le
    cache HTTP. S'il manque encore quelque chose : la page l'apprend (message « sw-echec », elle envoie un ticket), le cache
@@ -1048,7 +1061,6 @@ self.addEventListener('activate',e=>{
     const m=await caches.open(MEDIA);
     await Promise.all(['recit-m04-v1.mp3','recit-m06-v1.mp3','recit-m11-v1.mp3','lettre-alif-nom-f.mp3','lettre-alif-nom-h.mp3',
       'lettre-fa-nom-f.mp3','lettre-fa-nom-h.mp3','mot-madrasatoun.mp3',
-      'sfx-bonne-reponse.mp3','sfx-fin-lecon.mp3',
       /* 17/08 : noms de lettres en voix IA retirés */
       'lettre-ayn-nom-f.mp3','lettre-hamza-nom-f.mp3','lettre-lam-nom-f.mp3',
       'lettre-mim-nom-f.mp3','lettre-waw-nom-f.mp3',

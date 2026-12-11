@@ -481,30 +481,56 @@ function spkOff(){
    ② un mot de félicitation toutes les COMBO_TOUS bonnes réponses d'affilée ; ③ la clôture
    de leçon (sfx-fin-lecon) (journal : son.js · la marque sonore). */
 const _SFXB={};let _sfxCtx=null,_curSrc=null;
+/* Les octets des trois sons de la marque, gardés EN MÉMOIRE dès l'ouverture de l'app (sans attendre un geste), et la même voix en
+   adresse blob: pour le repli <audio> : la clôture d'une leçon ne dépend plus du réseau à l'instant où elle sonne. Le sw les garde
+   au téléphone dès son installation (SFX de sw.js). (journal : son.js · le son de fin qui manque parfois, 11/12) */
+const SFX_NOMS=['bonne-reponse','erreur','fin-lecon'];
+const _SFXRAW={}, _SFXURL={}, _SFXDEC={};
+function pecherSfx(){ // une seule demande par son à la fois ; un échec (hors ligne) est repris au geste ou au retour du réseau suivant
+  if(typeof fetch!=='function')return;
+  SFX_NOMS.forEach(function(n){
+    if(_SFXRAW[n]||_SFXRAW['_'+n]||!SONS['sfx:'+n])return;
+    _SFXRAW['_'+n]=1;
+    fetch(urlDuSon(SONS['sfx:'+n])).then(function(r){ if(!r.ok)throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then(function(ab){
+        _SFXRAW[n]=ab;
+        try{ _SFXURL[n]=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'})); }catch(e){}
+        decoderSfx(n);
+      })
+      .catch(function(){ delete _SFXRAW['_'+n]; });
+  });
+}
+function decoderSfx(n){ // ⚠️ decodeAudioData DÉTACHE le tampon qu'on lui donne : on lui passe une copie, l'original sert au blob
+  if(_SFXB[n]||_SFXDEC[n]||!_sfxCtx||!(_SFXRAW[n] instanceof ArrayBuffer))return;
+  _SFXDEC[n]=1;
+  try{
+    /* ⚠️ decodeAudioData rend AUSSI une promesse : on la rattrape, sinon une « EncodingError » non gérée à chaque échec */
+    const p=_sfxCtx.decodeAudioData(_SFXRAW[n].slice(0),function(b){ _SFXB[n]=b; },function(){ delete _SFXDEC[n]; });
+    if(p&&p.catch)p.catch(function(){ delete _SFXDEC[n]; });
+  }catch(e){ delete _SFXDEC[n]; }
+}
 /* Les tons générés (okBeep, errorBeep, chime, le repli de toc) : leurs oscillateurs sont suivis pour pouvoir être coupés au passage à
    l'écran suivant — stopAudio({ecran:true}) seulement, jamais par un son ordinaire. */
 const _TONS=new Set();
 function _ton(o){ _TONS.add(o); o.onended=function(){ _TONS.delete(o); }; return o; }
 function _coupeTons(){ _TONS.forEach(function(o){ try{ o.stop(); }catch(e){} }); _TONS.clear(); }
+/* iOS : le moteur WebAudio se tait quand le téléphone est en mode silencieux, alors que les voix (<audio>) sonnent ; la marque
+   sonore n'était donc entendue que si une voix venait de jouer. « playback » la range avec les voix (Safari 16.4+). */
+function sessionAudio(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'; }catch(e){} }
 function chargerSfx(){ // réveille le moteur à chaque geste, décode les sons courts une seule fois
   try{
+    sessionAudio();
     _sfxCtx=_sfxCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(_sfxCtx.state!=='running')_sfxCtx.resume(); // iOS : couvre aussi l'état « interrupted »
     /* ⚠️ Chaque sfx de playSfx doit être décodé ici : sinon il prend le repli <audio>,
        qui appelle stopAudio() et coupe le son en cours (journal : son.js · fin-lecon). */
-    ['bonne-reponse','erreur','fin-lecon'].forEach(n=>{
-      if(_SFXB[n]||_SFXB['_'+n])return;
-      _SFXB['_'+n]=1; // verrou : un seul téléchargement par son
-      fetch(urlDuSon(SONS['sfx:'+n])).then(r=>r.arrayBuffer())
-        /* ⚠️ decodeAudioData rend AUSSI une promesse : on la rattrape, sinon une
-           « EncodingError » non gérée à chaque échec de décodage. */
-        .then(ab=>new Promise((res,rej)=>{const p=_sfxCtx.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(()=>{});}))
-        .then(b=>{_SFXB[n]=b;}).catch(()=>{delete _SFXB['_'+n];});
-    });
+    pecherSfx();
+    SFX_NOMS.forEach(decoderSfx);
   }catch(e){}
 }
 try{
   ['touchend','pointerup','mousedown','click'].forEach(ev=>document.addEventListener(ev,chargerSfx,true));
+  window.addEventListener('online',pecherSfx);
 }catch(e){}
 /* ⚠️ iOS : un AudioContext « interrupted » (appel, Siri, verrouillage) ne repart jamais
    seul. D'où state!=='running' partout, et le réveil de TOUS les contextes au retour au
@@ -515,7 +541,7 @@ function reveilAudio(){
     try{ if(c&&c.state!=='running')c.resume(); }catch(e){}
   });
 }
-try{ document.addEventListener('visibilitychange',function(){ if(!document.hidden)reveilAudio(); }); }catch(e){}
+try{ document.addEventListener('visibilitychange',function(){ if(!document.hidden){ reveilAudio(); pecherSfx(); } }); }catch(e){}
 /* iOS suspend un contexte audio resté sans geste : chaque toucher le réveille, pour que la clôture d'une leçon ou d'une révision soit toujours sonore (journal : son.js · le son de fin qui manque parfois, 03/11) */
 try{ document.addEventListener('pointerdown',reveilAudio,{capture:true,passive:true}); }catch(e){}
 function playSfx(name){ // récompense/erreur : tampon WebAudio si décodé (jamais bloqué), sinon <audio> béni, sinon SILENCE
@@ -526,14 +552,25 @@ function playSfx(name){ // récompense/erreur : tampon WebAudio si décodé (jam
       /* ⚠️ Pas de stopAudio() ici : le sfx se superpose et le mot finit de sonner
          (journal : son.js · le sfx se superpose au mot). */
       try{ if(_curSrc){ _curSrc.stop(); _curSrc=null; } }catch(_){}
-      if(_sfxCtx.state!=='running')_sfxCtx.resume(); // iOS : couvre aussi l'état « interrupted »
-      const s=_sfxCtx.createBufferSource();s.buffer=b;s.connect(_sfxCtx.destination);_curSrc=s;s.start();
+      const tampon=function(){ const s=_sfxCtx.createBufferSource();s.buffer=b;s.connect(_sfxCtx.destination);_curSrc=s;s.start(); };
+      if(_sfxCtx.state==='running'){ tampon(); return; }
+      /* iOS : un moteur endormi (« suspended », « interrupted ») ne repart pas toujours sans geste, et la clôture d'une leçon arrive
+         souvent sans geste. On le réveille ; s'il n'a pas repris en 300 ms, le même son passe par un lecteur <audio> béni. */
+      let pris=false; const gen=_sndGen;
+      const p=_sfxCtx.resume();
+      if(p&&p.then)p.then(function(){ if(!pris&&_sfxCtx.state==='running'){ pris=true; tampon(); } }).catch(function(){});
+      setTimeout(function(){ if(pris)return; pris=true; if(gen===_sndGen)sfxParLecteur(name); },300);
       return;
     }
-    stopAudio(); // repli <audio> seulement : il écrase _curAudio, l'ancien contrat reste
-    const a=audioBeni(urlDuSon(SONS['sfx:'+name]||('sfx-'+name))); _curAudio=a;
-    const p=a.play(); if(p&&p.catch)p.catch(()=>{});
+    pecherSfx();   // pas encore en mémoire : redemandé pour la prochaine fois
+    sfxParLecteur(name);
   }catch(e){}
+}
+/* Le repli <audio> : l'adresse blob: des octets gardés en mémoire (aucun réseau), sinon le fichier (cache du sw d'abord). */
+function sfxParLecteur(name){
+  stopAudio(); // repli <audio> seulement : il écrase _curAudio, l'ancien contrat reste
+  const a=audioBeni(_SFXURL[name]||urlDuSon(SONS['sfx:'+name]||('sfx-'+name))); _curAudio=a;
+  const p=a.play(); if(p&&p.catch)p.catch(function(){});
 }
 const COMBO_TOUS=3;
 const COMBO_POOL=['moumtaz','sahih','rai','allahumma-barik'];
@@ -627,3 +664,5 @@ function chime(){ // petit carillon doux (arpège A5·D6·G6) — Web Audio, san
 UNITS.forEach(function(U){ (U.words||[]).forEach(function(w){
   if (w && w.w && w.snd) inscrireLeSon(w.w, w.snd);
 }); });
+/* la marque sonore en mémoire dès l'ouverture de l'app, sans attendre un geste (la table est complète ici) */
+try{ pecherSfx(); }catch(e){}
