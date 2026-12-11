@@ -497,15 +497,19 @@ function maybeGhufranPrompt(){
 }
 /* La tuile 🕊️ de Progrès explique la règle — l'écran qui propose un Ghufrān, lui, reste muet */
 function showGhufranInfo(){
+  /* une popup, jamais un écran plein (Myriam, 11/12, LOT 3) : le compte du mois, la règle en trois lignes, la phrase de fin */
   var m=document.getElementById('ghufInfoModal');
-  if(!m){ m=document.createElement('div'); m.className='finish'; m.id='ghufInfoModal'; document.body.appendChild(m); }
-  m.innerHTML='<button class="sm-close" style="top:calc(14px + env(safe-area-inset-top,0px));right:14px" onclick="document.getElementById(\'ghufInfoModal\').classList.remove(\'on\')" aria-label="Fermer">✕</button>'+
-    '<div style="max-width:340px;width:100%;margin:0 auto;text-align:center">'+
-    icoEcran('ecran-ghufran','width:92px;height:auto;margin:0 auto')+
-    '<h2 style="margin:6px 0 8px">Le Ghufr\u0101n <span class="arw" style="font-size:22px">\u063a\u0641\u0631\u0627\u0646</span></h2>'+
-    '<p class="succ-desc" style="margin:0 0 10px">Une absence pardonn\u00e9e : ta s\u00e9rie continue comme si tu \u00e9tais venue.</p>'+
-    '<p class="succ-desc" style="margin:0 auto;width:fit-content;text-align:left">\u2022 un par jour manqu\u00e9<br>\u2022 2 par mois<br>\u2022 '+(GHUF_MAX_JOURS+1)+' jours manqu\u00e9s : la s\u00e9rie repart \u00e0 z\u00e9ro</p>'+
-    '<p style="color:var(--muted);font-size:12px;font-style:italic;margin:12px 0 0">C\u2019est la r\u00e9gularit\u00e9 qui est r\u00e9compens\u00e9e.</p>'+
+  if(!m){ m=document.createElement('div'); m.className='ghi-voile'; m.id='ghufInfoModal'; document.body.appendChild(m);
+    m.onclick=function(e){ if(e.target===m)m.classList.remove('on'); }; }
+  var n=typeof S.ghufLeft==='number'?S.ghufLeft:2;
+  m.innerHTML='<div class="ghi-pop" role="dialog" aria-label="Le Ghufr\u0101n">'+
+    '<button class="ghi-x" onclick="document.getElementById(\'ghufInfoModal\').classList.remove(\'on\')" aria-label="Fermer">\u2715</button>'+
+    icoEcran('ecran-ghufran','width:78px;height:auto;margin:0 auto')+
+    '<h2 class="ghi-t">Le Ghufr\u0101n <span class="arw">\u063a\u0641\u0631\u0627\u0646</span></h2>'+
+    '<p class="ghi-reste">Il te reste <b>'+n+'</b> sur 2 ghufran.</p>'+
+    '<ul class="ghi-regles"><li>1 ghufran = 1 jour manqu\u00e9 pardonn\u00e9</li><li>2 ghufran par mois</li>'+
+      '<li>'+(GHUF_MAX_JOURS+1)+' jours manqu\u00e9s : ta s\u00e9rie repart \u00e0 z\u00e9ro</li></ul>'+
+    '<p class="ghi-fin">La r\u00e9gularit\u00e9 est cl\u00e9 de la r\u00e9ussite.</p>'+
     '</div>';
   m.classList.add('on');
 }

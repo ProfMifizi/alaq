@@ -1249,7 +1249,7 @@ function boiteTap(i){
   const b=BOITES[i];
   const v=document.createElement('div'); v.className='rq-voile'; v.id='rqVoile';
   v.onclick=function(e){ if(e.target===v)fermerPop(); };
-  v.innerHTML='<div class="rq-pop'+(b.k==='noms'?' rq-pop-full':'')+'">'+
+  v.innerHTML='<div class="rq-pop'+(b.k==='noms'?' rq-pop-full rq-pop-noms':'')+'">'+
     '<button class="dt-x-btn" onclick="fermerPop()" aria-label="Fermer">✕</button>'+
     '<div class="dt-t">'+b.t+'</div>'+
     (b.parts?'<div class="rq-parts" id="rqParts"></div>':'')+
@@ -1300,7 +1300,7 @@ function majPopNoms(){
           '<span class="ww">'+n.ar+'</span><span class="wfr">'+n.fr+'</span>'+
           '<span class="ck">'+(on?'✓':'')+'</span></div>';
       }).join('')
-    : '<p style="color:#fff;opacity:.85;font-family:var(--ui);font-size:12.5px;text-align:center;margin:8px 0">Apprends encore quelques lettres pour lire les premiers noms</p>';
+    : '<p class="rq-noms-vide">Apprends encore quelques lettres pour lire les premiers noms</p>';
   const go=document.getElementById('rqPopGo');
   if(go){
     go.disabled=(NASEL.size!==3);
@@ -1540,7 +1540,7 @@ function vtTap(k){
   }
   M.refus=0;
   if(window.__alaqLueur)document.querySelectorAll('#vtTiles .wtile.aide-lueur').forEach(x=>window.__alaqLueur.eteindre(x));
-  M.ch.push(t.w);el.disabled=true;el.dataset.used=M.ch.length;
+  vtGlisser(function(){ M.ch.push(t.w);el.disabled=true;el.dataset.used=M.ch.length;el.classList.add('pose'); });
   renderVt();
   if(M.ch.length===M.seq.length)vtFini();
 }
@@ -1551,12 +1551,27 @@ function vtFini(){        // complet donc juste : éloge, le verset se rejoue, C
   foot.classList.remove('bad');foot.classList.add('ok');
   ctaApresVerset(playVerse(M.vi),ctaOn2);
 }
+/* un mot posé QUITTE la banque (Myriam, 11/12, LOT 3) : les tuiles restantes glissent pour se resserrer (FLIP), jamais de défilement au dernier mot */
+function vtGlisser(change){
+  const tuiles=[...document.querySelectorAll('#vtTiles .wtile')];
+  const avant=new Map(tuiles.map(t=>[t,t.getBoundingClientRect()]));
+  change();
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  tuiles.forEach(function(t){
+    if(t.classList.contains('pose'))return;
+    const a=avant.get(t), b=t.getBoundingClientRect(); if(!a||!b.width)return;
+    const dx=a.left-b.left, dy=a.top-b.top; if(!dx&&!dy)return;
+    t.style.transition='none'; t.style.transform='translate('+dx+'px,'+dy+'px)'; void t.offsetWidth;
+    t.style.transition='transform .28s ease'; t.style.transform='';
+    t.addEventListener('transitionend',function f(){ t.style.transition=''; t.removeEventListener('transitionend',f); });
+  });
+}
 function vtUndo(){
   const M=window._vt;if(!M||!M.ch.length)return;
   const n=M.ch.length;M.ch.pop();M.refus=0;
-  [...document.querySelectorAll('#vtTiles .wtile')].forEach(t=>{
-    if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;}
-    if(window.__alaqLueur)window.__alaqLueur.eteindre(t);});
+  vtGlisser(function(){ [...document.querySelectorAll('#vtTiles .wtile')].forEach(t=>{
+    if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;t.classList.remove('pose');}
+    if(window.__alaqLueur)window.__alaqLueur.eteindre(t);}); });
   renderVt();
 }
 function finishReview(){
