@@ -790,7 +790,7 @@ html.gtexte #lmObjetNeuf .lmz-neuve-img{zoom:.82}      /* la pièce garde sa tai
 .lm7-gh-j.off{filter:grayscale(1) brightness(1.18) drop-shadow(1px 0 0 #3A2410) drop-shadow(-1px 0 0 #3A2410) drop-shadow(0 1px 0 #3A2410) drop-shadow(0 -1px 0 #3A2410)}      /* la colombe vide reste pâle, mais cernée */
 .lm7-gh:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 /* le livre ouvert : le titre de la face avant ne transparaît plus en miroir sur la page intérieure (Safari iOS ignore backface-visibility sur le titre posé en z-index) — il s'éteint à mi-rotation (Myriam, 11/12, LOT 3) */
-#lmLivre.ouvert .lmz-rabat-av .lmz-titre{visibility:hidden;transition:visibility 0s linear .5s}
+#lmLivre.ouvert .lmz-rabat-av .lmz-titre{opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .18s}      /* éteint DÈS le départ du geste (Myriam, 12/12 : « on voit encore un peu le titre à l'envers une petite seconde ») */
 /* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
 #lmFilm .lm-masc{position:absolute;left:50%;top:84%;width:calc(var(--s,.34) * 52%);transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;z-index:2;pointer-events:none}
 #lmFilm .lm-masc svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
