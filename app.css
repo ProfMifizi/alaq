@@ -3561,17 +3561,22 @@ html.clair #player.on #p-body .readbox.reveal .rc{color:#C2AA84}
 /* LES COLONNES DE TRI : crème et liseré doré fin, dans les deux thèmes (Myriam, LOT 5 du 12/12) — tri des unités 8, 9 et 11. Les petites
    places (« Construis l'expression », les annexions…) gardent l'empreinte dorée ci-dessus. Ce qui s'écrit dans la colonne prend l'encre « sur clair ».
    Les classes doublées : l'empreinte ci-dessus pèse deux classes (.clh-pose:empty dans son :is) et gagnait en sombre. */
-#player.on #p-body :is(.trc-col.trc-col,.col.col):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+#player.on #p-body :is(.trc-col.trc-col,.col.col,.ga-col.ga-col):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
   background:#F2E9DA !important;border:1px solid #D0870D !important;box-shadow:none}
-#player.on #p-body :is(.trc-col.trc-col,.col.col){--cream:#3A2410;--gold:#9A5A0B;--gold2:#9A5A0B;--gold-d:#9A5A0B;--muted:#6B5A48;--line:#D9C8A8;
+#player.on #p-body :is(.trc-col.trc-col,.col.col,.ga-col.ga-col){--cream:#3A2410;--gold:#9A5A0B;--gold2:#9A5A0B;--gold-d:#9A5A0B;--muted:#6B5A48;--line:#D9C8A8;
   --panel:#E7DAC3;--panel2:#E7DAC3;--hl:var(--signe-sur-clair);--info:var(--signe-sur-clair);--tach:var(--signe-sur-clair);--muet:var(--muet-sur-clair);
   --cle-fond:#F2E9DA;--cle-bord:#BFAE92;--cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:var(--signe-sur-clair);
   --cle-muet:var(--muet-sur-clair);--cle-doux:#6B5A48;--cle-appui:#E7DAC3;--signe-sur-page:var(--signe-sur-clair);color:#3A2410}
+/* « Pose chaque étiquette sur le bon mot » (unité 10) : une case REMPLIE n'a jamais de cadre, même visée, reprise ou survolée — le
+   doré de la case visée passait devant le cadre transparent et un contour apparaissait puis disparaissait (Myriam, LOT 5 du 12/12) */
+#player.on #p-body .ga-place:is(.rempli,.pose){border-color:transparent !important}
+/* le mot rangé dans une colonne : SANS boîte, à même la colonne crème (Myriam, LOT 5 du 12/12, « Classe les pronoms », unité 11 disque 7) */
+#player.on #p-body .trc-col.trc-col .trc-jeton{background:none !important;box-shadow:none !important;border:0 !important}
 /* le tri de l'unité 8 : la case vide de chaque rangée reste visible sur le crème */
 #player.on #p-body .col.col .slot:not(.plein){background:#E7DAC3}
 #player.on #p-body .col.col .slot.plein{background:rgba(208,135,13,.16)}
 /* la colonne visée ou armée : le liseré s'épaissit, sans changer de place */
-#player.on #p-body :is(.trc-col.trc-col,.col.col):is(.arm,.actif,.hover,.vise,.dore):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+#player.on #p-body :is(.trc-col.trc-col,.col.col,.ga-col.ga-col):is(.arm,.actif,.hover,.vise,.dore):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
   box-shadow:inset 0 0 0 1.5px #D0870D;background:#EEE1C9 !important}
 /* une place à la taille de la pièce qu'elle attend (--piece-l / --piece-h, mesurées par empreintes.js) */
 #player.on #p-body .clh-pose:empty{display:block;flex:none;width:var(--piece-l,70px);height:var(--piece-h,56px)}
