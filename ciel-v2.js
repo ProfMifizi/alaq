@@ -75,7 +75,10 @@ function listeUnites(){
     h+='<button class="srow'+cls+'" type="button" data-u="'+u+'">'+
        rosace(U.no, cls.trim())+
        '<span class="sc-x1">Unité '+U.no+
-         ((U.letters&&U.letters.length)?' · <span class="ar">'+U.letters.join(' ')+'</span>':'')+
+         /* une unité dit son sujet : ses lettres, sinon son `court` — comme le bandeau (Myriam, LOT 5 du 12/12 : les unités 8 à 12
+            n'avaient pas de titre dans ce menu) */
+         ((U.letters&&U.letters.length)?' · <span class="ar">'+U.letters.join(' ')+'</span>'
+           :(U.court?' · <span class="sc-suj">'+arEnveloppe(insecables(U.court),'ar')+'</span>':''))+
        '</span><span class="sc-e">'+etat+'</span></button>';
   }
   return h;

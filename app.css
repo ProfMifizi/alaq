@@ -2314,6 +2314,7 @@ body.ciel .unit-head .uh-burger img{width:26px;height:26px;object-fit:contain;di
 #sommCiel .srow.off .sc-m b{color:#6E6455}
 #sommCiel .srow .sc-x1{flex:1;min-width:0;font-size:12.5px;font-weight:900;color:var(--cream)}
 #sommCiel .srow .sc-x1 .ar{font-family:var(--ar);font-size:14.5px;color:var(--gold2)}
+#sommCiel .srow .sc-x1 .sc-suj{color:var(--gold2);font-weight:800}   /* le sujet d'une unité sans lettres (8 à 12) : l'or des lettres */
 #sommCiel .srow .sc-e{flex:none;font-size:10px;font-weight:900;letter-spacing:.06em;color:var(--muted)}
 #sommCiel .srow.fait .sc-e{color:var(--gold2)}
 #sommCiel .srow.ici{background:rgba(208,135,13,.15);box-shadow:inset 0 0 0 1px rgba(208,135,13,.5)}
@@ -3303,7 +3304,14 @@ html.clair #player.on #p-body :is(.ts-card.dim:not(.seen),.b6.dim,.ag.dim,.ag:di
 #player.on #p-body .hz.vide *{color:#B9A99A}
 html.clair #player.on #p-body .hz.vide,html.clair #player.on #p-body .hz.vide *{color:#63543F}
 /* le bloc posé, la carte retournée, le mot-signe, le mot lié, la case faite, le bloc secoué */
-#player.on #p-body .odb-bloc.pose:not(.ok,.bad){background:var(--cle-appui)}
+/* le mot posé dans l'encart jaune : SANS fond, sans cadre ni ombre, l'encre de l'encart (Myriam, LOT 5 du 12/12, unité 11 disque 7) —
+   crème sur l'encart sombre, brun sur l'encart clair ; ses harakat prennent le bleu de la page */
+#player.on #p-body .odb-zone .odb-bloc.pose:not(.ok,.bad){background:none !important;border:0 !important;box-shadow:none !important;
+  color:#F2E9DA;--cream:#F2E9DA;--gold:#F2E9DA;--cle-ar:#F2E9DA;--cle-encre:#F2E9DA;--hl:var(--signe-sur-fonce);--info:var(--signe-sur-fonce);--tach:var(--signe-sur-fonce)}
+html.clair #player.on #p-body .odb-zone .odb-bloc.pose:not(.ok,.bad){color:#3A2410;--cream:#3A2410;--gold:#3A2410;--cle-ar:#3A2410;--cle-encre:#3A2410;
+  --hl:var(--signe-sur-clair);--info:var(--signe-sur-clair);--tach:var(--signe-sur-clair)}
+/* l'encart est plus haut : les mots posés y respirent (58 px → 84 px) */
+#player.on #p-body .odb-zone{min-height:84px;padding:10px 12px}
 #player.on #p-body .ae-carte.verso:not(.ok,.bad,.sel,.miss){background:#FBE9C0;border:2px solid #B5751F}
 html.clair #player.on #p-body .ae-carte.verso:not(.ok,.bad,.sel,.miss){background:#6B470F;border-color:#F0C46A}
 #player.on #p-body :is(.fa-tuile.signe,.ext-banque .ext-bloc.lien):not(.ok,.bad,.sel){color:var(--cle-signe)}
@@ -3547,6 +3555,21 @@ html.clair #player.on #p-body .readbox.reveal .rc{color:#C2AA84}
 #player.on #p-body :is(.cna-slot,.scb-nomtrou,.scb-depot,.scb-trou,.fa-slot,.chk-trou,.asp-trou,.ga-place,.ae-zone,.fourc,.trc-col,.odb-zone,
   .ext-zone,.col):is(.arm,.actif,.hover,.vise,.dore):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
   border-color:#D0870D !important}
+/* LES COLONNES DE TRI : crème et liseré doré fin, dans les deux thèmes (Myriam, LOT 5 du 12/12) — tri des unités 8, 9 et 11. Les petites
+   places (« Construis l'expression », les annexions…) gardent l'empreinte dorée ci-dessus. Ce qui s'écrit dans la colonne prend l'encre « sur clair ».
+   Les classes doublées : l'empreinte ci-dessus pèse deux classes (.clh-pose:empty dans son :is) et gagnait en sombre. */
+#player.on #p-body :is(.trc-col.trc-col,.col.col):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+  background:#F2E9DA !important;border:1px solid #D0870D !important;box-shadow:none}
+#player.on #p-body :is(.trc-col.trc-col,.col.col){--cream:#3A2410;--gold:#9A5A0B;--gold2:#9A5A0B;--gold-d:#9A5A0B;--muted:#6B5A48;--line:#D9C8A8;
+  --panel:#E7DAC3;--panel2:#E7DAC3;--hl:var(--signe-sur-clair);--info:var(--signe-sur-clair);--tach:var(--signe-sur-clair);--muet:var(--muet-sur-clair);
+  --cle-fond:#F2E9DA;--cle-bord:#BFAE92;--cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:var(--signe-sur-clair);
+  --cle-muet:var(--muet-sur-clair);--cle-doux:#6B5A48;--cle-appui:#E7DAC3;--signe-sur-page:var(--signe-sur-clair);color:#3A2410}
+/* le tri de l'unité 8 : la case vide de chaque rangée reste visible sur le crème */
+#player.on #p-body .col.col .slot:not(.plein){background:#E7DAC3}
+#player.on #p-body .col.col .slot.plein{background:rgba(208,135,13,.16)}
+/* la colonne visée ou armée : le liseré s'épaissit, sans changer de place */
+#player.on #p-body :is(.trc-col.trc-col,.col.col):is(.arm,.actif,.hover,.vise,.dore):not(.ok,.bon,.juste,.fait,.done,.faux,.bad,.miss,.corrige,.gele,.plein,.rempli,.pose,.lit,.choisie){
+  box-shadow:inset 0 0 0 1.5px #D0870D;background:#EEE1C9 !important}
 /* une place à la taille de la pièce qu'elle attend (--piece-l / --piece-h, mesurées par empreintes.js) */
 #player.on #p-body .clh-pose:empty{display:block;flex:none;width:var(--piece-l,70px);height:var(--piece-h,56px)}
 #player.on #p-body :is(.cna-slot,.ga-place,.asp-trou){min-width:var(--piece-l,0)}
@@ -3689,6 +3712,10 @@ html:not(.clair) #player.on #p-body,#player.on #p-body :is(.scb-w.trouve,.scb-w.
 /* les dernières boîtes sombres, en crème */
 #player.on #p-body :is(.d9-sens,.d9-bascule,.clv-indice,.sigd){background:var(--feuille);border:1.5px solid var(--cle-bord);color:var(--cle-encre);box-shadow:2px 2px 0 var(--filet-c)}
 #player.on #p-body .sigd{color:var(--cle-signe)}
+/* les pièces de puzzle : crème et liseré doré dans LES DEUX thèmes (Myriam, LOT 5 du 12/12 : en clair, elles prenaient le marron des
+   boîtes, reste de l'ancien lot « Les familles ») — les jetons de la pièce gardent l'habit du sombre */
+#player.on #p-body :is(.pzm-piece,.pz){--cle-fond:#F2E9DA;--cle-encre:#3A2410;--cle-ar:#3A2410;--cle-icone:#9A5A0B;--cle-signe:var(--signe-sur-clair);
+  --cle-muet:var(--muet-sur-clair);--cle-doux:#6B5A48;--role-mnt:#12607F;--role-nat:#8E2A63;--role-pr:#3D7A12;--role-ind:#4338CA;--role-conj:#B45309}
 #player.on #p-body :is(.pzm-piece,.pz) svg path{fill:var(--cle-fond);stroke:#AC6F0C;stroke-width:1.5}
 #player.on #p-body :is(.pzm-piece,.pz) :is(.lab,.lab span,.motw){color:var(--cle-encre)}
 /* la harakat animée (u8-hlp) prend sa couleur de --hl / --info : sur la pièce crème, le bleu de la feuille */
