@@ -94,6 +94,9 @@
   /* --edge : la zone floutée par iOS 26 sous la barre d'état d'une app installée (~40 pt). Rien d'important n'y est posé : barre du haut, ✕, titres descendent d'autant (journal : app.css · le flou du haut, 03/11) */
   /* ⚠️ À RETIRER DANS LE PAQUET NATIF (App Store / Play Store) : la barre d'état y est opaque et la page commence dessous, la marge ne sert qu'à la version web (tâche Notion « REMONTER LE HAUT DES ÉCRANS DANS L'APP NATIVE », Myriam 03/11) */
   :root{--edge:0px}
+  /* LOT 4 (Myriam, 12/12) : UNE taille pour l'arabe vocalisé affiché après l'écriture, dans tous les exercices
+     (dictée, clavier, annexions, « Construis en arabe », bilan) ; la loupe l'agrandit à partir d'ici */
+  :root{--fin-ar:42px}
   @supports (-webkit-touch-callout:none){ @media (display-mode:standalone){ :root{--edge:44px} } }
   body{--haut:#3a302b}
   html.clair body{--haut:#FFFDF7}
