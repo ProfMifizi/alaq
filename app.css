@@ -3817,3 +3817,12 @@ html.clair .cta.ok:active{box-shadow:0 2px 0 var(--green-d)}
    (.coule, posée par consignesCoulent() de coque.js), en lignes équilibrées : le moins de lignes possible. */
 #player .q-title.coule .prop{display:inline}
 #player .q-title{text-wrap:balance}
+/* ④ « Construis l'expression » (construire-annexion, #p-body.p-cna : unité 10 disque 4) — Myriam, 13/12 : ① le mot posé à la TAILLE
+   des mots à placer (36 px, la hauteur de leur carte) : il ne perd plus d'importance en arrivant ; ② la règle du vert : une pièce
+   jugée DÈS le geste peut passer en vert foncé (le mot bien placé, 27/11) ; une pièce que seul VALIDER juge reste JAUNE DORÉ, avant
+   comme après VALIDER (le verdict est dans le pied et dans CONTINUER). « Transforme » (transformer-annexion) juge au geste et garde son vert. */
+#player.on #p-body.p-cna .cna-slot{font-size:36px;line-height:1.7;min-height:var(--piece-h,75px)}
+#player.on #p-body.p-cna .cna-slot.plein,#player.on #p-body.p-cna .cna-slot.ok,html.clair #player.on #p-body.p-cna .cna-slot.plein{
+  background:#F7CF6A !important;border:1.5px solid #D0870D !important;color:#3A2410 !important;--cle-ar:#3A2410;--cle-encre:#3A2410}
+#player.on #p-body.p-cna .cna-slot.corrige{border-color:var(--cle-ko-bord,#E07A5F) !important}
+#player #p-body.p-cna .cna-slot :is(.hl,.hl2,.hkm,.hkc){color:inherit !important}
