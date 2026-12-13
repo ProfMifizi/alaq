@@ -3826,3 +3826,7 @@ html.clair .cta.ok:active{box-shadow:0 2px 0 var(--green-d)}
   background:#F7CF6A !important;border:1.5px solid #D0870D !important;color:#3A2410 !important;--cle-ar:#3A2410;--cle-encre:#3A2410}
 #player.on #p-body.p-cna .cna-slot.corrige{border-color:var(--cle-ko-bord,#E07A5F) !important}
 #player #p-body.p-cna .cna-slot :is(.hl,.hl2,.hkm,.hkc){color:inherit !important}
+/* ⑤ « Fais glisser la bonne haraka sur le mot » (choisir-harakat, unité 9 disques 5 à 7) : la case du « ؟ » sur fond CRÈME, liseré doré
+   fin, plus de pointillé (Myriam, 13/12) ; le ؟ en or foncé ; survolée par le disque, elle passe au jaune doré. */
+#player.on #p-body .chk-trou.chk-trou.chk-trou{background:#F2E9DA !important;border:1.5px solid #D0870D !important;color:#9A5A0B}
+#player.on #p-body .chk-trou.chk-trou.vise{background:#F7CF6A !important}
