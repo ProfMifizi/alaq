@@ -221,12 +221,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='sans-surlignage-12dec';
+const BUILD='lot6-exercices-13dec';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-13T00:56';
+const BUILD_DATE='2026-12-13T08:02';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -234,7 +234,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=362;
+const BUILD_NUM=363;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -581,3 +581,24 @@ if(location.hash==='#connexion'){
   /* vitrine.js a pris l'arrivée en charge : le cadre du site (mode vitrine), #bienvenue=<charge> ou #retour */
   _voileAttendu=true;
 } else if(!S.onboarded&&localStorage.getItem('alaq_cnx')!=='1'){ _voileAttendu=true; setTimeout(function(){try{onbStart();}catch(e){}},120); } // 1er lancement : parcours de bienvenue (déconnectée sur un appareil déjà servi : la page de connexion s'ouvre à la place, comptes.js · verrouConnexion)
+
+/* LES CONSIGNES QUI COULENT (Myriam, LOT 6, 13/12) : une consigne découpée aux virgules (.prop, des blocs insécables) garde ses coupures
+   tant que chaque bloc tient sur UNE ligne ; dès qu'un bloc se casse, il en coûte une ligne de plus (« Écoute l'expression, / puis
+   touche l'image / qui lui correspond. ») : toute la consigne coule alors d'un seul tenant (.coule, app.css), en lignes équilibrées.
+   Une seule règle pour tous les écrans du lecteur : un observateur sur #player, remesuré au redimensionnement et à l'arrivée des polices. */
+(function consignesCoulent(){
+  var p=document.getElementById('player'); if(!p||typeof MutationObserver!=='function')return;
+  var att=0;
+  function mesure(){ att=0;
+    [].forEach.call(p.querySelectorAll('.q-title'),function(q){
+      var props=q.querySelectorAll(':scope > .prop'); if(props.length<2){ q.classList.remove('coule'); return; }
+      q.classList.remove('coule');
+      var casse=[].some.call(props,function(t){ var lh=parseFloat(getComputedStyle(t).lineHeight)||parseFloat(getComputedStyle(q).fontSize)*1.4; return t.offsetHeight>lh*1.5; });
+      if(casse) q.classList.add('coule');
+    }); }
+  function bientot(){ if(!att) att=requestAnimationFrame(mesure); }
+  new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var n=ms[i].target; if(n&&n.nodeType===1&&(n.id==='p-body'||n.closest&&n.closest('#p-body'))){ bientot(); return; } } })
+    .observe(p,{childList:true,subtree:true});
+  window.addEventListener('resize',bientot);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(bientot);
+})();

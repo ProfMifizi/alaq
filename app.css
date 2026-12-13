@@ -3798,3 +3798,22 @@ html.clair #player :is(.verse.spot,.tz-ligne,.tz-duo,.chf-rangee,.fa-comp) .aide
    sur la page sombre, or foncé sur la page claire (l'or clair y disparaissait) */
 #player .fa-comp.fa-comp.fa-comp .aide-mot{color:#EDAA30 !important;-webkit-text-fill-color:#EDAA30;animation-name:lm-brille-clair}
 html.clair #player .fa-comp.fa-comp.fa-comp .aide-mot{color:#9A5A0B !important;-webkit-text-fill-color:#9A5A0B;animation-name:lm-brille}
+
+/* ═══ LOT 6 (Myriam, 13/12) ═══
+   ① La paire réussie de « Associe chaque mot à sa traduction / à sa nouvelle forme » (apparier-formes : unités 9, 11 et 12) : vert clair
+   bordé, dans les deux thèmes (fond #DCEFE3, bord #3F8F66 : --scene-f / --scene-b, le vert de la case qui ne reçoit qu'une pièce), encre
+   vert très foncé. */
+#player #p-body .apf-paire,html.clair #player #p-body .apf-paire{background:var(--scene-f,#DCEFE3);border:1.5px solid var(--scene-b,#3F8F66);
+  color:#14301F;--cream:#14301F;--muted:#2E5A40;--gold:#14301F;--gold2:#14301F;--cle-ar:#14301F;--cle-encre:#14301F}
+#player #p-body .apf-paire :is(.de,.vers,.ar),html.clair #player #p-body .apf-paire :is(.de,.vers,.ar){color:#14301F}
+#player #p-body .apf-paire :is(.fl,.badge),html.clair #player #p-body .apf-paire :is(.fl,.badge){color:#2E5A40}
+/* ② CONTINUER après une bonne réponse : vert dans les DEUX thèmes (le doré lumineux du thème clair le recouvrait). Encre crème sur le
+   vert foncé du clair. */
+html.clair .cta.ok{background:var(--green);color:#FFF8EA;box-shadow:0 5px 0 var(--green-d)}
+html.clair .cta.ok:active{box-shadow:0 2px 0 var(--green-d)}
+/* ③ Les consignes : UNE règle pour tous les écrans. Le découpage aux virgules (.prop, des blocs insécables) ajoutait une ligne dès qu'un
+   bloc débordait (« Écoute l'expression, / puis touche l'image / qui lui correspond. » sur trois lignes). La consigne garde ses
+   coupures aux virgules tant que chaque bloc tient sur une ligne ; dès qu'un bloc se casse, TOUTE la consigne coule d'un seul tenant
+   (.coule, posée par consignesCoulent() de coque.js), en lignes équilibrées : le moins de lignes possible. */
+#player .q-title.coule .prop{display:inline}
+#player .q-title{text-wrap:balance}
