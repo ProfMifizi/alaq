@@ -23,7 +23,8 @@
     --bg:#252120; --panel:#322B28; --panel2:#3C342F; --line:#4A403A;
     --gold:#D0870D; --gold2:#E8A94F; --gold-d:#B5751F;
     --cream:#F2E9DA; --muted:#B9A99A;
-    --green:#6FB08A; --green-d:#558B6E; --green-bg:#22332B;
+    /* le vert de réussite, vif (Myriam, 14/12, préview lot 8 : « A · Herbe ») ; le clair garde le sien plus bas */
+    --green:#58CC02; --green-d:#46A302; --green-bg:#1E3317;
     --coral:#E07A5F; --coral-d:#BC5B43; --coral-bg:#3A2723;
     /* ⚠️ 17/08 — LA TACHKĪL PASSE AU BLEU (décision de Myriam, preview harakat-bleu-v1
        validée). C'est LE MÊME bleu que l'unité 8 (`--info`, noyau.css) : elle y avait déjà
@@ -31,18 +32,18 @@
        les signes dans toute l'app. Le rouge des manuscrits (#F0714A) est retiré.
        Contrastes MESURÉS dans la preview : 4,52:1 sur la case, 4,34:1 dans le jeton —
        seuil 3:1 pour des glyphes de 42 px, donc large. */
-    --tach:#5BA3C4;
+    --tach:var(--signe-sur-fonce);
     /* bleu « information » (02/08) : ce qu'il y a à FAIRE, pas ce qui est raté.
        Volontairement HORS de UNIT_ACCENTS — l'unité 1 est #d8463a (l'ancien rouge du point)
        et l'unité 5 est #2f74d0. Même teinte 199°, deux valeurs selon le fond :
        l'or est la complémentaire du bleu, un bleu clair y vibre (1,08:1 de contraste). */
-    --info:#5BA3C4;    /* le point, sur le fond brun — 5,7:1 */
+    --info:var(--signe-sur-fonce);    /* le point, sur le fond brun — 8,5:1 */
     --info-d:#1E4658;  /* la bulle, sur le bouton doré — 3,9:1 */
-    /* LE SIGNE (lot 2, 07/12) : un bleu par FOND, jamais par thème — #12607F sur un fond clair (crème, blanc, or pâle), #86C8E8 sur un
-       fond foncé (le bleu des médaillons, R-63) ; #7AD9FF sur le vert de la pièce bien placée. Chaque SURFACE pose --hl/--info/--tach selon
+    /* LE SIGNE (lot 2, 07/12) : un bleu par FOND, jamais par thème — #12607F sur un fond clair (crème, blanc, or pâle), #66C7FF sur un
+       fond foncé (la page comprise : un seul bleu sur le sombre, plus clair et lumineux, Myriam 14/12, préview lot 8 « 2 · Ciel vif ») ; #7AD9FF sur le vert de la pièce bien placée. Chaque SURFACE pose --hl/--info/--tach selon
        son fond : les boîtes et les feuilles par le signe de leur boîte (posé sur #player), les surfaces claires par --signe-sur-clair, une pièce posée sur la page par
        --signe-sur-page. Aucun module n'écrit ce bleu en dur (garde outils/verifier-couleur-signe.mjs). */
-    --signe-sur-clair:#12607F; --signe-sur-fonce:#86C8E8; --signe-sur-vert:#7AD9FF; --signe-sur-page:var(--signe-sur-fonce);
+    --signe-sur-clair:#12607F; --signe-sur-fonce:#66C7FF; --signe-sur-vert:#7AD9FF; --signe-sur-page:var(--signe-sur-fonce);
     /* le ل muet de l'article (unité 8), gris marqué : 4,55:1 sur la crème comme sur le marron (Myriam, 07/12) */
     --muet-sur-clair:#786655; --muet-sur-fonce:#B39E83;
     --lock:#5A504A;

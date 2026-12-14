@@ -335,6 +335,7 @@ function stopAudio(o){ // un seul son à la fois : coupe le fichier ET le tampon
   _sndGen++;
   try{ if(typeof suivreArret==='function')suivreArret(); }catch(e){}   // et l'illumination du verset s'éteint avec lui
   try{ if(_curSrc){ _curSrc.stop(); _curSrc=null; } }catch(e){}
+  try{ if(_sfxEnCours){ _sfxEnCours.pause(); _sfxEnCours=null; } }catch(e){}   // la marque sonore jouée par son lecteur à elle (section 8)
   try{ if(_curAudio){ _curAudio.pause(); _curAudio=null; } }catch(e){}
   /* ⚠️ Le pool béni ENTIER et le lecteur de secours, en pause (jamais détruits : la bénédiction d'iOS tient à l'élément). Un exercice du
      registre joue par audioBeni()+play() (jouerSon, jouerSonPuis) sans poserSonCourant() : son élément n'est ni _curAudio ni _curSrc. */
@@ -495,6 +496,8 @@ function pecherSfx(){ // une seule demande par son à la fois ; un échec (hors 
       .then(function(ab){
         _SFXRAW[n]=ab;
         try{ _SFXURL[n]=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'})); }catch(e){}
+        const el=_SFXEL[n];   // lecteur déjà béni sur l'adresse du fichier : il passe aux octets en mémoire (aucun réseau)
+        if(el&&_SFXURL[n]&&el!==_sfxEnCours){ try{ el.src=_SFXURL[n]; el.load(); }catch(e){} }
         decoderSfx(n);
       })
       .catch(function(){ delete _SFXRAW['_'+n]; });
@@ -517,9 +520,58 @@ function _coupeTons(){ _TONS.forEach(function(o){ try{ o.stop(); }catch(e){} });
 /* iOS : le moteur WebAudio se tait quand le téléphone est en mode silencieux, alors que les voix (<audio>) sonnent ; la marque
    sonore n'était donc entendue que si une voix venait de jouer. « playback » la range avec les voix (Safari 16.4+). */
 function sessionAudio(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'; }catch(e){} }
+/* ⛔ LA MARQUE SONORE PASSE PAR UN LECTEUR <audio>, comme les voix (Myriam, 14/12 : muette en silencieux, et la fin de leçon parfois
+   muette sonnerie allumée). Sur iPhone, le moteur Web Audio obéit à l'interrupteur silencieux (la session « playback » ne l'en a pas
+   sorti sur son téléphone), et après une longue leçon il peut se dire « running » sans plus rien faire sortir : le repli ne partait
+   jamais, puisqu'il n'attendait qu'un moteur qui AVOUE dormir. Un lecteur <audio> béni au premier geste joue en lecture média : il
+   ignore l'interrupteur et ne s'endort pas. Un lecteur PAR son, hors du pool des voix : la marque se superpose au mot sans le couper.
+   Le tampon Web Audio n'est plus qu'un repli (lecteur pas encore béni, ou refusé). (journal : son.js · la marque sonore en silencieux, 14/12) */
+const _SFXEL={}, _SFXBEN={}; let _sfxEnCours=null;
+function benirSfx(){ // dans un geste : chaque lecteur joue un silence (la bénédiction d'iOS tient à l'élément), puis prend son son
+  SFX_NOMS.forEach(function(n){
+    if(_SFXEL[n]||_SFXBEN[n]||!SONS['sfx:'+n])return;
+    _SFXBEN[n]=1;
+    try{
+      const a=new Audio(_SIL);
+      const pret=function(){
+        try{a.pause();}catch(e){}
+        a.src=_SFXURL[n]||urlDuSon(SONS['sfx:'+n]); a.preload='auto'; try{a.load();}catch(e){}
+        _SFXEL[n]=a; delete _SFXBEN[n];
+      };
+      const p=a.play();
+      if(p&&p.then)p.then(pret).catch(function(){ delete _SFXBEN[n]; });   // refusé : réessayé au geste suivant
+      else pret();
+    }catch(e){ delete _SFXBEN[n]; }
+  });
+}
+/* La traîne des tickets garde ce qui ne s'est PAS passé comme prévu (jamais chaque son : elle n'a que 30 places), et chaque clôture. */
+function noteSon(n,quoi){
+  try{
+    if(typeof tikNote!=='function')return;
+    tikNote('son '+n+' · '+quoi+' · moteur '+(_sfxCtx?_sfxCtx.state:'—')+' · session '+((navigator.audioSession&&navigator.audioSession.type)||'—'));
+  }catch(e){}
+}
+function sfxParElement(n){ // true si le lecteur de ce son l'a pris ; un refus (jamais une coupure voulue) repasse par le moteur
+  const a=_SFXEL[n]; if(!a)return false;
+  try{
+    if(_sfxEnCours&&_sfxEnCours!==a){ try{_sfxEnCours.pause();}catch(e){} }
+    try{ a.pause(); a.currentTime=0; }catch(e){}
+    _sfxEnCours=a;
+    const gen=_sndGen, p=a.play();
+    if(p&&p.catch)p.catch(function(err){
+      if(err&&err.name==='AbortError')return;   // stopAudio l'a coupé : voulu
+      noteSon(n,'lecteur refusé '+((err&&err.name)||'?'));
+      if(_sfxEnCours===a)_sfxEnCours=null;
+      if(gen===_sndGen)sfxParMoteur(n);
+    });
+    if(n==='fin-lecon')noteSon(n,'lecteur');
+    return true;
+  }catch(e){ return false; }
+}
 function chargerSfx(){ // réveille le moteur à chaque geste, décode les sons courts une seule fois
   try{
     sessionAudio();
+    benirSfx();
     _sfxCtx=_sfxCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(_sfxCtx.state!=='running')_sfxCtx.resume(); // iOS : couvre aussi l'état « interrupted »
     /* ⚠️ Chaque sfx de playSfx doit être décodé ici : sinon il prend le repli <audio>,
@@ -544,9 +596,16 @@ function reveilAudio(){
 try{ document.addEventListener('visibilitychange',function(){ if(!document.hidden){ reveilAudio(); pecherSfx(); } }); }catch(e){}
 /* iOS suspend un contexte audio resté sans geste : chaque toucher le réveille, pour que la clôture d'une leçon ou d'une révision soit toujours sonore (journal : son.js · le son de fin qui manque parfois, 03/11) */
 try{ document.addEventListener('pointerdown',reveilAudio,{capture:true,passive:true}); }catch(e){}
-function playSfx(name){ // récompense/erreur : tampon WebAudio si décodé (jamais bloqué), sinon <audio> béni, sinon SILENCE
+function playSfx(name){ // récompense/erreur/clôture : son lecteur <audio> à lui, sinon le tampon WebAudio, sinon le pool, sinon SILENCE
   if(!SND)return; // « Effets sonores » coupe la récompense À L'INSTANT (Myriam 10/08)
   try{
+    if(sfxParElement(name))return;
+    sfxParMoteur(name);
+  }catch(e){}
+}
+function sfxParMoteur(name){ // l'ancien chemin, devenu repli : tampon WebAudio si décodé, sinon <audio> béni du pool
+  try{
+    if(name==='fin-lecon')noteSon(name,'moteur');
     const b=_SFXB[name];
     if(b&&_sfxCtx){
       /* ⚠️ Pas de stopAudio() ici : le sfx se superpose et le mot finit de sonner
@@ -627,7 +686,7 @@ function errorBeep(){
 let _tocCtx=null;
 function toc(){ // l'erreur : deux frappes du timbre Bayātī, +1,5 puis −1,5 (choix Myriam 07/08) ; l'oscillateur reste en secours
   if(!SND)return; // même règle que playSfx : le repli oscillateur doit se taire aussi
-  if(_SFXB['erreur']){ playSfx('erreur'); return; }
+  if(_SFXEL['erreur']||_SFXB['erreur']){ playSfx('erreur'); return; }
   try{
     _tocCtx=_tocCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(_tocCtx.state!=='running')_tocCtx.resume(); // iOS : couvre aussi l'état « interrupted »
@@ -664,5 +723,7 @@ function chime(){ // petit carillon doux (arpège A5·D6·G6) — Web Audio, san
 UNITS.forEach(function(U){ (U.words||[]).forEach(function(w){
   if (w && w.w && w.snd) inscrireLeSon(w.w, w.snd);
 }); });
-/* la marque sonore en mémoire dès l'ouverture de l'app, sans attendre un geste (la table est complète ici) */
+/* la marque sonore en mémoire dès l'ouverture de l'app, sans attendre un geste (la table est complète ici) ; la session « playback »
+   posée avant tout son (elle couvre les tons générés : okBeep, chime, toc) */
 try{ pecherSfx(); }catch(e){}
+try{ sessionAudio(); }catch(e){}
