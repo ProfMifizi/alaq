@@ -3830,3 +3830,69 @@ html.clair .cta.ok:active{box-shadow:0 2px 0 var(--green-d)}
    fin, plus de pointillé (Myriam, 13/12) ; le ؟ en or foncé ; survolée par le disque, elle passe au jaune doré. */
 #player.on #p-body .chk-trou.chk-trou.chk-trou{background:#F2E9DA !important;border:1.5px solid #D0870D !important;color:#9A5A0B}
 #player.on #p-body .chk-trou.chk-trou.vise{background:#F7CF6A !important}
+
+/* ══ LOT 7 (Myriam, 13/12) · LA CONSIGNE, TOUJOURS À LA MÊME PLACE ══
+   À gauche, 21 px, en haut, sur TOUS les écrans des leçons (avant : 279 écrans centrés, 336 à gauche, 24 en 18 px).
+   Interligne 1,5 au moins pour le français (lecture des dyslexiques). Deux identifiants : elle passe devant les règles
+   des exercices (#p-body.p-xxx .q-title), qui ne fixent plus ni l'alignement ni la taille. */
+#player #p-body .q-title{text-align:left;font-size:21px;font-weight:900;line-height:1.5;align-self:stretch}
+#player #p-body .q-title.scb-consigne{line-height:1.75}   /* unité 11 : la consigne porte de l arabe en ligne (scene-bulle.js), elle garde son 1,75 */
+
+/* ══ LOT 7 · UN GESTE, UN EFFET (src/player/geste.js) ══
+   La carte-image qui se penche vers le doigt : une transformation posée par le module, adoucie ici.
+   Le souffle sous le doigt, seulement quand rien d'autre ne répond : un rond or léger, posé sur la page entière. */
+#player .penche{transition:transform .18s ease-out}
+.souffle{position:fixed;z-index:90;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
+  border:2px solid rgba(208,135,13,.7);pointer-events:none;animation:souffle .55s ease-out forwards}
+html.clair .souffle{border-color:rgba(154,90,11,.6)}
+@keyframes souffle{from{transform:scale(.2);opacity:1}to{transform:scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.souffle{display:none}#player .penche{transition:none}}
+
+/* ══ LOT 7 · L'ÉCHELLE DE L'ÉCRAN (src/player/echelle.js, idée de Myriam, 13/12) ══
+   Le corps de la leçon suit la taille du téléphone, l'iPhone 14 (390 × 844) valant 1 : 0,923 à 360 × 780, 1,06 à 414 × 896,
+   borné à [0,88 ; 1,1]. Les grands caractères la multiplient (--ech-g = 1,22 × --ech). Sans le module, les replis rendent
+   exactement l'ancien rendu (1 et 1,22). Mesuré à 360 × 780 : 18 écrans défilaient, 5 avec l'échelle. */
+#player #p-body{zoom:var(--ech,1)}
+html.gtexte #player #p-body{zoom:var(--ech-g,1.22)}
+/* le couloir de la loupe (loupe-globale.js : 40 + 8 px, injecté après app.css, d'où le html) se mesure en px de l'écran, pas en px zoomés : sans ce rattrapage, à 0,88 la carte du bas glisse sous le drapeau ⚑ */
+html #player.lp-couloir #p-body{margin-bottom:calc(40px / var(--ech,1));padding-bottom:calc(8px / var(--ech,1))}
+/* le haut-parleur du verset garde ses 44 px de haut à l'écran (Myriam, 25/11) quand l'échelle descend sous 1 : seule la zone de toucher grandit, le dessin suit l'échelle */
+#player #p-body .vspk{min-height:max(44px,calc(44px / var(--ech,1)))}
+
+/* ══ LOT 7 · REMPLIR L'ÉCRAN (src/player/remplir.js) ══
+   Corps en colonne flex : la place libre se partage au-dessus et au-dessous de l'exercice, la consigne reste en haut. */
+#player #p-body.remplir .remplir-haut{margin-top:auto}
+#player #p-body.remplir::after{content:"";flex:none;margin-top:auto}
+
+/* ══ LOT 7 · DES INTERLIGNES AÉRÉS (lecture des dyslexiques, maquette v2, carte « interligne ») ══
+   Français à 1,5 au moins, arabe à 1,7 au moins, sur les textes qui passent à la ligne. Relevés par le balayage des 647 écrans
+   des unités 8 à 12 (texte réellement sur deux lignes ou plus, rembourrage exclu) ; la consigne est réglée plus haut. */
+#player #p-body :is(.prop,.qrg-rep,.frt,.rec,.odb-enonce,.apf-carte.fr,.dtm-tachkil,.qzopt,.clv-enonce,.scb-pfr,.scb-decouv,
+  .scb-enonce,.leg,.scb-texte-fr,.scb-chg-fr,.scb-ptete,.st,.ga-lab,.ext-bloc,.odb-bloc.fr,.asm2-choix,.q-note){line-height:1.5}
+#player #p-body :is(.apf-carte:not(.fr),.trc-vl,.asm2-texte,.scb-mots){line-height:1.7}
+
+/* ══ LOT 7 · GRANDS CARACTÈRES : L'ÉCRITURE ET « GLISSE LE HARF » (Myriam, 13/12 : « zéro défilement, à privilégier ») ══
+   Le clavier garde sa taille, comme ceux de la dictée et du bilan d'écriture (_dictee-css.js, _bilan-css.js) : ses rangées
+   de 5 touches tiennent sur une ligne. Le haut-parleur et l'image se serrent ; le texte, lui, reste en grands caractères. */
+html.gtexte #player #p-body.p-clv .clv-clavier{zoom:.8197;width:calc(100% + 18px);margin-left:-9px;margin-right:-9px}
+html.gtexte #player #p-body.p-clv .clv-dictee .spk{width:72px;height:50px}
+html.gtexte #player #p-body.p-clv{--clv-illu-h:72px;gap:6px}
+html.gtexte #player #p-body.p-clv .clv-cmd{zoom:.8197}
+/* « Glisse chaque harf » : des scènes plus basses, les harfs à glisser restent sous les yeux */
+html.gtexte #player #p-body.p-clh .clh-scene .clh-dessin :is(img,svg){height:58px}
+html.gtexte #player #p-body.p-clh .clh-scene{min-height:0;padding:6px 12px}
+html.gtexte #player #p-body.p-clh{gap:10px}
+html.gtexte #player #p-body.p-clh .clh-scenes{gap:6px}
+#player #p-body :is(.trc-tete.texte > span,.cmp-titre){line-height:1.5}
+
+/* ══ LOT 7 (Myriam, 13/12, capture de Réviser › lettres) · LA RANGÉE DE LA HAMZA COMME LES AUTRES LETTRES ══
+   Ses cases étaient à 42 px et 70 px de haut, les lettres à 27 px et 45 px. Dans Réviser seulement : la même rangée sert
+   aux exercices des leçons, où elle garde sa taille. La hauteur est celle d'une case de lettre, le signe centré dedans. */
+#view-reviser .lg-hamza .hz{font-size:27px;line-height:1;padding:6px 0 0;min-height:0;height:var(--lg-cell-h,45px);font-weight:400}   /* 6 px en haut : de l air au-dessus de la hamza de أ (règle du 30/10) */
+
+/* ══ LOT 7 (Myriam, 13/12, préview : « les mots arabes mêlés au français du quiz sont trop gros ; ils devraient avoir la taille
+   des mots du verset ») · scènes à bulle de l'unité 11 : dans une réponse EN FRANÇAIS, le mot arabe prend la taille des mots du
+   verset (27 px, --pfs de .scb-passages), plus les 42 px d'une carte en arabe seul. */
+#player #p-body .scb-carte .frt .ar{font-size:27px;line-height:1.2}
+/* écran court (iPhone SE) : l'interligne 1,5 de la consigne coûtait 2 px à la 3ᵉ carte des quiz à trois cartes ; ses marges les rendent */
+@media (max-height:640px){html:not(.gtexte) #player #p-body:has(.opts.grid3,.lsr-choix,.sg-choix) .q-title{margin:4px 0 8px}}
