@@ -22,10 +22,17 @@
    Gardes : outils/verifier-interface.mjs, previews/_verif_interface.html. */
 
 /* L'ID YouTube de chaque unité (clé = numéro d'unité). ytEmbed accepte un lien complet
-   ou l'ID nu ; on garde l'ID, il ne traîne aucun paramètre de partage. */
-const UNIT_VIDEOS={1:'38e90_2GqrA',2:'yojEZqrNtng',3:'IfAzgfYliZo',4:'KmwhLil23II',5:'vKp0h2iV8oE',6:'6BZ3y0JAwo8',7:'k3WGpQkmcco',8:'JaalTkFpgnw'};
+   ou l'ID nu ; on garde l'ID, il ne traîne aucun paramètre de partage. Une unité à plusieurs
+   vidéos porte une liste [ID, titre], dans l'ordre où l'élève les regarde. */
+const UNIT_VIDEOS={1:'38e90_2GqrA',2:'yojEZqrNtng',3:'IfAzgfYliZo',4:'KmwhLil23II',5:'vKp0h2iV8oE',6:'6BZ3y0JAwo8',7:'k3WGpQkmcco',
+  8:[['JaalTkFpgnw','L’article'],['1HMK8UlqKOc','Les lettres solaires et lunaires']],
+  9:'Z1C4pzPFxic',10:'rPrI0eEuSJs',
+  11:[['Ke3mkhzl1VM','Le pronom attaché'],['-L07oN9OpF4','Le verbe inaccompli'],['_4ipJA6ldak','Le mot qui décrit']],
+  12:'6eUlBAxP1m0'};
 
 function ytEmbed(v){ if(!v)return''; v=String(v).trim(); let id='',m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); if(m)id=m[1]; else if(/^[\w-]{11}$/.test(v))id=v; return id?('https://www.youtube.com/embed/'+id):''; }
+/* les vidéos d'une unité : [[adresse du lecteur, titre], …] ; une valeur vide n'en donne aucune */
+function videosDe(no){ const v=UNIT_VIDEOS[no]; return (Array.isArray(v)?v:[[v,'']]).map(x=>[ytEmbed(x[0]),x[1]||'']).filter(x=>x[0]); }
 
 let coursOpen={resume:{},vocab:{}};
 /* la carte du tachkīl est dépliable comme les accordéons d'unité, mais sans numéro ni lettres :
@@ -327,9 +334,9 @@ function renderCours(sub){
   const head=U=>'<div class="ctt"><div class="cno">'+toAr(U.no)+'</div><h3>Unité</h3>'+((U.letters||[]).length?'<div class="clet">'+U.letters.join(' ')+'</div>':'<div class="clet csujet">'+sujetCours(U)+'</div>')+'</div>';
 
   if(sub==='video'){
-    h+=unlocked.map(i=>{ const U=UNITS[i]; const emb=ytEmbed(UNIT_VIDEOS[U.no]);
-      return '<div class="ccard">'+head(U)+(emb
-        ?'<div class="vembed"><iframe src="'+emb+'" allowfullscreen loading="lazy"></iframe></div>'
+    h+=unlocked.map(i=>{ const U=UNITS[i]; const vids=videosDe(U.no);
+      return '<div class="ccard">'+head(U)+(vids.length
+        ?vids.map(v=>(v[1]?'<div class="vtitre">'+v[1]+'</div>':'')+'<div class="vembed"><iframe src="'+v[0]+'" allowfullscreen loading="lazy"></iframe></div>').join('')
         :'<div class="vsoon"><div class="vic">'+icoCreme('tab-video')+'</div>Vidéo bientôt disponible</div>')+'</div>'; }).join('');
   }
   else if(sub==='resume'){

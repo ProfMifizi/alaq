@@ -1836,6 +1836,9 @@ html.gtexte #fb .d9-err b{font-size:30px}
 .lrow .ltx .lm{font-family:var(--ui);color:var(--muted);font-size:12px;line-height:1.4}
 .vembed{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .vembed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* une unité à plusieurs vidéos : un titre court au-dessus de chacune */
+.vtitre{font-family:var(--ui);font-size:15px;font-weight:800;color:var(--cream);margin:0 0 8px}
+.vembed+.vtitre,.vembed+.vembed{margin-top:16px}
 .vsoon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;
   aspect-ratio:16/9;border-radius:14px;border:1px dashed var(--line);background:var(--panel2);
   color:var(--muted);font-family:var(--ui);font-weight:800;font-size:14px;text-align:center;padding:0 18px}
@@ -1972,6 +1975,7 @@ html:not(.clair) #view-cours .acc-h .acc-chev{color:#6B5A48}
 html:not(.clair) #view-cours .ccard:not(.acc){background:#F2E9DA;border-color:#BFAE92}
 html:not(.clair) #view-cours .ccard:not(.acc) .ctt h3{color:#3A2410}
 html:not(.clair) #view-cours .ccard:not(.acc) .ctt :is(.clet,.clet *){color:#8A4A00}
+html:not(.clair) #view-cours .ccard:not(.acc) .vtitre{color:#3A2410}
 html:not(.clair) #view-cours .vsoon{background:#E7DAC3;border-color:#BFAE92;color:#4E3210}
 /* ============================================================
    MODE ORDINATEUR ET TABLETTE — 3 colonnes plein écran
