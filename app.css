@@ -23,9 +23,9 @@
     --bg:#252120; --panel:#322B28; --panel2:#3C342F; --line:#4A403A;
     --gold:#D0870D; --gold2:#E8A94F; --gold-d:#B5751F;
     --cream:#F2E9DA; --muted:#B9A99A;
-    /* le vert de réussite, vif (Myriam, 14/12, préview lot 8 : « A · Herbe ») ; le clair garde le sien plus bas */
-    --green:#58CC02; --green-d:#46A302; --green-bg:#1E3317;
-    --coral:#FF4B4B; --coral-d:#D93636; --coral-bg:#3D1E1C;   /* le rouge d'erreur, vif, assorti au vert (Myriam, 15/12 : « A · Rouge vif ») ; le clair garde le sien */
+    /* le vert de réussite : olive (Myriam, 19/12, préview « Vert et débord » : « Olive + terre cuite » ; #58CC02 de « A · Herbe » était celui de Duolingo, hors charte) ; le clair garde le sien plus bas */
+    --green:#8FB339; --green-d:#6F8F2B; --green-bg:#2A3317;
+    --coral:#E36A52; --coral-d:#B4402D; --coral-bg:#3A1F1A;   /* le rouge d'erreur : terre cuite (Myriam, 19/12 : « Olive + terre cuite » ; un cran plus clair que #D9553F pour tenir 4,5:1 en texte) ; le clair garde le sien */
     /* ⚠️ 17/08 — LA TACHKĪL PASSE AU BLEU (décision de Myriam, preview harakat-bleu-v1
        validée). C'est LE MÊME bleu que l'unité 8 (`--info`, noyau.css) : elle y avait déjà
        mis la terminaison dhamma/dhammatayn en bleu, et Myriam veut une seule couleur pour
