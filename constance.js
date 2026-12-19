@@ -7,7 +7,7 @@
    · l'objectif du jour : objMinutes, objGoal, objAddSec, objFete, objRingHTML ;
    · la série : today / yesterday / _dayNum / daysGap / _addDays (heure locale), validerJour,
      feteJourPending, et l'écran des 7 épis (showStreak, streakPrecharger, streakRecite, streakContinue) ;
-   · le Ghufrān : GHUF_MAX_JOURS, maybeGhufranPrompt, showGhufranInfo, closeGhufran, useGhufran,
+   · le Ghufrān : GHUF_MAX_JOURS, detecterAbsence, maybeGhufranPrompt, ghufPlusTard, ghufranUtilisable, showGhufranInfo, closeGhufran, useGhufran,
      ABSENCE_TAUX, retrogradation, acceptMiss ;
    · l'écran de fin : fillFinishConstance, ICO_*_FIN, caseHTML, fillFinishCases ;
    · le passage de minuit : majJour et ses trois branchements, rollConstance, la migration v7.
@@ -305,8 +305,17 @@ function meilleureSerie(){
   return m;
 }
 function noterSerieMax(){ var m=meilleureSerie(); if((S.serieMax||0)<m) S.serieMax=m; }   // écrit AVEC l'épi : avant qu'une absence ne le remette à zéro
+/* Le rang suit la série EN COURS (Myriam, 19/12 : la série retombée à 1 laissait Al-Muthābara). Seule exception : un Ghufrān encore
+   utilisable garde la série d'avant l'absence — le rang ne bouge pas tant que l'élève peut la sauver. meilleureSerie() reste le
+   record (badges, carte) mais ne fixe plus le rang. (journal : constance.js · le rang suit la série en cours) */
+function serieCourante(){
+  var s=S.streak||0;
+  if((S.pendingMiss||0)>0&&typeof S._streakAvantMiss==='number'&&(S.pendingMiss<=GHUF_MAX_JOURS)&&(S.ghufLeft||0)>=S.pendingMiss)
+    return S._streakAvantMiss+(S.lastDay===today()?Math.max(1,s):0);   // ce que useGhufran rendrait
+  return s;
+}
 function rankFor(score,serie){
-  score=Math.max(0,score||0); serie=Math.max(0,(serie===undefined?meilleureSerie():serie)||0); var idx=0;
+  score=Math.max(0,score||0); serie=Math.max(0,(serie===undefined?serieCourante():serie)||0); var idx=0;
   for(var i=0;i<RANKS.length;i++){ if(score>=RANKS[i].min&&serie>=(RANKS[i].epi||0))idx=i; }
   var cu=RANKS[idx], nx=RANKS[idx+1], prog=100;
   if(nx){   // la jauge avance au rythme du MOINS avancé des deux : les points ou les épis
@@ -379,11 +388,24 @@ function fillFinishCases(pct,graines){
 }
 function _dayNum(x){ if(!x)return 0; var p=x.split('-'); return Math.round(Date.UTC(+p[0],(+p[1])-1,+p[2])/864e5); }
 function daysGap(a,b){ return _dayNum(b)-_dayNum(a); }
+/* L'absence se lit aussi sur S.lastDay (le dernier jour VALIDÉ), pas seulement sur consDay (le dernier jour où l'app
+   s'est ouverte) : qui ouvre l'app chaque jour sans rien terminer garde consDay à jour, et le jour manqué ne
+   s'annonçait qu'APRÈS la leçon — la série était déjà repassée à 1 sans qu'on ait proposé le Ghufrān.
+   Idempotent ; ne fait rien sans série à protéger. (journal : constance.js · l'absence lue sur lastDay) */
+function detecterAbsence(){
+  if(!S.lastDay||!(S.streak>0)||S.lastDay>=yesterday())return false;
+  var g=Math.max(0,daysGap(S.lastDay,today())-1);
+  if(g<=(S.pendingMiss||0))return false;
+  S.pendingMiss=g;
+  if(typeof S._streakAvantMiss!=='number')S._streakAvantMiss=S.streak;   // la série à rendre si le Ghufrān est utilisé
+  return true;
+}
 function rollConstance(){
   var t=today(), mk=t.slice(0,7);
   if(typeof S.consScore!=='number')S.consScore=0;
   if(typeof S.ghufLeft!=='number')S.ghufLeft=2;
   if(S.ghufMonth!==mk){ S.ghufMonth=mk; S.ghufLeft=2; }              // recharge mensuelle
+  detecterAbsence();
   if(!S.consDay){ S.consDay=t; S.consFlags={}; saveLocal(); return; }
   if(S.consDay!==t){
     var missed=daysGap(S.consDay,t)-1;                               // jours pleins sautés
@@ -459,8 +481,11 @@ function bumpConstance(kind){
 }
 /* Ghufrān غفران : gel de série activé par l’élève (2/mois, jamais à vendre) */
 const GHUF_MAX_JOURS=2; // un Ghufrān par jour manqué, deux jours au plus ; au-delà, aucun rattrapage (Myriam, 09/12)
+let _ghufReporte=false;   // « plus tard » : la proposition ne revient pas avant la prochaine ouverture de l'app
 function maybeGhufranPrompt(){
+  try{ if(detecterAbsence())saveLocal(); }catch(e){}   // l'état peut venir d'arriver du nuage : on relit l'absence avant de décider
   if(!(S.pendingMiss>0)) return;
+  if(_ghufReporte) return;
   if(document.getElementById('ghufModal')) return;
   var m=document.createElement('div'); m.className='finish on'; m.id='ghufModal';
   /* Un Ghufrān par jour manqué (2 jours : 2 Ghufrān), 2 par mois ; 3 jours, ou pas assez de Ghufrān : la série repart à zéro.
@@ -492,8 +517,17 @@ function maybeGhufranPrompt(){
     '<h2 style="margin:6px 0 18px">Tu as manqu\u00e9 '+S.pendingMiss+' jour'+(S.pendingMiss>1?'s':'')+'</h2>'+
     '<button class="cbtn" onclick="useGhufran()">Utiliser '+(S.pendingMiss>1?S.pendingMiss:'un')+' Ghufr\u0101n</button>'+
     '<button class="cbtn" style="background:var(--panel2);color:var(--cream);border:1px solid var(--line);margin-top:8px" onclick="acceptMiss()">Non, j\u2019assume</button>'+
+    '<button class="cbtn" style="background:none;color:var(--muted);border:none;margin-top:4px;box-shadow:none" onclick="ghufPlusTard()">Décider plus tard</button>'+
     '</div>';
   document.body.appendChild(m);
+}
+/* Décider plus tard : rien n'est tranché, la série reste rattrapable — le bouton du Profil (colombes) propose le Ghufrān tant qu'il sert. */
+function ghufPlusTard(){ _ghufReporte=true; closeGhufran(); }
+/* Un Ghufrān peut-il servir MAINTENANT ? Une série à compléter, des Ghufrān en réserve, et l'absence dans la limite. */
+function ghufranUtilisable(){
+  try{ detecterAbsence(); }catch(e){}
+  var m=S.pendingMiss||0;
+  return m>0 && m<=GHUF_MAX_JOURS && (S.ghufLeft||0)>=m;
 }
 /* La tuile 🕊️ de Progrès explique la règle — l'écran qui propose un Ghufrān, lui, reste muet */
 function showGhufranInfo(){
@@ -510,6 +544,9 @@ function showGhufranInfo(){
     '<ul class="ghi-regles"><li>1 ghufran = 1 jour manqu\u00e9 pardonn\u00e9</li><li>2 ghufran par mois</li>'+
       '<li>'+(GHUF_MAX_JOURS+1)+' jours manqu\u00e9s : ta s\u00e9rie repart \u00e0 z\u00e9ro</li></ul>'+
     '<p class="ghi-fin">La r\u00e9gularit\u00e9 est cl\u00e9 de la r\u00e9ussite.</p>'+
+    (ghufranUtilisable()
+      ? '<button class="cbtn ghi-use" style="margin-top:14px" onclick="document.getElementById(\'ghufInfoModal\').classList.remove(\'on\');useGhufran()">Utiliser '+(S.pendingMiss>1?S.pendingMiss+' Ghufr\u0101n':'un Ghufr\u0101n')+'</button>'
+      : '')+
     '</div>';
   m.classList.add('on');
 }
@@ -546,10 +583,13 @@ const ABSENCE_TAUX = 0.15;   // du score au moment de la casse, PAR jour manqué
 function retrogradation(){
   var m=S.pendingMiss||0;
   var base=Math.max(0,S.consScore||0);
-  var avant=rankFor(base).idx;
+  /* le rang suit aussi la série : « avant » avec la série d'avant l'absence, « vers » avec celle qui reste après (acceptMiss) */
+  var serieAvant=Math.max(S.streak||0, S._streakAvantMiss||0);
+  var serieApres=_casseEnCours()?Math.max(1,S.streak||0):((S.lastDay===today())?1:0);
+  var avant=rankFor(base,serieAvant).idx;
   /* linéaire : chaque jour retire la MÊME part, jamais une part de ce qui reste */
   var score=Math.max(0, Math.round(base*(1-ABSENCE_TAUX*m)));
-  var vers=rankFor(score).idx;
+  var vers=rankFor(score,serieApres).idx;
   return {m:m, avant:avant, vers:vers, score:score, perdu:vers<avant};
 }
 function acceptMiss(){
