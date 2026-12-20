@@ -3698,7 +3698,7 @@ html.clair #player.on #p-body .scb-cart .scb-expr{--voile:rgba(255,255,255,.55);
 /* une seule ligne : la marge passe en haut, sinon la pastille haute sort de la feuille */
 #player.on #p-body :is(.tz-ligne,.tz-duo,.lm-ligne){padding-top:18px;padding-bottom:4px}
 /* l'encre de la feuille, DANS la feuille seulement : une .tz-let hors feuille (le tableau de l'annexion) garde la sienne */
-#player.on #p-body :is(.verse.spot .vl,:is(.tz-ligne,.tz-duo) :is(.tz-let,.tz-ref,.tz-fleche),.lm-ligne .lm-u,.letrow .letb),
+#player.on #p-body :is(.verse.spot .vl,:is(.tz-ligne,.tz-duo) :is(.tz-let,.tz-ref,.tz-fleche,.tz-cible),.lm-ligne .lm-u,.letrow .letb),
 html.clair #player.on #p-body .verse.spot .vl{color:var(--cle-encre);position:relative}
 #player.on #p-body .letrow .letb{background:none;border:0;box-shadow:none}
 #player.on #p-body :is(.verse.spot .vl.hit,:is(.tz-ligne,.tz-duo) .tz-let.trouve,.lm-ligne .lm-u.trouve),html.clair #player.on #p-body .verse.spot .vl.hit{color:#2B1B0A;text-shadow:none}
