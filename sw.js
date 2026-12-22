@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v374-2026-12-21';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v375-2026-12-22';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -528,6 +528,12 @@ const AUDIOS=[
 "audios-app-alaq/mot-ayn.mp3",
 "audios-app-alaq/mot-aynul-himar.mp3",
 "audios-app-alaq/mot-bab.mp3",
+"audios-app-alaq/mot-sathu-baytin.mp3",
+"audios-app-alaq/mot-babu-mirhadin.mp3",
+"audios-app-alaq/mot-kubu-halibin.mp3",
+"audios-app-alaq/mot-suru-baytin.mp3",
+"audios-app-alaq/mot-kubu-asirin.mp3",
+"audios-app-alaq/mot-babu-hammamin.mp3",
 "audios-app-alaq/mot-umurul-bint.mp3",
 "audios-app-alaq/mot-babu-albayti-alkabiru.mp3",
 "audios-app-alaq/mot-babu-baytiki.mp3",
@@ -1487,6 +1493,9 @@ self.addEventListener('activate',e=>{
       'mot-bab-f.mp3',
       /* 01/09 : mot-bi recoupé sous le même nom (journal : sw.js · mot-bi.mp3 recoupé) */
       'mot-bi.mp3',
+      /* 22/12 — la voix de Myriam remplace l'ancienne voix IA de بِنْتٌ sous le MÊME nom : sans cette ligne, les
+         appareils qui l'ont déjà entendue la garderaient à vie (cache MEDIA, jamais purgé). */
+      'mot-bint.mp3',
     ]
       .map(f=>m.delete('audios-app-alaq/'+f,{ignoreSearch:true})));
     /* 27/11 : Myriam a refait ses enregistrements — mêmes noms, contenus neufs. Jetés UNE fois (témoin dans MEDIA) : rejouée à chaque
