@@ -705,7 +705,7 @@
   .onb-back{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer;padding:0 4px;line-height:1}
   .onb-track{flex:1;height:10px;background:#3a322d;border-radius:6px;overflow:hidden}
   .onb-fill{height:100%;width:0;background:var(--gold);border-radius:6px;transition:width .3s}
-  .onb-body{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+  .onb-body{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding-bottom:6px}   /* le liseré de 5 px sous « CONTINUER » (box-shadow) était rogné par ce conteneur défilant (Myriam, 23/12) */
   .obs{display:none;flex:1;flex-direction:column;justify-content:center;text-align:center}
   .obs.on{display:flex}
   .obs h1{font-size:20px;font-weight:900;margin:0 0 6px}
@@ -1426,7 +1426,8 @@ html:not(.clair) #view-reviser .wspk .spk{color:#F2E9DA}
 .rq-nom .ck{flex:0 0 12px;color:var(--gold);font-weight:900;font-size:14px;text-align:center}
 /* LES NOMS D'ALLAH (Myriam, 11/12, LOT 3) : la fenêtre est jaune — titre, ✕, compte en marron foncé ; cartes marron foncé dans les
    deux thèmes, le nom en jaune doré clair, la traduction en crème pleine ; APPRENDRE crème, encre marron foncé, jamais pâli */
-.rq-pop-noms{--noms-brun:#3A2410}
+/* 23/12 : fond jaune FIXE dans les deux thèmes (--gold2 du clair est le brun #7E4808 : titre à 1,96:1 ; jaune = 7,10:1) */
+.rq-pop.rq-pop-noms{--noms-brun:#3A2410;--accent:#E8A94F}
 .rq-pop-noms .dt-t,.rq-pop-noms .dt-x-btn,.rq-pop-noms .rq-noms-compte,.rq-pop-noms .rq-noms-vide{color:var(--noms-brun);opacity:1}
 .rq-noms-vide{font-family:var(--ui);font-size:12.5px;font-weight:700;text-align:center;margin:8px 0}
 .rq-pop-noms .rq-noms{border-color:rgba(58,36,16,.3)}
@@ -3524,15 +3525,14 @@ html.clair #player{--empreinte-f:rgba(240,196,106,.2);--empreinte-b:#D0870D;--vo
   background:linear-gradient(160deg,var(--voile),rgba(255,255,255,0) 38%) var(--cle-fond);
   box-shadow:2px 2px 0 rgba(208,135,13,.7),0 10px 20px rgba(0,0,0,.26),inset 0 0 0 6px rgba(168,148,111,.12)}
 
-/* « Révèle le mot » : brun doux, une bande d'or suit le doigt (--p, posé par setupRead) */
+/* « Révèle le mot » (Myriam, 23/12 : « c'est le mot qui s'illumine, pas l'arrière-plan qui se colore », variante A) :
+   la carte ne change plus de fond, seules les lettres s'allument en brun doré (or clair sur la carte brune du thème clair) */
 #player.on #p-body .readbox.reveal{position:relative;overflow:hidden;isolation:isolate;align-items:center;height:210px;padding:0 10px;
   font-size:80px;line-height:1.8;border:1.5px solid var(--cle-bord);border-radius:16px;background:var(--feuille);box-shadow:2px 2px 0 var(--filet-c)}
-#player.on #p-body .readbox.reveal::before{content:"";position:absolute;z-index:-1;right:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:#F6D58A}
-#player.on #p-body .readbox.reveal[dir="ltr"]::before{right:auto;left:0}
-html.clair #player.on #p-body .readbox.reveal::before{background:#8F5E12}
-#player.on #p-body .readbox.reveal .rc{color:var(--cle-doux);text-shadow:none}
+#player.on #p-body .readbox.reveal .rc{color:var(--cle-doux);opacity:.45;text-shadow:none;transition:color .2s,opacity .2s,text-shadow .2s}
 html.clair #player.on #p-body .readbox.reveal .rc{color:#C2AA84}
-#player.on #p-body .readbox.reveal .rc.on,html.clair #player.on #p-body .readbox.reveal .rc.on{color:var(--cle-encre);text-shadow:none}
+#player.on #p-body .readbox.reveal .rc.on{color:#8A4A00;opacity:1;text-shadow:0 0 12px rgba(208,135,13,.55)}
+html.clair #player.on #p-body .readbox.reveal .rc.on{color:#F0C46A;opacity:1;text-shadow:0 0 12px rgba(240,196,106,.55)}
 
 /* les versets en feuillets : la chasse de la Fātiḥa et les الـ de l'unité 8 */
 #player.on #p-body .chf-versets{gap:8px}

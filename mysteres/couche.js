@@ -419,7 +419,7 @@ const entete = () => '<button class="lm-back" data-lm="retour" aria-label="Retou
 
 /* ——— le Profil : l'utilisateur, la carte, les succès ——— */
 const champ = (id, lib, val) => '<button class="lm7-champ" data-lm="modifier:'+id+'" aria-label="Modifier ton '+lib.toLowerCase()+' : '+esc(val || 'vide')+'"><span class="lm7-champ-t"><span class="lm7-lib">'+lib+'</span><span class="lm7-val'+(val ? '' : ' vide')+'">'+(val ? esc(val) : 'Ajoute ton '+lib.toLowerCase())+'</span></span>'+crayon()+'</button>';
-const champLecture = (lib, val) => '<div class="lm7-champ lm7-champ-ro"><span class="lm7-champ-t"><span class="lm7-lib">'+lib+'</span><span class="lm7-val'+(val ? '' : ' vide')+'">'+(val ? esc(val) : 'Pas encore de compte')+'</span></span></div>';
+const champLecture = (lib, val) => '<div class="lm7-champ lm7-champ-ro"'+(val ? '' : ' role="button" tabindex="0" aria-label="Créer mon compte" onclick="showObAccount()"')+'><span class="lm7-champ-t"><span class="lm7-lib">'+lib+'</span><span class="lm7-val'+(val ? '' : ' vide')+'">'+(val ? esc(val) : 'Pas encore de compte')+'</span></span></div>';
 function ghufranLigne(){
   const n = typeof S.ghufLeft === 'number' ? S.ghufLeft : 2, colombe = on => icoImg('ecran-ghufran', 'lm7-gh-j' + (on ? '' : ' off'));
   return '<button class="lm7-gh" onclick="showGhufranInfo()" aria-label="Ghufrān : '+n+' sur 2 ce mois"><span class="lm7-gh-lib">Ghufrān</span>'+colombe(n >= 1)+colombe(n >= 2)+'</button>';

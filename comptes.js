@@ -247,6 +247,7 @@ function cloudCardHTML(mode){
   if(CLOUD.user)return '<div class="acct" style="border:none;padding:4px 0"><span class="acct-dot"></span><span class="acct-mail">'+(CLOUD.user.email||'')+'</span>'+
     '<button class="acct-out" onclick="cloudLogout()">se déconnecter</button></div>'; // sobre : point de présence + e-mail, rien d'autre
   /* mode 'login' = « J'ai déjà un compte » : pas de case RGPD, le consentement date de l'inscription. */
+  cloudArmerVeille();
   return '<input id="cloudEmail" type="email" autocomplete="email" inputmode="email" placeholder="Ton e-mail" oninput="cloudMailInput()" style="'+inp+'">'+
     (mode==='login'?'':
       '<label class="rgpd-l"><input type="checkbox" id="cloudRgpd" onchange="cloudMailInput()">'+
@@ -275,6 +276,25 @@ function cloudMailInput(){
 function cloudCodeInput(){
   var c=document.getElementById('cloudCode'), b=document.getElementById('cloudVerifyBtn');
   if(b)b.disabled=(((c||{}).value||'').replace(/\D/g,'').length<6);
+}
+/* Le remplissage automatique d'iOS (l'e-mail proposé au-dessus du clavier, le code reçu par mail) peut poser la valeur SANS événement `input` :
+   le bouton restait crème (éteint) devant un e-mail et une case valides, et le doigt n'arrivait jamais au serveur (iPhone d'un testeur, 22/12 :
+   aucune requête /auth/v1/otp). Les deux boutons sont donc relus à chaque geste dans le formulaire, et toutes les 350 ms pendant 90 s après
+   le dernier. Rien ne tourne tant que personne n'a touché au formulaire (les bancs en bac nu ne voient aucune minuterie). */
+var _cloudVeille=0, _cloudFin=0, _cloudArme=0;
+function cloudRelire(){ try{ cloudMailInput(); cloudCodeInput(); }catch(e){} }
+function cloudVeiller(e){
+  var t=e&&e.target; if(!t||!t.id||!/^cloud(Email|Rgpd|Mkt|Code)$/.test(t.id))return;
+  cloudRelire(); _cloudFin=Date.now()+90000;
+  if(_cloudVeille)return;
+  _cloudVeille=setInterval(function(){
+    cloudRelire();
+    if(Date.now()>_cloudFin||!document.getElementById('cloudSendBtn')){ clearInterval(_cloudVeille); _cloudVeille=0; }
+  },350);
+}
+function cloudArmerVeille(){   // posée à l'AFFICHAGE du formulaire, jamais au chargement (le banc compte les instructions qui agissent au chargement)
+  if(_cloudArme)return; _cloudArme=1;
+  ['focusin','input','change','keyup','focusout','animationstart'].forEach(function(n){ document.addEventListener(n,cloudVeiller,true); });
 }
 
 function onbStart(){ ONB={step:0,data:{}}; document.getElementById('onb').classList.add('on'); onbShow(); var v=document.getElementById('obVideo'); if(v){try{v.play();}catch(e){}}
@@ -370,12 +390,23 @@ function obPasMoi(){
   try{ if(typeof SYNC.pasMoi==='function'){ if(SYNC.pasMoi()){ try{ if(typeof rappelRendre==='function')rappelRendre(); }catch(e){} } return; } }catch(e){}
   try{ location.reload(); }catch(e){}
 }
+/* Une seule carte de compte vivante à la fois : le Profil (« Mon compte ») et les fenêtres d'inscription / de connexion fabriquent la MÊME carte, donc les
+   mêmes id. getElementById rend alors le premier du DOM — celui du Profil, caché sous la fenêtre, vide et case décochée : le bouton « Recevoir mon code »
+   ne s'allumait jamais, quoi que l'élève tape (iPhone d'un testeur et simulateur, 22-23/12 : Profil visité, puis fin de la 1re leçon). La carte qui s'ouvre
+   vide toute autre copie ; le Profil se repeint à sa prochaine ouverture. */
+function cloudUneSeuleCarte(mien){
+  ['cloudEmail','cloudRgpd','cloudMkt','cloudCode','cloudStep2','cloudSendBtn','cloudVerifyBtn','cloudKnown','cloudNew','cloudMailEcho']
+    .forEach(function(id){
+      Array.prototype.slice.call(document.querySelectorAll('#'+id)).forEach(function(o){
+        if(mien&&mien.contains(o))return;
+        var c=o.closest('#obAccountCard,#obLoginCard,.ccard'); if(c)c.innerHTML='';
+      });
+    });
+}
 function obLoginOpen(){
   /* Une seule carte de connexion vivante : avec deux #cloudEmail (et deux #cloudRgpd) dans le DOM,
      getElementById rendrait le mauvais et la case RGPD réapparaîtrait à la connexion. */
-  var mien=document.getElementById('obLoginCard');
-  ['cloudEmail','cloudRgpd','cloudCode','cloudStep2','cloudSendBtn','cloudVerifyBtn','cloudKnown','cloudNew','cloudMailEcho']
-    .forEach(function(id){ var o=document.getElementById(id); if(o&&(!mien||!mien.contains(o))){ var c=o.closest('#obAccountCard,.ccard'); if(c)c.innerHTML=''; } });
+  cloudUneSeuleCarte(document.getElementById('obLoginCard'));
   var c=document.getElementById('obLoginCard'); if(c)c.innerHTML=cloudCardHTML('login');
   document.getElementById('obLogin').classList.add('on'); document.getElementById('obLogin').classList.remove('cx-code');
   try{ document.documentElement.classList.remove('voile-entree'); }catch(e){}   // la page est là : le voile d'index.html tombe
@@ -467,7 +498,7 @@ function savePrenom(){
   closePrenom(); try{renderProg();}catch(_){}
 }
 function showObAccount(){
-  var card=document.getElementById('obAccountCard'); if(card)card.innerHTML=cloudCardHTML();
+  var card=document.getElementById('obAccountCard'); if(card){ cloudUneSeuleCarte(null); card.innerHTML=cloudCardHTML(); }
   var ci=document.getElementById('cloudEmail'); if(ci&&window._cnxEmail){ ci.value=window._cnxEmail; try{ cloudMailInput(); }catch(e){} }   // l'e-mail tapé sur la page de connexion
   var q=document.getElementById('obQuote'); if(q)q.style.display='';
   var t=document.getElementById('obAccountTitle'); if(t)t.textContent=obAccTitle();
@@ -475,7 +506,10 @@ function showObAccount(){
   var sc=document.getElementById('obSecours'); if(sc)sc.style.display='none';
   document.getElementById('obAccount').classList.add('on');
 }
-function obAccountClose(){ var o=document.getElementById('obAccount'); o.classList.remove('on'); var c=document.getElementById('obAccountCard'); if(c)c.innerHTML=''; returnFromPlayer(); } // vider la carte : pas de #cloudEmail en double avec Progrès
+function obAccountClose(){ var o=document.getElementById('obAccount'); o.classList.remove('on'); var c=document.getElementById('obAccountCard'); if(c)c.innerHTML='';
+  /* ouverte depuis le Profil (le champ « Mail »), la fenêtre rend la main au Profil, repeint : sa carte « Mon compte » a été vidée à l'ouverture (cloudUneSeuleCarte) */
+  var vp=document.getElementById('view-prog'); if(vp&&!/display\s*:\s*none/.test(vp.getAttribute('style')||'')&&typeof renderProg==='function'){ renderProg(); return; }
+  returnFromPlayer(); } // vider la carte : pas de #cloudEmail en double avec Progrès
 function resetProgress(){ document.getElementById('confirmReset').classList.add('on'); }
 function cancelReset(){ document.getElementById('confirmReset').classList.remove('on'); }
 async function doReset(){
