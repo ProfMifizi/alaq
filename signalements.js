@@ -5,6 +5,7 @@
    · 🤖 les tickets : _tikJournal (la traîne des ~30 derniers événements), tikNote,
      tikEnvoyer, tikPoster, la file alaq_tikq, et les deux capteurs (error en phase de
      capture, unhandledrejection).
+   · le compteur ANONYME des nouveaux : compterOuverture, compterEtape, compterCode.
 
    Script classique, pas un module :
    ① le HTML statique (squelette.js, posé avant tout script qui le lit) l'appelle en ligne (le ⚑, le voile, les
@@ -19,8 +20,8 @@
    avant la déclaration de BUILD la trouverait en zone morte temporelle, et le ticket
    ne partirait pas.
 
-   AU CHARGEMENT (les deux files de purge) : SUPA_URL, SUPA_ANON (progression.js) et
-   localStorage — rien du grand script.
+   AU CHARGEMENT (les deux files de purge et « est-ce un nouveau ? ») : SUPA_URL,
+   SUPA_ANON, _idSession (progression.js) et localStorage — rien du grand script.
    À L'APPEL seulement :
    CLOUD, SUPA_URL, SUPA_ANON (progression.js) · UNITS (donnees.js) · toast et l'état
    du joueur que sigEcran lit sous try/catch — REVIEW, QUEUE, qi, curU, curD
@@ -188,3 +189,59 @@ window.addEventListener('unhandledrejection',function(e){
     tikEnvoyer('promesse',m);
   }catch(x){}
 });
+
+/* ═══ Le compteur ANONYME des nouveaux : des totaux par jour et par étape, rien sur la
+   personne (src/supabase/compteur-nouveaux.sql). Sur l'appareil, alaq_cpt vaut « non » (jamais
+   compté) ou {p: provenance, e: [étapes déjà comptées]} : aucun identifiant.
+   ⛔ Seulement sur app.alaq.fr, jamais en vitrine, pour un robot ou sous « Do Not Track ».
+   Muet en cas d'échec. coque.js, comptes.js et src/player l'appellent sous garde typeof. */
+const _CPT_CLE='alaq_cpt';
+/* lu AU CHARGEMENT : une arrivée #bienvenue a remplacé S par un état neuf, et la première
+   sauvegarde effacerait du disque la trace de l'ancien */
+const _cptNeuf=(function(){
+  try{
+    if(localStorage.getItem('alaq_cnx')==='1'||localStorage.getItem('alaq2_ecarte')||_idSession())return false;
+    if(/^#(connexion|retour|supprimer-compte)/.test(location.hash||''))return false;   // elle dit avoir un compte
+    const x=JSON.parse(localStorage.getItem('alaq2')||'{}');
+    return !(x._uid||x._uidVu||x._fresh||x.onboarded||x.xp>0||Object.keys(x.done||{}).length);
+  }catch(e){return false;}
+})();
+function _cptPermis(){
+  return location.hostname==='app.alaq.fr'&&!window.__alaqVitrine&&!_robot()
+    &&navigator.webdriver!==true&&navigator.doNotTrack!=='1';
+}
+function compterEtape(etape){
+  try{
+    if(!_cptPermis())return;
+    const garde=localStorage.getItem(_CPT_CLE);
+    if(garde==='non')return;
+    let c;
+    if(garde)c=JSON.parse(garde);
+    else{
+      if(etape!=='ouverte')return;   // pas vu à sa première ouverture : jamais compté
+      if(!_cptNeuf){localStorage.setItem(_CPT_CLE,'non');return;}
+      c={p:location.hash.indexOf('#bienvenue=')===0?'bienvenue-site'
+          :/^https:\/\/(www\.)?alaq\.fr\//.test(document.referrer||'')?'lien-site':'direct',e:[]};
+    }
+    if(c.e.indexOf(etape)>=0)return;
+    c.e.push(etape);
+    localStorage.setItem(_CPT_CLE,JSON.stringify(c));   // AVANT l'envoi : jamais deux fois
+    fetch(SUPA_URL+'/rest/v1/rpc/compter_etape',{method:'POST',keepalive:true,
+      headers:{apikey:SUPA_ANON,Authorization:'Bearer '+SUPA_ANON,'Content-Type':'application/json'},
+      body:JSON.stringify({p_etape:etape,p_provenance:c.p})}).catch(()=>{});
+  }catch(e){}
+}
+function compterOuverture(){
+  compterEtape('ouverte');
+  if(window.__alaqBienvenue&&window.__alaqBienvenue.neuf)compterEtape('bienvenue');   // faite sur le site
+}
+/* Une adresse DÉJÀ connue, sur un appareil qui n'avait encore demandé aucun code : un ancien
+   dont le stockage a été vidé, plus compté. */
+function compterCode(connu){
+  try{
+    const garde=localStorage.getItem(_CPT_CLE);
+    if(connu&&garde&&garde!=='non'&&JSON.parse(garde).e.indexOf('code')<0){ localStorage.setItem(_CPT_CLE,'non'); return; }
+  }catch(e){}
+  compterEtape('carte');   // qui demande un code a vu une carte
+  compterEtape('code');
+}

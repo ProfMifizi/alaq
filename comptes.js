@@ -35,7 +35,7 @@
    posée sur document et l'appui long posé sur #brand. ⛔ Rien d'un autre script.
    À L'APPEL seulement — et cette liste EST le contrat, gardée par le banc :
    S, DEF, save, SB, CLOUD, SYNC, _syncT, _sessionLue, cloudPull, _avecGarde, _rpcDe, _sessionMienne (progression.js)
-   · maybeGhufranPrompt (constance.js) · renderHome
+   · maybeGhufranPrompt (constance.js) · compterEtape, compterCode (signalements.js) · renderHome
    (ui/accueil.js) · showTab (ui/navigation.js) · renderProg (ui/parametres.js)
    · rappelAvantDeconnexion, rappelRendre (rappels.js) · startDisque (src/player, module) · toast, returnFromPlayer, lecteurPret,
    currentLesson, escHTML, ONB, obAccountPending (index.html).
@@ -86,6 +86,7 @@ async function cloudSendCode(btn){
     window._cloudEmail=em;
     const z=document.getElementById('cloudStep2'); if(z)z.style.display='block';
     cloudApplyVerdict(known,em);
+    if(typeof compterCode==='function')compterCode(known);
     const ci=document.getElementById('cloudCode'); if(ci)setTimeout(function(){try{ci.focus();}catch(_){}} ,120);
     toast(known?'Tu as déjà un compte — connecte-toi':'Code envoyé — regarde tes e-mails');
   }catch(e){ toast('Envoi impossible — réessaie dans une minute'); }
@@ -121,6 +122,7 @@ async function cloudVerify(){
     if(r&&r.error)throw r.error;
     /* mode vitrine (vitrine.js) : la session est ouverte, le compte se charge en plein écran — jamais dans le cadre */
     if(window.__alaqVitrine){ window.__alaqVitrine.connectee(); return; }
+    if(typeof compterEtape==='function')compterEtape('compte');
     /* Un AUTRE compte que celui de la page : l'écouteur de cloudInit l'a condamnée, elle recharge.
        Ni accueil de l'ancien compte, ni save() sur son état. */
     try{ if(SYNC.redemarre())return; }catch(_){}
@@ -448,6 +450,7 @@ function onbLaunchLesson(){
   var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
   S.onb={source:ONB.data.source||'', intention:ONB.data.intention||[], niveau:ONB.data.niveau||'', objectif:ONB.data.objectif||'', ts:Date.now()};
   S.onboarded=1; S.tutNeuf=1; S.tutHome=0; save();     // le tuto d'accueil au retour de cette 1re leçon (bulles-tutoriels.js)
+  if(typeof compterEtape==='function')compterEtape('bienvenue');
   document.getElementById('onb').classList.remove('on');
   obAccountPending=!CLOUD.user;                       // proposer le compte après cette 1re leçon si non connectée
   var L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
@@ -498,6 +501,7 @@ function savePrenom(){
   closePrenom(); try{renderProg();}catch(_){}
 }
 function showObAccount(){
+  if(typeof compterEtape==='function')compterEtape('carte');
   var card=document.getElementById('obAccountCard'); if(card){ cloudUneSeuleCarte(null); card.innerHTML=cloudCardHTML(); }
   var ci=document.getElementById('cloudEmail'); if(ci&&window._cnxEmail){ ci.value=window._cnxEmail; try{ cloudMailInput(); }catch(e){} }   // l'e-mail tapé sur la page de connexion
   var q=document.getElementById('obQuote'); if(q)q.style.display='';
