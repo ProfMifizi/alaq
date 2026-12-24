@@ -1,0 +1,49 @@
+/* ═══ L'essai du micro (préview _essai-micro-v2, validée par Myriam le 23/12) — tout est sous #essaiOral, chargé par essaiOralOuvrir ═══ */
+#essaiOral{--eo-bord:#8C7A6C;--eo-or:#E8A94F;--eo-doux:#B9A99A;
+  position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;background:var(--bg);color:var(--cream);font:700 17px/1.4 var(--ui)}
+html.clair #essaiOral{--eo-bord:#8A7A5E;--eo-or:#7E4808;--eo-doux:#63543F}
+#essaiOral.on{display:block}
+body:has(#essaiOral.on){--haut:var(--bg)}
+@media(min-width:700px){#essaiOral{left:var(--rail-l);right:var(--rail-r)}}
+#essaiOral *{box-sizing:border-box;min-width:0}
+#essaiOral h1,#essaiOral p{margin:0}
+#essaiOral button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+#essaiOral button:focus-visible{outline:3px solid var(--eo-or);outline-offset:2px}
+#essaiOral .eo-page{min-height:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + var(--edge,0px) + 10px) 18px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#essaiOral .eo-haut{display:flex;align-items:center;gap:12px;min-height:44px}
+#essaiOral .eo-haut button{width:44px;height:44px;font-size:22px;color:var(--eo-doux);margin-left:-12px}
+#essaiOral .eo-jauge{flex:1;height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+#essaiOral .eo-jauge i{display:block;height:100%;background:#D0870D;border-radius:6px}
+#essaiOral h1{font-size:26px;font-weight:900;text-align:center;line-height:1.2;text-wrap:balance}
+#essaiOral h1.c{margin-top:14px}
+#essaiOral .eo-corps{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:16px 0}
+#essaiOral .ar{font-family:var(--ar);font-weight:500;direction:rtl}
+#essaiOral .eo-dis{background:var(--panel);border-radius:16px;padding:8px 14px;text-align:center;color:var(--eo-doux);font-size:15px}
+#essaiOral .eo-dis .ar{font-size:26px;line-height:1.9;color:var(--cream)}
+#essaiOral .eo-cases{display:flex;flex-wrap:wrap;gap:8px 6px;direction:rtl;justify-content:center}
+#essaiOral .eo-case{min-width:58px;height:62px;border-radius:12px;border:2px solid transparent;display:grid;place-items:center;font-size:32px;line-height:1.5;padding:0 9px}
+#essaiOral .eo-case.vu{background:#F2E9DA;border-color:#D0870D;color:#3A2410}
+#essaiOral .eo-case.cache{border:2px dashed var(--eo-bord)}
+#essaiOral .eo-case.cache span{visibility:hidden}
+#essaiOral .eo-bouton{align-self:center;min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--eo-bord);background:var(--panel);display:flex;align-items:center;gap:10px}
+#essaiOral .eo-bouton svg{width:30px;height:20px;stroke:var(--eo-or);stroke-width:4.5;stroke-linecap:round;fill:none}
+#essaiOral .eo-bouton.joue{background:var(--panel2);border-color:var(--eo-or)}
+#essaiOral .eo-rond{align-self:center;width:104px;height:104px;border-radius:50%;background:#D0870D;box-shadow:0 5px 0 #B5751F;display:grid;place-items:center}
+#essaiOral .eo-rond img{width:58px;height:58px}
+#essaiOral .eo-rond.ouvert{animation:eo-b 1.2s infinite ease-in-out}
+@keyframes eo-b{50%{box-shadow:0 5px 0 #B5751F,0 0 0 14px rgba(208,135,13,.3)}}
+#essaiOral .eo-etat{text-align:center;font-size:19px;min-height:27px}
+#essaiOral .eo-gros{align-self:center;width:84px;height:84px}
+html.clair #essaiOral .eo-gros{filter:brightness(.5) sepia(.6) saturate(2.2)}
+#essaiOral .eo-dit{font-size:20px;text-align:center;text-wrap:balance;max-width:330px;align-self:center}
+#essaiOral .eo-lien{align-self:center;display:grid;place-items:center;min-height:44px;padding:0 12px;font-size:16px;color:var(--eo-or);text-decoration:underline;text-underline-offset:4px}
+#essaiOral .eo-lien:focus-visible{outline:3px solid var(--eo-or);outline-offset:2px}
+#essaiOral .eo-large{width:100%;justify-content:center}
+#essaiOral .eo-pied{display:grid;gap:14px;min-height:66px;justify-items:center}
+#essaiOral .eo-cta{width:100%;min-height:56px;border-radius:14px;background:#D0870D;color:#241D14;font-size:21px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 5px 0 #B5751F;animation:eo-p .25s ease-out}
+@keyframes eo-p{from{opacity:0;transform:translateY(8px)}}
+#essaiOral .eo-off{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#essaiOral .eo-cta{animation:none}
+  #essaiOral .eo-rond.ouvert{animation:none;box-shadow:0 5px 0 #B5751F,0 0 0 10px rgba(208,135,13,.3)}}
+@media(max-height:700px){#essaiOral .eo-case{height:50px;font-size:28px}#essaiOral .eo-corps{gap:8px}#essaiOral .eo-rond{width:76px;height:76px}#essaiOral .eo-dis{padding:4px 12px}}

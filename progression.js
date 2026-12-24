@@ -151,6 +151,9 @@ function fixNomsDUnite(){
   return bouge;
 }
 
+/* La Fātiḥa, c'est les unités 1 à 12 : sa porte, sa fête et sa carte du Profil ne comptent qu'elles. Les unités d'une
+   autre sourate viennent APRÈS dans UNITS et ne rouvrent ni ne referment rien. */
+function uniteDeLaFatiha(U){ return !!U&&U.no>=1&&U.no<=12; }
 function unitValidated(idx){ if(idx<0||idx>=UNITS.length)return false; const ds=discsFor(idx); return !!(S.done&&S.done[dkey(idx,ds.length-1)]); }
 function unitUnlocked(idx){ const U=UNITS[idx]; if(!U||!U.ready)return false; if(U.no===1)return true; return unitValidated(idx-1); }
 

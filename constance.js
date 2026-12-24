@@ -22,7 +22,7 @@
    ne lisent que S, HEARTS_MAX, saveLocal (progression.js) et le DOM statique (#st-hearts, #p-hearts).
    ⛔ Rien du grand script : le banc l'exige.
    À L'APPEL seulement — cette liste est le contrat, mesurée par le banc :
-   S, HEARTS_MAX, save, saveLocal, unitValidated (progression.js) · UNITS (donnees.js)
+   S, HEARTS_MAX, save, saveLocal, unitValidated, uniteDeLaFatiha (progression.js) · UNITS (donnees.js)
    · spkSVG, spkOn, spkOff, stopAudio, playSfx, _curAudio, _sndGen (son.js)
    · icoImg, icoEcran (assets.js) · qariCur, qariUrlCdn (revision.js)
    · refreshStats (ui/accueil.js) · renderProg (ui/parametres.js)
@@ -206,6 +206,7 @@ let _badgesMinuteur=null;
 function badgesAttendre(){ if(!_badgesMinuteur)_badgesMinuteur=setInterval(badgeSuivant,400); }
 function _badgeGene(){
   if(document.querySelector('.finish.on:not(#badgeNeuf)'))return true;
+  if(document.getElementById('essaiOral'))return true;   // l'essai du micro n'existe dans la page qu'ouvert
   /* le lecteur du Coran aussi : 3 minutes de lecture valident le jour, et un badge de série ne passe pas par-dessus la lecture */
   const pl=document.getElementById('player'), ob=document.getElementById('onb'), co=document.getElementById('coran'), fl=document.getElementById('film'), dz=document.getElementById('douas'), il=document.getElementById('islam');
   /* le récit de la naissance (src/film/) aussi : un badge ne passe pas par-dessus l'histoire ; ni sous les douas ou les piliers et la prière (posés en fin de page) */
@@ -246,7 +247,7 @@ function peindreFete(m0,id,reste){
   try{ if(danse){ playSfx('fin-lecon'); mascotteDanse(m); } else chime(); }catch(e){}
 }
 function sourateFinie(){
-  try{ return unitValidated(11) && UNITS.every((U,u)=>!U||!U.ready||!U.letters||!U.letters.length||unitValidated(u)); }catch(e){ return false; }
+  try{ return unitValidated(11) && UNITS.every((U,u)=>!uniteDeLaFatiha(U)||!U.ready||!U.letters||!U.letters.length||unitValidated(u)); }catch(e){ return false; }
 }
 function feter(){
   if(!sourateFinie())return;

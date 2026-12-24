@@ -11,7 +11,7 @@
    · nomChoisiHTML, cloudCardHTML, et en ligne openPrenom, cloudLogout (comptes.js)
    · today, objMinutes, objGoal, objFete, objRingHTML, rankFor, RANKS, rankTrackHTML,
      ecussonHTML, BADGES, maybeGhufranPrompt, et en ligne showGhufranInfo (constance.js)
-   · S, save, dkey, unitValidated, unitUnlocked, SB, CLOUD, SYNC facultatif (progression.js)
+   · S, save, dkey, unitValidated, unitUnlocked, uniteDeLaFatiha, SB, CLOUD, SYNC facultatif (progression.js)
    · UNITS, SOURATES (donnees.js) · discsFor (parcours.js) · ico, icoImg, icoEcran (assets.js)
    · chime, SND, et en ligne toggleSound (son.js) · qariCur, et en ligne openQari (revision.js)
    · toAr (ui/accueil.js)
@@ -125,6 +125,7 @@ function renderParams(){
       '<p class="prm-row prm-lit">Mise à jour<span id="prm-maj">'+escHTML(dateHeureFr(BUILD_DATE))+'</span></p>'+
     '</div>';
     _armerLectureFile();
+    _armerEssaiOral();
   }
 
 /* LA FILE D'ENVOI, INVISIBLE POUR LES ÉLÈVES : sept tapotements sur le numéro de version, chacun
@@ -237,7 +238,7 @@ function renderProg(){
   if(SB&&CLOUD.user)h+='<button class="compte-suppr" onclick="supprCompteOuvrir()">Supprimer mon compte</button>';
   // La carte « Ton parcours » (déclaration hissée : appelée plus haut, juste sous l'encadré du rang)
   function parcoursCardHTML(){
-    const ready=UNITS.map((U,i)=>({U,i})).filter(o=>o.U.ready);
+    const ready=UNITS.map((U,i)=>({U,i})).filter(o=>o.U.ready&&uniteDeLaFatiha(o.U));
     const nTot=ready.length, nVal=ready.filter(o=>unitValidated(o.i)).length; // les unités PRÊTES, pas les déclarées
     // unité en cours, sinon la dernière unité atteinte (on montre toujours où elle en est)
     const cur=ready.find(o=>unitUnlocked(o.i)&&!unitValidated(o.i)) || ready.slice().reverse().find(o=>unitUnlocked(o.i));
@@ -305,6 +306,18 @@ function chargerCouche(d,glob,ouvrir,refus){
 }
 function douasOuvrir(id){ chargerCouche('douas','__alaqDouas',function(o){ return o.ouvrir(id); },'Les douas ne se chargent pas. Réessaie.'); }
 function islamOuvrir(section){ chargerCouche('islam','__alaqIslam',function(o){ return o.ouvrir(section); },'Cette page ne se charge pas. Réessaie.'); }
+/* l'essai du micro (essai-oral/) : #essai-oral, ou cinq touchers sur la ligne « Mise à jour » (l'app installée n'a pas de barre d'adresse).
+   ⛔ pas sur le numéro de version : sept touchers y ouvrent déjà la file d'envoi. */
+function essaiOralOuvrir(){ if(window.__alaqVitrine)return;
+  chargerCouche('essai-oral','__alaqEssaiOral',function(o){ return o.ouvrir(); },'Cette page ne se charge pas. Réessaie.'); }
+var _majTaps=0, _majT=null;
+function _armerEssaiOral(){
+  var el=document.getElementById('prm-maj'); if(!el)return;
+  el.parentNode.addEventListener('click',function(){
+    _majTaps++; clearTimeout(_majT); _majT=setTimeout(function(){_majTaps=0;},2000);
+    if(_majTaps>=5){ _majTaps=0; essaiOralOuvrir(); }
+  });
+}
 function renderIslam(){
   const v=document.getElementById('view-islam'); if(!v)return;
   v.innerHTML='<div class="isl-grille">'+ISLAM_CASES.map(function(c,i){

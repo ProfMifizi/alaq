@@ -158,12 +158,12 @@ function ouvrirHalte(){
 /* Le portail reste éteint tant que le parcours de la sourate n'est pas achevé. */
 function majPortail(){
   var d=document.getElementById('portail'); if(!d) return;
-  /* chaque unité prête qui a des lettres doit être validée : tout le parcours, pas la seule dernière unité.
+  /* chaque unité prête de la Fātiḥa qui a des lettres doit être validée : tout le parcours, pas la seule dernière unité.
      ⚠️ verrouille porte aussi pointer-events:none. (journal : index.html · le portail de la Fātiḥa) */
   var reste=[], u;
   for(u=0;u<UNITS.length;u++){
     var U=UNITS[u];
-    if(!U||!U.ready||!U.letters||!U.letters.length) continue;
+    if(!uniteDeLaFatiha(U)||!U.ready||!U.letters||!U.letters.length) continue;
     var ok=false; try{ ok=unitValidated(u); }catch(e){}
     if(!ok) reste.push(U.no);
   }

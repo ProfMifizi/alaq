@@ -218,6 +218,7 @@ async function supprimerCompte(){
   try{ if(rendu)await Promise.race([rendu,delai(2500)]); }catch(e){}
   try{ await Promise.race([SB.auth.signOut({scope:'local'}),delai(3000)]); }catch(e){}
   try{ SYNC.oublierSession(); localStorage.removeItem('alaq_rappel'); }catch(e){}
+  try{ ['alaq_oral_essai','alaq_oral_essai_avant','alaq_voix_accord'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}   // l'oral (essai-oral/)
   location.reload();
 }
 /* #supprimer-compte : le lien de la politique de confidentialité (app et www.alaq.fr), lu par la fin de coque.js. Le Profil
@@ -540,6 +541,7 @@ async function doReset(){
      que le garde du diff ne la prenne pas pour une réaffectation inconnue. */
   try{ SYNC.reset(); }catch(e){}
   try{localStorage.removeItem('alaq2');}catch(e){}
+  try{localStorage.removeItem('alaq_oral_essai');localStorage.removeItem('alaq_oral_essai_avant');localStorage.removeItem('alaq_voix_accord');}catch(e){}   // le journal de l'essai du micro et l'accord sur la voix (essai-oral/)
   try{localStorage.removeItem('alaq_exam_vus');}catch(e){}   // la mémoire des tirages des tests « Avancer ici » est une clé d'appareil (parcours.js · les reprises du test) : elle part avec la progression
   try{localStorage.removeItem('alaq_clavier_invite');}catch(e){}   // l'invite du clavier (« touche le texte ») est une clé d'appareil (exercices/_clavier-edition.js) : elle revient avec une progression neuve
   /* Le tampon _refonte survit à l'effacement : il décrit ce que cet appareil sait du serveur, pas la
