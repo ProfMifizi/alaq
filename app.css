@@ -705,8 +705,52 @@
   .onb-back{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer;padding:0 4px;line-height:1}
   .onb-track{flex:1;height:10px;background:#3a322d;border-radius:6px;overflow:hidden}
   .onb-fill{height:100%;width:0;background:var(--gold);border-radius:6px;transition:width .3s}
-  .onb-body{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding-bottom:6px}   /* le liseré de 5 px sous « CONTINUER » (box-shadow) était rogné par ce conteneur défilant (Myriam, 23/12) */
-  .obs{display:none;flex:1;flex-direction:column;justify-content:center;text-align:center}
+  /* Les choix défilent seuls. Le pied réserve la hauteur réelle du ou des
+     boutons et le relief de 5 px, même en grands caractères. */
+  .onb-body{flex:1;display:flex;flex-direction:column;min-height:0}
+  .obs{display:none;flex:1;min-height:0;flex-direction:column;text-align:center;padding:0 1px 14px}
+  .obs>.cta{flex:none;white-space:normal;overflow-wrap:anywhere}
+  .ob-contenu{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;scroll-padding-block:8px;padding:3px 1px 6px}
+  .ob-contenu>*{flex-shrink:0}
+  .obs[data-obs="0"] .ob-contenu{margin-bottom:8px}
+  #onb .ob-masc{width:min(170px,26vh);margin-top:8px}
+  #onb .ob-masc .masc{width:100%;height:auto}
+  @media(max-height:680px){
+    #onb .ob-logo{width:min(150px,21vh);height:auto}
+    html.gtexte #onb .ob-logo{width:min(128px,18vh)}
+    html.gtexte #onb .ob-masc{width:clamp(72px,calc(45vh - 170px),132px)}
+    html.gtexte #onb .ob-go-lettres span{width:clamp(52px,10vh,66px);height:clamp(52px,10vh,66px)}
+    #onb .ob-opts{gap:6px}
+    #onb .ob-opt{padding-block:9px;min-height:44px}
+    #onb .ob-cta{margin-top:9px}
+    #onb .ob-go{margin-top:5px}
+    #onb .ob-go-sub{margin:5px auto 7px}
+    #onb .ob-list{gap:8px}
+    #onb:has(.obs.on:is([data-obs="0"],[data-obs="7"])) .onb-top{display:none}
+  }
+  @media(max-height:430px) and (orientation:landscape){
+    #onb .obs[data-obs="0"].on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;column-gap:10px}
+    #onb .obs[data-obs="0"] .ob-contenu{grid-column:1/-1}
+    #onb .obs[data-obs="0"]>.cta{margin-top:0!important}
+  }
+  #onb{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  #player .p-foot{flex-shrink:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  #sortie-lecon{margin:auto;box-sizing:border-box;width:min(350px,calc(100% - 36px));padding:28px 24px 16px;
+    background:var(--panel);color:var(--cream);font-family:var(--ui);text-align:center;border:1px solid var(--line);border-radius:24px}
+  #sortie-lecon::backdrop{background:rgba(15,10,6,.68)}
+  #sortie-lecon h2{margin:0 0 12px;font-size:23px}
+  #sortie-lecon p{margin:0 auto 24px;line-height:1.55;font-size:16px}
+  #sortie-lecon .fin-lien{min-height:44px;margin:12px auto 0}
+  #attente-premiere-lecon{background:#2e2724;padding-inline:16px;outline:none}
+  html.clair #attente-premiere-lecon{background:#fbf6eb}
+  #attente-premiere-lecon .diya-attente{flex:none;width:clamp(92px,27vh,196px);height:auto;max-width:70vw}
+  @media (max-height:600px){html.gtexte #attente-premiere-lecon .diya-attente{width:min(20vh,116px)}}
+  #attente-premiere-lecon .ob-go{margin:2px 0 18px;font-size:23px;line-height:1.24}
+  #attente-premiere-lecon blockquote{margin:0 auto 18px;width:min(100%,324px);line-height:1.58;font-size:16px;color:var(--cream)}
+  #attente-premiere-lecon cite{display:block;color:var(--gold2);margin-top:10px;font-size:14px;font-style:normal;font-weight:700}
+  #attente-premiere-lecon .cta{flex:none;max-width:340px;min-height:50px;font-size:clamp(16px,5.25vw,21px);text-wrap:balance}
+  #attente-premiere-lecon .cta:focus-visible{outline:2px solid var(--gold2);outline-offset:6px}
   .obs.on{display:flex}
   .obs h1{font-size:20px;font-weight:900;margin:0 0 6px}
   .ob-lead{max-width:280px;margin:12px auto 20px;color:var(--cream);font-size:16px;font-weight:700;line-height:1.45}
@@ -741,6 +785,12 @@
   .ob-cta{margin-top:18px}
   .ob-in{width:100%;box-sizing:border-box;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:14px;color:var(--cream);font-family:var(--ui);font-size:17px;text-align:center;margin-top:10px}
   .ob-in:focus{border-color:var(--gold);outline:none}
+  /* Saisie du prénom au doigt (23/12) : champ centré, l'iPhone poussait toute la page sous l'heure à l'ouverture du clavier.
+     La question, le champ et CONTINUER montent en haut tant qu'on écrit ; `!important` bat le flex:1 en ligne des deux cales. */
+  @media (hover:none) and (pointer:coarse){
+    .obs[data-obs="1"]:has(.ob-in:focus) .ob-contenu{flex:0 1 auto}
+    .obs[data-obs="1"]:has(.ob-in:focus) .ob-contenu>div{flex:0 0 min(28px,4vh) !important}
+  }
   /* L'écran d'assiduité (27/08) : la rangée de 7 épis (.ears/.ob-ear) est remplacée par
      l'épi animé qui pousse du tas de terre — voir .streak-plant, showStreak(). */
   .streak-plant{width:210px;height:210px;object-fit:contain;margin:6px auto 4px;display:block;background:transparent}

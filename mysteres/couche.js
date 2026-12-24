@@ -1201,6 +1201,7 @@ function fermerIndices(){ const e = D.getElementById('lmIndices'); if(e) e.class
 
 /* ——— « Un nouvel indice » : un écran à part, comme les badges (il attend que rien d'autre ne soit ouvert) ——— */
 function gene(){
+  if(D.querySelector('#home[data-retour-inscription]'))return true;
   if(D.querySelector('.finish.on:not(#lmObjetNeuf)')) return true;     // y compris un badge : le premier arrivé passe, l'autre attend
   for(const id of ['player', 'onb', 'coran', 'film']){ const e = D.getElementById(id); if(e && e.classList.contains('on')) return true; }
   const tu = D.getElementById('letterTut'); if(tu && tu.style.display === 'block') return true;

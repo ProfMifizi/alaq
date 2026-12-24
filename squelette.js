@@ -68,7 +68,7 @@
     `
 <div class="player" id="player">
   <div class="p-top">
-    <button class="p-close" onclick="quitDisque()">✕</button>
+    <button class="p-close" aria-label="Quitter la leçon" onclick="quitDisque(true)">✕</button>
     <div class="pbar"><i id="pbar-i"></i></div>
     <div class="hearts"><img class="tbic" data-ico="tb-coeur" src="images-app-alaq/icone-tb-goutte-v1.png" alt=""> <span id="p-hearts">5</span></div>
   </div>
@@ -176,23 +176,28 @@
   <div class="onb-body">
 
     <section class="obs on" data-obs="0">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <img class="ob-logo" src="icone-alaq-512.png" alt="ALAQ">
       <p class="ob-lead">La méthode gratuite pour apprendre à lire, comprendre, méditer et mémoriser le Qor'an en arabe.</p>
       <div style="flex:1"></div>
+      </div>
       <button class="cta" onclick="onbNext()">COMMENCER</button>
       <button class="cta" style="background:none;color:var(--cream);border:2px solid var(--line);box-shadow:none;margin-top:10px" onclick="onbExistingAccount()">J'AI DÉJÀ UN COMPTE</button>
     </section>
 
     <section class="obs" data-obs="1">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <h1>Comment t'appelles-tu ?</h1>
       <input class="ob-in" id="obPrenomOnb" maxlength="16" type="text" autocomplete="given-name" placeholder="Ton prénom" oninput="onbPrenomInput(this.value)">
       <div style="flex:1"></div>
-      <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
+      </div>
+      <button class="cta ob-cta" onmousedown="event.preventDefault()" onclick="onbNext()">CONTINUER</button>
     </section>
 
     <section class="obs" data-obs="2">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <h1>Comment as-tu connu ALAQ ?</h1>
       <div class="ob-opts">
@@ -204,10 +209,12 @@
         <button class="ob-opt" data-obk="source" data-obv="Autre">Autre</button>
       </div>
       <div style="flex:1"></div>
+      </div>
       <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
     </section>
 
     <section class="obs" data-obs="3">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <h1>Quelle est ton intention ?</h1>
       <div class="ob-ar">نِيَّتُك</div><div class="ob-hint">Plusieurs choix possibles</div>
@@ -220,10 +227,12 @@
         <button class="ob-opt" data-obmulti data-obk="intention" data-obv="Autre">Autre</button>
       </div>
       <div style="flex:1"></div>
+      </div>
       <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
     </section>
 
     <section class="obs" data-obs="4">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <h1>Sais-tu lire l'arabe ?</h1>
       <div class="ob-opts">
@@ -234,10 +243,12 @@
         <button class="ob-opt" data-obk="niveau" data-obv="Je lis et comprends un peu">Je lis et comprends un peu</button>
       </div>
       <div style="flex:1"></div>
+      </div>
       <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
     </section>
 
     <section class="obs" data-obs="5">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <h1>Avec ALAQ, tu vas :</h1>
       <div class="ob-list">
@@ -250,10 +261,12 @@
         <div class="ob-li"><span class="ck">✓</span> Installer une routine</div>
       </div>
       <div style="flex:1"></div>
+      </div>
       <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
     </section>
 
     <section class="obs" data-obs="6">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <h1>Ton objectif quotidien</h1>
       <div class="ob-opts">
@@ -263,10 +276,12 @@
         <button class="ob-opt goal" data-obk="objectif" data-obv="20"><span class="min">20 min</span><span class="lbl">Ambitieux</span></button>
       </div>
       <div style="flex:1"></div>
+      </div>
       <button class="cta ob-cta" onclick="onbNext()">CONTINUER</button>
     </section>
 
     <section class="obs" data-obs="7">
+      <div class="ob-contenu">
       <div style="flex:1"></div>
       <!-- la mascotte accueille l'élève (plus d'emoji 🕋 : il se peint seul et ignore le thème) ;
            même dessin que l'écran de fin, sans id pour ne pas doubler ceux de #masc. -->
@@ -299,6 +314,7 @@
       <p class="ob-go-sub">Tes 3 premières lettres</p>
       <div class="ob-go-lettres" dir="rtl" lang="ar"><span>م</span><span>ل</span><span>ن</span></div>
       <div style="flex:1"></div>
+      </div>
       <button class="cta ob-cta" onclick="onbLaunchLesson()">MA PREMIÈRE LEÇON</button>
     </section>
 

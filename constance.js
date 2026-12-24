@@ -205,6 +205,7 @@ function award(id){
 let _badgesMinuteur=null;
 function badgesAttendre(){ if(!_badgesMinuteur)_badgesMinuteur=setInterval(badgeSuivant,400); }
 function _badgeGene(){
+  if(document.querySelector('#home[data-retour-inscription]'))return true;
   if(document.querySelector('.finish.on:not(#badgeNeuf)'))return true;
   if(document.getElementById('essaiOral'))return true;   // l'essai du micro n'existe dans la page qu'ouvert
   /* le lecteur du Coran aussi : 3 minutes de lecture valident le jour, et un badge de série ne passe pas par-dessus la lecture */
@@ -380,15 +381,20 @@ function fillFinishCases(pct,graines){
 }
 function _dayNum(x){ if(!x)return 0; var p=x.split('-'); return Math.round(Date.UTC(+p[0],(+p[1])-1,+p[2])/864e5); }
 function daysGap(a,b){ return _dayNum(b)-_dayNum(a); }
+// consDay date une visite. Seul un jour réellement validé peut commencer une série.
+function sansPremierJour(){
+  return !S.lastDay && !(S.streak>0) && !(S._streakAvantMiss>0);
+}
 function rollConstance(){
   var t=today(), mk=t.slice(0,7);
   if(typeof S.consScore!=='number')S.consScore=0;
   if(typeof S.ghufLeft!=='number')S.ghufLeft=2;
   if(S.ghufMonth!==mk){ S.ghufMonth=mk; S.ghufLeft=2; }              // recharge mensuelle
+  if(sansPremierJour() && S.pendingMiss>0)S.pendingMiss=0; // anciennes visites sans pratique
   if(!S.consDay){ S.consDay=t; S.consFlags={}; saveLocal(); return; }
   if(S.consDay!==t){
     var missed=daysGap(S.consDay,t)-1;                               // jours pleins sautés
-    if(missed>0)S.pendingMiss=(S.pendingMiss||0)+missed;
+    if(missed>0&&!sansPremierJour())S.pendingMiss=(S.pendingMiss||0)+missed;
     S.consDay=t; S.consFlags={};
   }
   /* ⚠️ saveLocal, pas save : tout ce qu'écrit cette fonction se redéduit de la date ; save() rajeunirait
@@ -414,6 +420,7 @@ function objAddSec(sec){
 /* validerJour : le seul endroit qui fait avancer S.streak (useGhufran la restaure, acceptMiss la remet à zéro). Le jour se valide à l'objectif atteint OU à une
    leçon/révision terminée : qui pratique ne perd jamais sa série. */
 function validerJour(){
+  if(sansPremierJour() && S.pendingMiss>0)S.pendingMiss=0;
   var t=today(), y=yesterday();
   /* Un jour déjà validé ne vaut jamais 0 : acceptMiss a pu remettre la série à zéro APRÈS la leçon du jour.
      (journal : constance.js · l'épi resté à 0 après une leçon) */
@@ -462,6 +469,7 @@ function bumpConstance(kind){
 const GHUF_MAX_JOURS=2; // un Ghufrān par jour manqué, deux jours au plus ; au-delà, aucun rattrapage (Myriam, 09/12)
 function maybeGhufranPrompt(){
   if(!(S.pendingMiss>0)) return;
+  if(sansPremierJour()){ S.pendingMiss=0; saveLocal(); return; }
   if(document.getElementById('ghufModal')) return;
   var m=document.createElement('div'); m.className='finish on'; m.id='ghufModal';
   /* Un Ghufrān par jour manqué (2 jours : 2 Ghufrān), 2 par mois ; 3 jours, ou pas assez de Ghufrān : la série repart à zéro.

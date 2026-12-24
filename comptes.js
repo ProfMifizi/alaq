@@ -34,7 +34,7 @@
    AU CHARGEMENT : deux instructions agissent, et ne lisent que le DOM — la délégation des clics
    posée sur document et l'appui long posé sur #brand. ⛔ Rien d'un autre script.
    À L'APPEL seulement — et cette liste EST le contrat, gardée par le banc :
-   S, DEF, save, SB, CLOUD, SYNC, _syncT, _sessionLue, cloudPull, _avecGarde, _rpcDe, _sessionMienne (progression.js)
+   S, DEF, dkey, save, SB, CLOUD, SYNC, _syncT, _sessionLue, cloudPull, _avecGarde, _rpcDe, _sessionMienne (progression.js)
    · maybeGhufranPrompt (constance.js) · compterEtape, compterCode (signalements.js) · renderHome
    (ui/accueil.js) · showTab (ui/navigation.js) · renderProg (ui/parametres.js)
    · rappelAvantDeconnexion, rappelRendre (rappels.js) · startDisque (src/player, module) · toast, returnFromPlayer, lecteurPret,
@@ -142,7 +142,24 @@ async function cloudVerify(){
   if(lg&&lg.classList.contains('on')){ lg.classList.remove('on'); var lc=document.getElementById('obLoginCard'); if(lc)lc.innerHTML='';
     try{showTab('home');}catch(_){} try{maybeGhufranPrompt();}catch(_){} return; }
   const ov=document.getElementById('obAccount');  // dans l'onboarding : fermer l'écran compte et rejoindre l'accueil
-  if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); var c=document.getElementById('obAccountCard'); if(c)c.innerHTML=''; try{returnFromPlayer();}catch(_){ try{renderHome();}catch(_){}} }
+  if(ov&&ov.classList.contains('on')){
+    ov.classList.remove('on');
+    var c=document.getElementById('obAccountCard'); if(c)c.innerHTML='';
+    // Une fois le compte créé, montrer le disque 2. La pièce, le badge et le tuto restent dus.
+    const accueil=document.getElementById('home'), joueur=document.getElementById('player');
+    if(accueil&&joueur&&CLOUD.user&&S.tutNeuf&&S.done&&S.done[dkey(0,0)]&&!S.done[dkey(0,1)]
+       && !(window._cloudProbe&&window._cloudProbe.known) && window.MutationObserver){
+      accueil.setAttribute('data-retour-inscription','');
+      const reprise=new window.MutationObserver(function(){
+        if(accueil.style.display!=='none'&&!joueur.classList.contains('on'))return;
+        reprise.disconnect();
+        accueil.removeAttribute('data-retour-inscription');
+      });
+      reprise.observe(accueil,{attributes:true,attributeFilter:['style']});
+      reprise.observe(joueur,{attributes:true,attributeFilter:['class']});
+    }
+    try{returnFromPlayer();}catch(_){ try{renderHome();}catch(_){}}
+  }
 }
 async function cloudLogout(){
   /* ⛔ Pas la session d'un AUTRE compte déjà visible (onglet resté ouvert) : signOut ferme la session du STOCKAGE,
@@ -309,11 +326,12 @@ function onbShow(){
   var q=(ONB.step>=1&&ONB.step<=6);
   document.getElementById('onbTop').style.visibility=q?'visible':'hidden';
   if(q)document.getElementById('onbFill').style.width=Math.round(ONB.step/6*100)+'%';
-  var b=document.querySelector('#onb .onb-body'); if(b)b.scrollTop=0;
+  var b=document.querySelector('#onb .obs.on .ob-contenu'); if(b)b.scrollTop=0;
 }
 function onbNext(){
   var need={2:'source',3:'intention',4:'niveau',6:'objectif'}[ONB.step]; // écrans-questions : réponse obligatoire
   if(need){ var v=ONB.data[need]; if(!v||(Array.isArray(v)&&!v.length)){ toast('Choisis une réponse'); return; } }
+  var ae=document.activeElement; if(ae&&ae.id==='obPrenomOnb')ae.blur();   // CONTINUER touché clavier ouvert : le champ le garde jusqu'ici, on ferme maintenant
   if(ONB.step<7){ONB.step++;onbShow();}
 }
 function onbBack(){ if(ONB.step>0){ONB.step--;onbShow();} }
@@ -455,6 +473,10 @@ function onbLaunchLesson(){
   document.getElementById('onb').classList.remove('on');
   onbOuvrirLecon();
 }
+// L'inscription passe par le vrai disque U1 D1. Ne jamais substituer le parcours d'un autre compte.
+function onbPremierDisque(){
+  return !CLOUD.user && !S._uid && !S._uidVu && (!S.done || !S.done[dkey(0,0)]);
+}
 function onbOuvrirLecon(){
   /* L'entrée vient de l'app ou du site. Les modules différés sont évalués avant
      DOMContentLoaded. Aucun délai arbitraire ne doit abandonner la leçon. */
@@ -463,7 +485,7 @@ function onbOuvrirLecon(){
   if(onbOuvrirLecon.enAttente || joueur.classList.contains('on'))return;
   function ouvrir(){
     racine.classList.remove('voile-entree');
-    const L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
+    const L=onbPremierDisque()?{u:0,i:0}:((typeof currentLesson==='function'&&currentLesson())||{u:0,i:0});
     if(!lecteurPret())return;
     obAccountPending=!CLOUD.user;
     startDisque(L.u,L.i);
@@ -479,13 +501,21 @@ function onbOuvrirLecon(){
     panneau=document.createElement('div');
     panneau.className='finish on';
     panneau.id='attente-premiere-lecon';
-    panneau.innerHTML='<p class="ob-go" role="status">Ta leçon se prépare…</p>'+
-      '<button class="fin-lien" type="button">Revenir à l’accueil</button>';
+    const theme=racine.classList.contains('clair')?'jour':'nuit';
+    const fixe=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const diya=fixe?'connexion-mascotte-fixe-'+theme+'.png':'diya-attente-'+theme+'.gif';
+    panneau.innerHTML='<img class="diya-attente" src="images-app-alaq/'+diya+'" width="196" height="196" alt="">'+
+      '<p class="ob-go" role="status">Ta leçon se prépare…</p>'+
+      '<blockquote>« Vous qui croyez ! Armez-vous de patience et aidez-vous de la prière. Allah est avec ceux qui font preuve de constance. »'+
+      '<cite>Al-Baqara · verset 153</cite></blockquote>'+
+      '<button class="cta" type="button">Revenir à l’accueil</button>';
     const retour=panneau.querySelector('button');
     retour.onclick=annuler;
     document.body.appendChild(panneau);
     racine.classList.remove('voile-entree');
-    retour.focus();
+    // Laisser le bouton dans l’ordre de tabulation sans faire défiler l’attente.
+    panneau.tabIndex=-1;
+    panneau.focus({preventScroll:true});
   },600);
   function annuler(){
     clearTimeout(delai);

@@ -87,6 +87,15 @@ function focusCurrentDisc(){
   // la fin de l'unité précédente) ; la hauteur du bandeau est mesurée, jamais devinée.
   setTimeout(function(){
     try{
+      if(sec.isConnected===false)return;
+      // Sur les deux premiers disques, le haut de page laisse la place au bandeau
+      // et à l'anneau. Les deux recentrages (accueil, Mystères) doivent aboutir
+      // au même endroit même si Safari applique le défilement à la trame suivante.
+      if(u===0 && L && L.u===0 && (L.i===0 || L.i===1)){
+        setBanner(0);
+        window.scrollTo(0,0);
+        return;
+      }
       const bn=document.getElementById('unitBanner');
       setBanner(u); // AVANT de mesurer : sa hauteur dépend du texte de CETTE unité
       // ⚠️ Pas bn.getBoundingClientRect() : tant que la page n'a pas défilé, le bandeau sticky

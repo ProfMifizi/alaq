@@ -203,6 +203,7 @@ function tutoRejouer(){ showTab('home'); window.scrollTo(0,0); setTimeout(homeTu
    et la couche des Mystères (ses carrés d'indices) quelques secondes au plus */
 var _tutAttente=0;
 function _tutPret(){
+  if(document.querySelector('#home[data-retour-inscription]'))return false;
   var h=document.getElementById('home');
   if(!h||h.style.display==='none'||!document.querySelector('.unit-head'))return false;
   if(document.querySelector('body > .on, .rq-voile, #revPopVoile, .disc-tip'))return false;

@@ -186,6 +186,7 @@ function rappelAProposer(){
 function rappelAuRetour(){
   var fin=_rpFin; _rpFin=false;                          // consommée : le retour suivant, sans fin, ne propose rien
   if(!fin)return false;
+  if(document.querySelector('#home[data-retour-inscription]'))return false;
   try{ rappelSynchro(true); }catch(e){}
   if(!rappelAProposer())return false;
   rappelProposer();
