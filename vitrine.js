@@ -14,9 +14,8 @@
 
    ⛔ Script CLASSIQUE, PREMIÈRE balise de la page, avant le bloc du thème (qui lit localStorage) : ni defer, ni
    module, ni import/export. AU CHARGEMENT il ne lit que location, document.referrer et window.parent.
-   À L'APPEL seulement : S, save, SB, CLOUD, SYNC, _sessionLue, _avecGarde (progression.js) · onbStart, obLoginOpen
-   (comptes.js) · showTab (ui/navigation.js) · ONB, obAccountPending, currentLesson, lecteurPret, toast (coque.js)
-   · startDisque, renderStep (src/player).
+   À L'APPEL seulement : S, save, SB, CLOUD, SYNC, _sessionLue, _avecGarde (progression.js) · onbStart, obLoginOpen,
+   onbOuvrirLecon (comptes.js) · showTab (ui/navigation.js) · ONB, toast (coque.js).
    Qui l'appelle : la fin de coque.js (vitrineArrivee) ; comptes.js, trois fois, par window.__alaqVitrine
    (lecon, compte, connectee) ; progression.js lit window.__alaqBienvenue juste après avoir chargé S.
    Gardes : outils/verifier-vitrine.mjs, previews/_verif_vitrine.html, garderLaVitrine() (vite.config.mjs), CORE de sw.js. */
@@ -190,15 +189,7 @@ function vitrineArrivee(){
     S.prenom=b.prenom;
     S.onb={source:b.onb.source,intention:b.onb.intention,niveau:b.onb.niveau,objectif:b.onb.objectif,ts:Date.now()};
     S.onboarded=1; S.tutNeuf=1; save();   /* nouvel élève : le tuto d'accueil après cette leçon */
-    obAccountPending=!CLOUD.user;   /* le compte est proposé après cette première leçon */
-    (function attendreLeLecteur(essai){
-      if(typeof window.startDisque==='function'&&typeof window.renderStep==='function'){
-        var L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
-        try{ startDisque(L.u,L.i); }catch(e){}
-        try{ document.documentElement.classList.remove('voile-entree'); }catch(e){}   /* la leçon est là : le voile d'entrée tombe */
-      } else if(essai<100){ setTimeout(function(){ attendreLeLecteur(essai+1); },50); }
-      else{ try{ document.documentElement.classList.remove('voile-entree'); lecteurPret(); }catch(e){} }   /* le lecteur n'est pas venu : l'accueil reste, le message dit de recharger */
-    })(0);
+    onbOuvrirLecon();
     return true;
   }
 

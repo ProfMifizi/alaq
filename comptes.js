@@ -6,7 +6,7 @@
      et l'arrivée par le lien de la politique de confidentialité (#supprimer-compte) : arriveeSuppression, versLaSuppression ;
    · le verrou de déconnexion : VERROU_CONNEXION, verrouConnexion, verrouLibere, obLoginOpen / obLoginClose / obInscrire, obPasMoi ;
      et la connexion laissée en plan (« J'ai déjà un compte » sans se connecter : le repère d'appareil alaq_cnx rouvre la page de connexion) ;
-   · l'onboarding : onbStart, onbShow, onbNext, onbBack, onbExistingAccount, onbLaunchLesson, la
+   · l'onboarding : onbStart, onbShow, onbNext, onbBack, onbExistingAccount, onbLaunchLesson, onbOuvrirLecon, la
      délégation des clics sur #onb .ob-opt, onbPrenomInput, et l'écran « Sauvegarde ta progression » :
      obAccTitle, showObAccount, obAccountClose, obLaterWarn, obLaterCancel, obLaterConfirm ;
    · le prénom / la kunya : nomChoisiHTML, openPrenom, closePrenom, savePrenom ;
@@ -38,7 +38,7 @@
    · maybeGhufranPrompt (constance.js) · compterEtape, compterCode (signalements.js) · renderHome
    (ui/accueil.js) · showTab (ui/navigation.js) · renderProg (ui/parametres.js)
    · rappelAvantDeconnexion, rappelRendre (rappels.js) · startDisque (src/player, module) · toast, returnFromPlayer, lecteurPret,
-   currentLesson, escHTML, ONB, obAccountPending (index.html).
+   currentLesson, escHTML, ONB, obAccountPending, _pageLue (index.html, coque.js).
    ⚠️ Entre ce fichier et le grand script, le navigateur rend la main une fois : ces fonctions
    existent, les let d'index.html pas encore. Sans conséquence tant que les calques #onb, #obLogin,
    #obAccount et #confirmReset restent masqués jusque-là (le menu du bas, visible, peut lever
@@ -453,10 +453,61 @@ function onbLaunchLesson(){
   S.onboarded=1; S.tutNeuf=1; S.tutHome=0; save();     // le tuto d'accueil au retour de cette 1re leçon (bulles-tutoriels.js)
   if(typeof compterEtape==='function')compterEtape('bienvenue');
   document.getElementById('onb').classList.remove('on');
-  obAccountPending=!CLOUD.user;                       // proposer le compte après cette 1re leçon si non connectée
-  var L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
-  if(lecteurPret())startDisque(L.u,L.i);   // l'onboarding est consommé ; sans lecteur : l'accueil, et le toast dit de recharger
+  onbOuvrirLecon();
 }
+function onbOuvrirLecon(){
+  /* L'entrée vient de l'app ou du site. Les modules différés sont évalués avant
+     DOMContentLoaded. Aucun délai arbitraire ne doit abandonner la leçon. */
+  const racine=document.documentElement;
+  const joueur=document.getElementById('player');
+  if(onbOuvrirLecon.enAttente || joueur.classList.contains('on'))return;
+  function ouvrir(){
+    racine.classList.remove('voile-entree');
+    const L=(typeof currentLesson==='function'&&currentLesson())||{u:0,i:0};
+    if(!lecteurPret())return;
+    obAccountPending=!CLOUD.user;
+    startDisque(L.u,L.i);
+  }
+  if((typeof window.startDisque==='function'&&typeof window.renderStep==='function')
+      ||_pageLue)return ouvrir();
+
+  const etat=S, compte=CLOUD.user;
+  racine.classList.add('voile-entree');
+  let panneau=null;
+  onbOuvrirLecon.enAttente=true;
+  const delai=setTimeout(function(){
+    panneau=document.createElement('div');
+    panneau.className='finish on';
+    panneau.id='attente-premiere-lecon';
+    panneau.innerHTML='<p class="ob-go" role="status">Ta leçon se prépare…</p>'+
+      '<button class="fin-lien" type="button">Revenir à l’accueil</button>';
+    const retour=panneau.querySelector('button');
+    retour.onclick=annuler;
+    document.body.appendChild(panneau);
+    racine.classList.remove('voile-entree');
+    retour.focus();
+  },600);
+  function annuler(){
+    clearTimeout(delai);
+    document.removeEventListener('DOMContentLoaded',pret);
+    window.removeEventListener('pagehide',annuler);
+    window.removeEventListener('hashchange',annuler);
+    if(panneau)panneau.remove();
+    racine.classList.remove('voile-entree');
+    onbOuvrirLecon.enAttente=false;
+  }
+  function pret(){
+    annuler();
+    if(S!==etat||CLOUD.user!==compte||!S.onboarded||joueur.classList.contains('on')
+       ||document.getElementById('home').style.display==='none'
+       ||document.querySelector('#obLogin.on,#onb.on,#obAccount.on'))return;
+    ouvrir();
+  }
+  document.addEventListener('DOMContentLoaded',pret);
+  window.addEventListener('pagehide',annuler);
+  window.addEventListener('hashchange',annuler);
+}
+
 document.addEventListener('click',function(e){
   var b=e.target.closest('#onb .ob-opt'); if(!b)return;
   var k=b.getAttribute('data-obk'), v=b.getAttribute('data-obv');
