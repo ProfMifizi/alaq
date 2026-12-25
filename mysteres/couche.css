@@ -804,3 +804,28 @@ html.gtexte #lmObjetNeuf .lmz-neuve-img{zoom:.82}      /* la pièce garde sa tai
    dessous (iPhone d'un testeur, 22/12 : « on ne voyait pas le titre Surnom »). Même marge que le reste du haut de l'app : --edge et la zone sûre. */
 .lm7-voile.haut .lm7-feuille{padding-top:calc(env(safe-area-inset-top,0px) + var(--edge,0px))}
 .lm7-voile.haut .lm7-fermer{top:calc(4px + env(safe-area-inset-top,0px) + var(--edge,0px))}
+
+/* Profil et costumes des amis de Diya */
+.lm7-user .lm7-avatar[data-fond]:not([data-fond="uni"]){background:var(--panel);isolation:isolate}
+.lm7-user .avatar-decor{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}
+.lm7-user .lm7-avatar .lm7-av-img{position:relative;width:65%;display:grid;place-items:center}
+.ami-dessin{display:block;max-width:100%;height:auto;object-fit:contain}
+.amis .ami-choix{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;background:#f8efdf;border:1px solid #c7b693;color:#38250f;border-radius:16px;min-width:0;font:inherit;cursor:pointer}
+.amis .ami-choix[aria-pressed=true]{background:#e2f1e4;border:2px solid #388454}
+.amis .ami-choix b{font-size:clamp(13px,3.8vw,17px)}
+.amis .ami-choix small{font-size:12px;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center;gap:4px}
+.amis .ami-dessin{width:80%;max-width:80px}
+.amis .ami-choix .lm10-gr{width:18px;height:18px}
+.lm7-pop-img .ami-dessin{margin:auto}
+/* Collections des amis, une rangée par thème */
+.raccourcis-amis{display:flex;gap:6px;margin:12px 0}
+.raccourcis-amis button{font:inherit;font-weight:800;font-size:15px;flex:1;background:transparent;color:var(--cream);border:1px solid var(--muted);padding:10px 0;border-radius:22px;cursor:pointer}
+.raccourcis-amis button:active{background:#e8c994;color:#38250f}
+.collection-amis,.lm-page [id^="rayon-"]{scroll-margin-top:90px}
+.collection-amis h3{display:flex;align-items:center;justify-content:center;text-align:center;gap:12px;margin:20px 0 9px;font-weight:900;font-size:16px;line-height:1.2;color:var(--cream)}
+.collection-amis h3::before,.collection-amis h3::after{content:"";flex:1;height:1px;background:var(--muted);opacity:.5}
+.collection-amis .amis .ami-choix{padding:7px 2px 6px;gap:2px;background:#fffaee;background:linear-gradient(155deg,#fffcf4 12%,color-mix(in srgb,var(--teinte) 12%,#fffaee));border-color:#d6bd91}
+.collection-amis .amis .ami-dessin{width:93%;max-width:113px;aspect-ratio:200/236}
+.collection-amis .amis .ami-choix small{background:#fffaf0;border:1px solid #e8cfaa;border-radius:18px;padding:3px 9px;min-height:0;font:900 14px/1.1 Nunito,sans-serif}
+.collection-amis .amis .ami-choix[aria-pressed=true]{border:2px solid #3c976f;background:#e2f1e4}
+.collection-amis .amis .ami-choix[aria-pressed=true] small{background:#246648;color:#fff;border-color:#246648;padding-inline:4px;font-size:12px}

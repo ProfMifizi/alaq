@@ -32,6 +32,13 @@ const UNIT_VIDEOS={1:'38e90_2GqrA',2:'yojEZqrNtng',3:'IfAzgfYliZo',4:'KmwhLil23I
 
 function ytEmbed(v){ if(!v)return''; v=String(v).trim(); let id='',m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); if(m)id=m[1]; else if(/^[\w-]{11}$/.test(v))id=v; return id?('https://www.youtube.com/embed/'+id):''; }
 /* les vidéos d'une unité : [[adresse du lecteur, titre], …] ; une valeur vide n'en donne aucune */
+function lecteurCours(url,no){
+  const id=url.split('/').pop();
+  if(window.webkit?.messageHandlers?.alaqCourseVideo && /^[a-zA-Z0-9_-]{11}$/.test(id)){
+    return '<button class="vembed v-ios" aria-label="Lire la vidéo de l’unité '+no+' sur YouTube" onclick="window.webkit.messageHandlers.alaqCourseVideo.postMessage(this.dataset.video)" data-video="'+id+'"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg"><span>▶　Lire la vidéo</span></button>';
+  }
+  return '<div class="vembed"><iframe src="'+url+'" referrerpolicy="strict-origin-when-cross-origin" title="Vidéo de l’unité '+no+'" allowfullscreen loading="lazy"></iframe></div>';
+}
 function videosDe(no){ const v=UNIT_VIDEOS[no]; return (Array.isArray(v)?v:[[v,'']]).map(x=>[ytEmbed(x[0]),x[1]||'']).filter(x=>x[0]); }
 
 let coursOpen={resume:{},vocab:{}};
@@ -336,7 +343,7 @@ function renderCours(sub){
   if(sub==='video'){
     h+=unlocked.map(i=>{ const U=UNITS[i]; const vids=videosDe(U.no);
       return '<div class="ccard">'+head(U)+(vids.length
-        ?vids.map(v=>(v[1]?'<div class="vtitre">'+v[1]+'</div>':'')+'<div class="vembed"><iframe src="'+v[0]+'" allowfullscreen loading="lazy"></iframe></div>').join('')
+        ?vids.map(v=>(v[1]?'<div class="vtitre">'+v[1]+'</div>':'')+lecteurCours(v[0],U.no)).join('')
         :'<div class="vsoon"><div class="vic">'+icoCreme('tab-video')+'</div>Vidéo bientôt disponible</div>')+'</div>'; }).join('');
   }
   else if(sub==='resume'){
