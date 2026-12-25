@@ -31,16 +31,32 @@ function rkStatsHTML(){
     '<span>'+icoEcran('ecran-ghufran')+' '+(S.ghufLeft||0)+'</span>'+
     '</div>';
 }
+function nomDivision(r){return r.tr+' · '+r.fr[0].toUpperCase()+r.fr.slice(1);}
+function epiDivision(r){
+  return '<span class="dv-epi"><img alt="" src="'+ico('tb-epi')+'">'+r.n+(r.cible?'/'+r.cible:'')+'</span>';
+}
+function profilDivision(){
+  var r=rankFor(), solde=S.ghufLeft==null?2:S.ghufLeft;
+  function boite(t,v,action){
+    var tag=action?'button':'div';
+    return '<'+tag+' class="dv-box" '+(action?'onclick="'+action+'()"':'')+'><strong>'+t+'</strong><span>'+v+'</span></'+tag+'>';
+  }
+  function nombre(t,n,k){
+    var texte=Number(n||0).toLocaleString('fr-FR');
+    return boite(t,'<b style="font-size:'+Math.min(24,Math.floor(134/(texte.length*.65+1.5)))+'px">'+texte+'<i class="dv-'+k+'"></i></b>');
+  }
+  var anneau='<span class="dv-ring" style="--dv:'+RANK_COLORS[r.idx]+';--pct:'+r.prog+'%">'+lampeDivision(r.idx,36,cranDivision(today()))+'</span>';
+  var detail=(r.retour||!r.next||!r.idx)?epiDivision(r):'';
+  var colombes=[2,1].map(function(i){return '<i class="dv-dove'+(i>solde?' dv-used':'')+'"></i>';}).join('');
+  return '<div class="dv-grid">'+boite('GHUFRAN','<span aria-label="'+solde+' sur 2">'+colombes+'</span>','showGhufranInfo')+
+    boite('DIVISION',anneau+detail,'showRank')+nombre('GRAINES',S.graines,'graine')+nombre('MOTS',unitVocabCount(),'livre')+'</div>';
+}
 function showRank(){
-  var R=rankFor(S.consScore); var m=document.getElementById('rankModal');
-  if(!m){ m=document.createElement('div'); m.className='finish'; m.id='rankModal'; document.body.appendChild(m); }
-  m.innerHTML=(CROIX_RANG)+
-    '<div class="rk-big">'+R.rank.ar+'</div>'+
-    '<h2 style="margin:8px 0 2px">'+R.rank.tr+'</h2>'+
-    '<div class="succ-stat" style="color:var(--gold2)">'+R.rank.fr+'</div>'+
-    '<p class="succ-desc">'+R.rank.desc+'</p>'+
-    rkStatsHTML()+
-    '</div>';
+  var r=rankFor(), m=document.getElementById('rankModal');
+  if(!m){m=document.createElement('div');m.className='finish';m.id='rankModal';document.body.appendChild(m);}
+  m.innerHTML=CROIX_RANG+'<h2 class="dv-name"><span class="arw">'+r.rank.ar+'</span> · '+nomDivision(r.rank)+'</h2>'+
+    '<div class="dv-track">'+RANKS.map(function(x,i){return lampeDivision(i,i===r.idx?40:30,i>r.idx?7:0,i===r.idx);}).join('')+'</div>'+
+    '<div class="dv-count">'+epiDivision(r)+'</div></div>';
   m.classList.add('on');
 }
 function closeRank(){ var m=document.getElementById('rankModal'); if(m)m.classList.remove('on'); }
@@ -52,7 +68,7 @@ function rankInfo(idx){ // popup d'un rang cliqué depuis la barre du profil (Pr
   m.innerHTML=(CROIX_RANG)+
     '<div class="rk-big">'+R.ar+'</div>'+
     '<h2 style="margin:8px 0 2px">'+R.tr+'</h2>'+
-    '<div class="succ-stat" style="color:var(--gold2)">'+R.fr+' · '+(idx+1)+' / 7</div>'+
+    '<div class="succ-stat" style="color:var(--gold2)">'+R.fr[0].toUpperCase()+R.fr.slice(1)+' · '+(idx+1)+' / 7</div>'+
     '<p class="succ-desc">'+R.desc+'</p>'+
     '<div class="rk-stats">'+status+'</div>'+
     '</div>';
@@ -203,25 +219,7 @@ function renderProg(){
        '<button class="acct-pen" onclick="openPrenom()" aria-label="Modifier ton nom">'+icoImg('tab-crayon','ic-inline')+'</button></div>';
     h+='<div class="ccard"><div class="ctt"><h3>'+icoEcran('ecran-compte','width:22px;height:auto;vertical-align:-4px;margin-right:4px')+' Mon compte</h3></div>'+cloudCardHTML()+'</div>';
   }
-  var _R=rankFor(S.consScore);
-  // Le tracé des 7 rangs est imbriqué dans l'encadré doré. div, pas button : les points du
-  // tracé ont leur propre clic (rankInfo, stopPropagation).
-  h+='<div class="rankcard" role="button" tabindex="0" onclick="showRank()">'+
-       '<div class="rk-row">'+
-         '<div class="rk-ar">'+_R.rank.ar+'</div>'+
-         '<div class="rk-mid"><div class="rk-lbl">TON RANG</div><div class="rk-tr">'+_R.rank.tr+' · '+_R.rank.fr+'</div></div>'+
-         '<div class="rk-chev">›</div>'+
-       '</div>'+
-       rankTrackHTML()+
-     '</div>';
-  h+=objRingHTML();      // l'anneau de l'objectif quotidien, seul
-  h+=parcoursCardHTML(); // « Ton parcours », juste sous l'encadré du rang
-  /* les graines gagnées au total sont visibles ici (journal : ui/parametres.js · renderProg, les graines dans le Profil) */
-  h+='<div class="pgrid pgrid4">'+
-     '<div class="pstat"><div class="pv">'+(S.streak||0)+'</div><div class="pl">série</div></div>'+
-     '<div class="pstat"><div class="pv">'+(S.graines||0)+'</div><div class="pl">graines</div></div>'+
-     '<div class="pstat"><div class="pv">'+unitVocabCount()+'</div><div class="pl">mots</div></div>'+
-     '<div class="pstat" role="button" tabindex="0" style="cursor:pointer" onclick="showGhufranInfo()"><div class="pv">'+(S.ghufLeft||0)+'</div><div class="pl">ghufrān</div></div></div>';
+  h+=profilDivision()+objRingHTML()+parcoursCardHTML();
   h+='<div class="ccard"><div class="ctt"><h3><img class="prm-ic" src="badges/lecons100.png" alt=""> Succès</h3></div>'+
      '<div class="ecu-row">'+SOURATES.map(function(SR,i){
         var pris=(i===0&&fatihaPct()>=100);

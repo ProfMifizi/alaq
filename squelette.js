@@ -15,6 +15,14 @@
     /* le ciel de la journée (ciel-v1.js, ciel-v2.js) : derrière toute l'app, visible sur l'accueil seul */
     `
 <div id="skyWrap" aria-hidden="true">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+  <defs><filter id="dv-lisere" color-interpolation-filters="sRGB" x="-15%" y="-15%" width="130%" height="130%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="0.65" result="bord"/>
+    <feFlood flood-color="#98632B" result="ocre"/>
+    <feComposite in="ocre" in2="bord" operator="in" result="trait"/>
+    <feMerge><feMergeNode in="trait"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+</svg>
   <div id="skyBg"></div>
   <div id="skyStars"></div>
   <div id="skySun"></div>

@@ -24,7 +24,7 @@
 var RAPPEL_CLE='alaq_rappel';
 var RAPPEL_HEURES=[8,12,18,21];     // HEURE LOCALE de l'élève : le serveur n'en accepte pas d'autres
 var RAPPEL_HEURE_DEFAUT=18;
-var RAPPEL_JOURS=7;                 // le plan : aujourd'hui et les 6 jours suivants (le serveur en garde 8 au plus)
+var RAPPEL_JOURS=8;                 // le plan : aujourd'hui et les 7 jours suivants (le serveur en garde 8 au plus)
 var RAPPEL_REPROPOSER_JOURS=7;      // « Plus tard » : la carte revient au bout d'une semaine, trois fois au plus
 var RAPPEL_PROPOSITIONS_MAX=3;
 var RAPPEL_SYNCHRO_MS=20*60*1000;   // une visite = un plan, mais pas plus d'un toutes les 20 min
@@ -85,6 +85,10 @@ function rappelPlan(){
       for(var k=0;k<dus.length;k++){ var mot=String(dus[k]&&dus[k].w||''); if(mot&&mot.length<=40){ w=mot; break; } }
     }catch(e){ m=0; w=''; }
     jours[d]={m:m,w:w};
+    if(typeof cranDivision==='function' && division().idx>0){
+      var l=cranDivision(d);
+      if(l===5||l===6)jours[d].l=l;
+    }
   }
   return {prenom:String(S.prenom||'').slice(0,40),jours:jours};
 }

@@ -13,8 +13,7 @@ function poserLanterne(){
   l.classList.add('lant-wrap');
   l.style.filter='';
   l.style.setProperty('--rangc', c);
-  if(!l.querySelector('.lant'))
-    l.innerHTML='<img class="lant" src="'+ico('tb-lanterne')+'" alt="">';
+  l.innerHTML=lampeDivision(rankFor().idx,32,cranDivision(today()));
 }
 
 /* ---------- 2. le bandeau : deux lignes, et le parchemin ---------- */
@@ -187,6 +186,6 @@ function majPortail(){
 });
 /* le parchemin ouvre le sommaire — c'est le bouton qui appelait le menu des sourates */
 window.openSurahMenu=function(){ ouvrirFeuille(); };
-window.__ciel2={feuille:ouvrirFeuille, portail:poserPortail, bandeaux:refaireBandeaux, majPortail:majPortail};
+window.__ciel2={lanterne:poserLanterne, feuille:ouvrirFeuille, portail:poserPortail, bandeaux:refaireBandeaux, majPortail:majPortail};
 try{ poserLanterne(); refaireBandeaux(); poserPortail(); }catch(e){}
 })();

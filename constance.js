@@ -8,7 +8,7 @@
    · la série : today / yesterday / _dayNum / daysGap / _addDays (heure locale), validerJour,
      feteJourPending, et l'écran des 7 épis (showStreak, streakPrecharger, streakRecite, streakContinue) ;
    · le Ghufrān : GHUF_MAX_JOURS, maybeGhufranPrompt, showGhufranInfo, closeGhufran, useGhufran,
-     ABSENCE_TAUX, retrogradation, acceptMiss ;
+     division, perteDivision, acceptMiss ;
    · l'écran de fin : fillFinishConstance, ICO_*_FIN, caseHTML, fillFinishCases ;
    · le passage de minuit : majJour et ses trois branchements, rollConstance, la migration v7.
 
@@ -295,11 +295,7 @@ const RANKS=[
  {ar:'الاستقامة',tr:'Al-Istiqāma', fr:'la constance',min:200, epi:56, desc:'La constance dans l’effort est le secret de la réussite.'},
  {ar:'النور',    tr:'An-Nūr',      fr:'la lumière',  min:300, epi:84, desc:'La connaissance est la lumière qui dissipe les ténèbres de l’ignorance.'},
 ];
-/* Un rang demande des points ET un nombre d'épis (Myriam, 24/11 : « points ET épi minimum »). C'est le MEILLEUR épi qui compte,
-   jamais l'épi du jour : une absence retire déjà 15 % des points (ABSENCE_TAUX) — si l'épi en cours comptait aussi, un seul jour
-   manqué ferait redescendre deux fois. Les élèves d'avant n'ont pas de record écrit : il se déduit de l'épi du jour, de celui d'avant
-   une absence en attente et des badges de série. Barème relevé le 27/11 et appliqué à TOUS : aucun rang n'est mémorisé comme acquis.
-   (journal : constance.js · le rang demande des épis) */
+/* Les anciens seuils en points ne servent qu’à la migration. */
 const SERIE_BADGES=[[360,'serie360'],[120,'serie120'],[30,'serie30'],[7,'serie7'],[3,'serie3']];
 function meilleureSerie(){
   var m=Math.max(S.serieMax||0, S.streak||0, S._streakAvantMiss||0), b=S.badges||{};
@@ -307,19 +303,50 @@ function meilleureSerie(){
   return m;
 }
 function noterSerieMax(){ var m=meilleureSerie(); if((S.serieMax||0)<m) S.serieMax=m; }   // écrit AVEC l'épi : avant qu'une absence ne le remette à zéro
-function rankFor(score,serie){
-  score=Math.max(0,score||0); serie=Math.max(0,(serie===undefined?meilleureSerie():serie)||0); var idx=0;
-  for(var i=0;i<RANKS.length;i++){ if(score>=RANKS[i].min&&serie>=(RANKS[i].epi||0))idx=i; }
-  var cu=RANKS[idx], nx=RANKS[idx+1], prog=100;
-  if(nx){   // la jauge avance au rythme du MOINS avancé des deux : les points ou les épis
-    var pp=(score-cu.min)/(nx.min-cu.min), pe=(serie-(cu.epi||0))/((nx.epi||0)-(cu.epi||0));
-    prog=Math.round(Math.max(0,Math.min(1,pp,pe))*100);
+// Le jour du déploiement est le premier jour de grâce des anciens comptes.
+const DIVISION_DEPART='2026-12-25';
+function division(){
+  if(!S.division){
+    var idx=0, record=meilleureSerie();
+    RANKS.forEach(function(r,i){if(record>=r.epi && (S.consScore||0)>=r.min)idx=i;});
+    S.division={idx:idx,sommet:idx,jour:S.lastDay||'',semaines:0};
   }
-  return {idx:idx, rank:cu, next:nx, prog:prog};
+  return S.division;
 }
-/* La lumière de la lanterne (mishkât, 24:35), une couleur par rang (Myriam, 29/11) : les teintes des cartes joueur,
-   éclaircies pour se voir sur le fond sombre comme sur le clair.
-   1 rouge · 2 orange · 3 jaune · 4 vert · 5 bleu · 6 bleu foncé · 7 violet */
+function absenceDivision(date){
+  var j=division().jour;
+  return j?Math.max(0,daysGap(j<DIVISION_DEPART?DIVISION_DEPART:j,date)-1):0;
+}
+function cranDivision(date){
+  return Math.min(7,Math.max(0,absenceDivision(date)-7*division().semaines));
+}
+function perteDivision(){
+  var d=division();
+  return Math.max(0,Math.min(d.idx,Math.floor(absenceDivision(today())/7)-d.semaines));
+}
+function descendreDivision(){
+  var d=division(), perte=perteDivision();
+  if(!perte)return;
+  if(!d.avant)d.avant=d.idx;
+  d.idx-=perte;
+  d.semaines+=perte;
+  d.base=0;
+}
+function avancerDivision(){
+  var d=division(), n=S.streak||0;
+  d.jour=S.lastDay; d.semaines=0;
+  if(d.idx<d.sommet){
+    while(d.idx<d.sommet && n-(d.base||0)>=7){d.idx++;d.base=(d.base||0)+7;}
+  }
+  while(d.idx<6 && n>=RANKS[d.idx+1].epi)d.idx++;
+  d.sommet=Math.max(d.sommet,d.idx);
+}
+function rankFor(){
+  var d=division(), idx=d.idx, next=RANKS[idx+1], retour=idx<d.sommet;
+  var n=Math.max(0,(S.streak||0)-(retour?(d.base||0):0)), cible=retour?7:next?next.epi:0;
+  return {idx:idx,rank:RANKS[idx],next:next,retour:retour,n:n,cible:cible,
+    prog:cible?Math.min(100,Math.round(100*n/cible)):100};
+}
 const RANK_COLORS=['#e0404f','#f08a24','#f5cf3a','#3fa662','#3c95de','#4555cc','#9a52cf'];
 function lampSVG(color,size){
   size=size||20;
@@ -330,6 +357,7 @@ function lampSVG(color,size){
     '<path d="M11.5 24.6h9l1 2.9h-11z" fill="'+color+'"/></svg>';
 }
 function updRankBadge(){
+  if(window.__ciel2 && window.__ciel2.lanterne){window.__ciel2.lanterne();return;}
   try{
     var rf=rankFor(S.consScore), c=RANK_COLORS[rf.idx]||RANK_COLORS[0];
     var l=document.getElementById('st-lamp');
@@ -391,10 +419,11 @@ function rollConstance(){
   if(typeof S.ghufLeft!=='number')S.ghufLeft=2;
   if(S.ghufMonth!==mk){ S.ghufMonth=mk; S.ghufLeft=2; }              // recharge mensuelle
   if(sansPremierJour() && S.pendingMiss>0)S.pendingMiss=0; // anciennes visites sans pratique
+  division();
   if(!S.consDay){ S.consDay=t; S.consFlags={}; saveLocal(); return; }
   if(S.consDay!==t){
-    var missed=daysGap(S.consDay,t)-1;                               // jours pleins sautés
-    if(missed>0&&!sansPremierJour())S.pendingMiss=(S.pendingMiss||0)+missed;
+    var missed=S.lastDay?daysGap(S.lastDay,t)-1:0;                               // jours pleins sautés
+    if(missed>0&&!sansPremierJour())S.pendingMiss=Math.max(S.pendingMiss||0,missed);
     S.consDay=t; S.consFlags={};
   }
   /* ⚠️ saveLocal, pas save : tout ce qu'écrit cette fonction se redéduit de la date ; save() rajeunirait
@@ -420,13 +449,14 @@ function objAddSec(sec){
 /* validerJour : le seul endroit qui fait avancer S.streak (useGhufran la restaure, acceptMiss la remet à zéro). Le jour se valide à l'objectif atteint OU à une
    leçon/révision terminée : qui pratique ne perd jamais sa série. */
 function validerJour(){
+  descendreDivision();
   if(sansPremierJour() && S.pendingMiss>0)S.pendingMiss=0;
   var t=today(), y=yesterday();
   /* Un jour déjà validé ne vaut jamais 0 : acceptMiss a pu remettre la série à zéro APRÈS la leçon du jour.
      (journal : constance.js · l'épi resté à 0 après une leçon) */
   if(S.lastDay===t){
     if(S.streak>0)return false;
-    S.streak=1; noterSerieMax(); feteJourPending=true; return true;
+    S.streak=1; noterSerieMax(); avancerDivision(); feteJourPending=true; return true;
   }
   /* Le filet : pendingMiss est aussi alimenté depuis S.lastDay, sinon une élève qui ouvre l'app sans rien
      terminer perdait sa série en silence ; maybeGhufranPrompt le proposera, useGhufran sait la rendre après coup.
@@ -436,7 +466,7 @@ function validerJour(){
     var _gJ=Math.max(0,daysGap(S.lastDay,t)-1);
     if(_gJ>0){ S.pendingMiss=Math.max(S.pendingMiss||0,_gJ); S._streakAvantMiss=S.streak; S._casseJour=t; }
   }
-  S.streak=(S.lastDay===y)?S.streak+1:1; S.lastDay=t; noterSerieMax();
+  S.streak=(S.lastDay===y)?S.streak+1:1; S.lastDay=t; noterSerieMax(); avancerDivision();
   feteJourPending=true;                       // l'écran « 7 épis » se montrera à la fin de l'exercice
   try{checkBadges({});}catch(e){}             // les badges de série (3/7/30…) tombent au bon moment
   return true;
@@ -467,7 +497,17 @@ function bumpConstance(kind){
 }
 /* Ghufrān غفران : gel de série activé par l’élève (2/mois, jamais à vendre) */
 const GHUF_MAX_JOURS=2; // un Ghufrān par jour manqué, deux jours au plus ; au-delà, aucun rattrapage (Myriam, 09/12)
+var attenteDivision;
 function maybeGhufranPrompt(){
+  clearTimeout(attenteDivision);
+  if(document.getElementById('ghufModal'))return;
+  if(document.querySelector('.player.on,#film.on,#onb.on,.finish.on,#coran.on')){
+    if(!document.hidden && (S.pendingMiss || perteDivision() || division().avant))
+      attenteDivision=setTimeout(maybeGhufranPrompt,500);
+    return;
+  }
+  var chute=perteDivision()||division().avant;
+  if(chute)S.pendingMiss=Math.max(7,S.pendingMiss||0);
   if(!(S.pendingMiss>0)) return;
   if(sansPremierJour()){ S.pendingMiss=0; saveLocal(); return; }
   if(document.getElementById('ghufModal')) return;
@@ -476,18 +516,8 @@ function maybeGhufranPrompt(){
      L’écran qui propose un Ghufrān : un titre et des boutons, pas de texte (la définition vit dans Progrès). */
   var perdu = S.pendingMiss>GHUF_MAX_JOURS || (S.ghufLeft||0)<S.pendingMiss;
   if(perdu){
-    /* Le rang perdu est annoncé avant le bouton, et calculé ici, avant acceptMiss() : après, l'ancien
-       rang n'est plus lisible. Trois cas, trois phrases vraies : on redescend, on garde son rang de
-       justesse, ou on est déjà au premier (journal : constance.js · le rang perdu est dit). */
-    var r=retrogradation();
-    var P='<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:var(--muted)">';
-    var ligne = r.perdu
-      ? P+'Tu redescends au rang<br><b style="color:var(--gold);font-size:17px">'+
-        RANKS[r.vers].tr+'</b> \u00b7 '+RANKS[r.vers].fr+'</p>'
-      : (r.avant>0
-         ? P+'Tu gardes le rang <b style="color:var(--gold)">'+RANKS[r.avant].tr+
-           '</b> \u2014 de justesse.</p>'
-         : P+'Tu es au premier rang : il n\u2019y a rien \u00e0 redescendre.</p>');
+    if(chute){repriseDivision(m);return;}
+    var ligne='';
     m.innerHTML='<div style="max-width:340px;width:100%;margin:0 auto;text-align:center;position:relative">'+
       icoEcran('ecran-pousse','width:96px;height:auto;margin:0 auto')+
       '<h2 style="margin:6px 0 10px">Ta s\u00e9rie repart \u00e0 z\u00e9ro</h2>'+
@@ -533,6 +563,7 @@ function _casseEnCours(){
 function useGhufran(){
   var m=S.pendingMiss||0; if(m<=0){ closeGhufran(); return; }
   if(m>GHUF_MAX_JOURS||(S.ghufLeft||0)<m){ acceptMiss(); return; }  // le plafond est une RÈGLE, pas un affichage
+  if(perteDivision()){acceptMiss();return;}
   S.ghufLeft-=m;               // un Ghufrān par jour manqué
   S.pendingMiss=0;
   /* Deux moments pour ce clic : ① avant toute leçon depuis l'absence, le pont par hier suffit ;
@@ -541,41 +572,30 @@ function useGhufran(){
   if(_casseEnCours()) S.streak=S._streakAvantMiss+Math.max(1,S.streak||0);
   else S.lastDay=yesterday();       // pont : la série continue comme si elle était venue
   delete S._streakAvantMiss; delete S._casseJour;
-  noterSerieMax(); save(); closeGhufran();
+  noterSerieMax(); avancerDivision(); save(); closeGhufran();
   toast('Ghufr\u0101n utilis\u00e9 — '+(S.ghufLeft||0)+' restant'+((S.ghufLeft||0)>1?'s':'')+' ce mois');
   try{refreshStats();}catch(e){}
   if(_progVisible())renderProg();
 }
-/* La rétrogradation : chaque jour manqué retire 15 % du score qu'avait l'élève à la casse.
-   Linéaire, jamais composé (la sanction est à la hauteur exacte, 6:160) ; un pourcentage et pas un
-   montant fixe, car les fourchettes des rangs sont très inégales. Sept jours ramènent à An-Niyya.
-   ⚠️ 15 % est mesuré : le plus petit taux qui fait vraiment descendre de rang sur le cas réel de Myriam.
-   (journal : constance.js · la rétrogradation en rangs) */
-const ABSENCE_TAUX = 0.15;   // du score au moment de la casse, PAR jour manqué
-function retrogradation(){
-  var m=S.pendingMiss||0;
-  var base=Math.max(0,S.consScore||0);
-  var avant=rankFor(base).idx;
-  /* linéaire : chaque jour retire la MÊME part, jamais une part de ce qui reste */
-  var score=Math.max(0, Math.round(base*(1-ABSENCE_TAUX*m)));
-  var vers=rankFor(score).idx;
-  return {m:m, avant:avant, vers:vers, score:score, perdu:vers<avant};
-}
-function acceptMiss(){
-  var r=retrogradation();
-  noterSerieMax();   // le record est écrit AVANT que l'absence remette l'épi à zéro
-  S.consScore=Math.max(0,r.score);
+function acceptMiss(reprise){
+  descendreDivision();
+  var d=division();
+  delete d.avant;
+  if(!_casseEnCours() || (S.streak||0)<(d.base||0))d.base=0;
+  noterSerieMax();
   /* les jours validés depuis l'absence comptent déjà (la leçon du jour, ou celle de la veille si l'élève tranche le lendemain) */
   S.streak=_casseEnCours()?Math.max(1,S.streak||0):((S.lastDay===today())?1:0); S.pendingMiss=0; delete S._streakAvantMiss; delete S._casseJour;
   /* L'absence est TRANCHÉE : un pont jusqu'à hier, comme useGhufran, mais série à 0. Sans lui, la leçon du jour revoyait
      le même trou depuis lastDay : second Ghufrān, seconde rétrogradation (journal : constance.js · le Ghufrān redemandé après la leçon) */
   if(S.lastDay&&S.lastDay!==today())S.lastDay=yesterday();
   save();
-  closeGhufran(); if(_progVisible())renderProg();
+  if(reprise!==true){closeGhufran(); if(_progVisible())renderProg();}
+  updRankBadge();
 }
 /* Le passage de minuit : sur iPhone l'app n'est jamais rechargée, elle est mise en veille. Le jour est
    revérifié à chaque reprise (visibilitychange, focus) et chaque minute ; idempotent tant que la date locale ne change pas. */
 function majJour(){
+  if(!document.hidden && (S.heartDay!==today() || S.pendingMiss || perteDivision()))setTimeout(maybeGhufranPrompt,500);
   if(S.heartDay===today())return false;
   S.hearts=HEARTS_MAX;S.heartDay=today();S.bigNext=0;saveLocal(); // recharge quotidienne : elle se rejoue sur chaque appareil, elle ne date pas la progression
   try{rollConstance();}catch(e){}
@@ -599,3 +619,37 @@ setInterval(function(){ majJour(); repareSerie(); },60000);
 try{rollConstance();}catch(e){}
 // Migration unique vers les 7 vies : les anciennes sauvegardes (5 cœurs) sont remontées à 7
 (function(){ if(!S.v7){S.v7=1;S.hearts=HEARTS_MAX;S.heartDay=today();saveLocal();} })();
+
+function lampeDivision(i,taille,cran,halo){
+  var d=cran/7,c=RANK_COLORS[i];
+  var f='hue-rotate('+[-40,-12,14,100,172,198,244][i]+'deg) saturate('+[1.25,1.15,1.1,.92,1,1,.95][i]+') brightness('+[1,1.02,1.12,.98,1,.78,.92][i]+') grayscale('+d+') brightness('+(1-.5*d)+') var(--dv-out)'+
+    (halo!==false&&d<.3?' drop-shadow(0 0 7px '+c+')':'');
+  return '<img class="dv-lamp" alt="'+RANKS[i].tr+'" src="'+ico('tb-lanterne')+'" style="width:'+taille+'px;height:'+taille+'px;filter:'+f+'">';
+}
+function repriseDivision(m){
+  var d=division(), avant=d.avant||d.idx;
+  m.innerHTML='<div class="dv-reprise"><div></div><h2 aria-live="polite">Oh non !<br>Tu as chuté de division…</h2><button class="cbtn" disabled>JE REPRENDS AUJOURD’HUI</button></div>';
+  document.body.appendChild(m);
+  var image=m.querySelector('.dv-reprise>div'), titre=m.querySelector('h2'), bouton=m.querySelector('button');
+  image.innerHTML=lampeDivision(avant,144,0);
+  var reduit=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  image.firstChild.style.transition='filter '+(reduit?0:4.5)+'s ease-in-out';
+  image.firstChild.getBoundingClientRect();
+  image.firstChild.style.filter='grayscale(1) brightness(.42)';
+  setTimeout(function(){
+    if(!m.isConnected)return;
+    if(d!==S.division){closeGhufran();return;}
+    titre.innerHTML="Ta lumière s'est éteinte,<br>rallume-la !";
+    bouton.disabled=false;
+    bouton.onclick=function(){
+      if(d!==S.division){closeGhufran();return;}
+      acceptMiss(true);
+      var r=rankFor();
+      image.innerHTML=lampeDivision(r.idx,144,0);
+      titre.innerHTML=nomDivision(r.rank)+'<br>'+epiDivision(r);
+      titre.className='dv-rise';
+      bouton.textContent='JE REMONTE';
+      bouton.onclick=function(){closeGhufran();if(_progVisible())renderProg();};
+    };
+  },reduit?0:4500);
+}

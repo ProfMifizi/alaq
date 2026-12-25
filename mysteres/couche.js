@@ -428,7 +428,7 @@ function profilUtilisateur(){
   const t = tenueDe(tenue());
   const f = fondProfilEff();
   return '<section class="lm7-user" aria-label="Mon profil"><button class="lm7-avatar" data-lm="avatar" data-fond="'+f+'"'+(f === 'uni' ? (coulProfilEff() ? ' data-couleur="1" style="background:'+coulProfilEff()+'"' : '') : ' style="--fond:url('+IMG_CARTE+'fond-'+f+'.webp)"')+' aria-label="Changer de tenue ou d’arrière-plan, tenue actuelle : '+esc(t.nom)+'"><span class="lm7-av-img">'+AVEC_CONTOUR(masc(64, true))+'</span><span class="lm7-pen" aria-hidden="true">'+crayon()+'</span></button>'+
-    '<div class="lm7-champs">'+champ('prenom', 'Surnom', S.prenom || '')+champLecture('Mail', mailCompte())+'</div></section>'+ghufranLigne();
+    '<div class="lm7-champs">'+champ('prenom', 'Surnom', S.prenom || '')+champLecture('Mail', mailCompte())+'</div></section>'+profilDivision();
 }
 /* les valeurs de la carte viennent de l'app elle-même : les VRAIES statistiques du Profil sont lues avant d'être retirées */
 function statsReelles(v){
@@ -456,7 +456,7 @@ function etatCarte(st){
   while(k < n && S.done[dkey(u, k)]) k++;
   const sour = (typeof SOURATES !== 'undefined' ? SOURATES : []).find(x => (x.units || []).some(y => y.no === UNITS[u].no)) || {nom:'Al-Fātiḥa'};
   const num = t => parseInt(String(t || '0').replace(/\D/g, ''), 10) || 0;
-  return {nom:(S.prenom || '').trim() || 'Toi', points:S.consScore || 0, epi:S.streak || 0, mots:num(st['mots']), mysteres:nCartes(), graines:S.graines || P.graines || 0, tenue:tenue(), fond:fondCarteEff(), couleur:coulCarteEff(), modifiable:true, coins:P.coins, valo:P.valo, cit:0, station:r.idx, sourate:sour.nom, unite:UNITS[u].no, lecon:Math.min(k + 1, n)};
+  return {nom:(S.prenom || '').trim() || 'Toi', points:S.consScore || 0, epi:S.streak || 0, mots:unitVocabCount(), mysteres:nCartes(), graines:S.graines || P.graines || 0, tenue:tenue(), fond:fondCarteEff(), couleur:coulCarteEff(), modifiable:true, coins:P.coins, valo:P.valo, cit:0, station:r.idx, sourate:sour.nom, unite:UNITS[u].no, lecon:Math.min(k + 1, n)};
 }
 const ICO_PARTAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 function carteJoueuse(st){
