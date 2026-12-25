@@ -395,7 +395,7 @@ const skinsAmis = (()=>{
     p('M-37-11Q0 3 37-11Q46-4 38 8Q0 22-38 8Q-46-4-37-11',f,s)+l('M-37-5Q0 9 37-5M-37 3Q0 16 37 3',ivoire,2.6)+b(19,-11,20,24,8,f,s));
   const bonnet=(x,y,k,r,f=rouge,s='#a7363a')=>g(x,y,k,r,p('M-49 2Q-45-39 6-37Q41-36 50 0',f,s)+l('M-32-17L-23-11-14-18-5-11 4-18 13-11 22-18 31-12',ivoire,4)+c(5,-38,12,'#fffaf1','#9cc6da')+b(-55,-6,110,16,8,'#fffaf1','#9cc6da')+rep(10,i=>l('M'+(-44+10*i)+'-2v7','#c5deeb',2.5)));
   const confetti=(x,y,k)=>g(x,y,k,0,rep(9,i=>g(0,0,1,40*i,b(-3,-34,6,12,2,[jade,or,rouge][i%3]))));
-  const cadeau=(x,y,k,r,f=jade)=>g(x,y,k,r,b(-21,-10,42,38,3,f,miel)+b(-24,-15,48,10,2,f,miel)+b(-5,-15,10,43,0,metal)+ruban(0,-16,.53,0));
+  const cadeau=(x,y,k,r,f=jade,noeud=true)=>g(x,y,k,r,b(-21,-10,42,38,3,f,miel)+b(-24,-15,48,10,2,f,miel)+b(-5,-15,10,43,0,metal)+(noeud?ruban(0,-16,.53,0):g(0,4,.72,0,c(0,0,12,metal,'#965424',2)+etoile(0,0,.68,ivoire))));
   const vagues=(x,y,k,r)=>g(x,y,k,r,p('M-34-5Q-22 8-10-4Q1-14 12-5Q23 3 34-6L32 10H-32Z','#80cbe3')+l('M-32 1Q-21 10-10 1T12 1T32 1','#fff',3));
 
   // Chaque thème dispose de sa propre mise en scène. Les points gauche et droite
@@ -420,9 +420,42 @@ const skinsAmis = (()=>{
     const scintille=(col)=>etoile(23,65,.77,col)+etoile(43,32,.39,col)+etoile(171,43,.9,col)+etoile(185,75,.36,col);
     const bordure=rep(7,i=>gemme(64+12*i,194,.36,m));
     const col=(f,s)=>p('M61 0Q100 24 139 0L144 11Q100 40 56 11Z',f,s)+l('M62 7Q100 30 138 7',ivoire,2.4);
-    const couronne=(y,f)=>g(100,y,1,0,
-      p('M-51-20L-29-8-22-25-10-14 0-35 12-14 22-25 29-8 51-20 45 4H-45Z',metal,miel)+
-      l('M-43-4H43',ivoire,3)+gemme(0,-10,1.3,f)+gemme(-24,-8,.65,f)+gemme(24,-8,.65,f));
+    // Accessoires des compagnons. La position des visages est propre à chaque silhouette.
+    const encre='#162a49', sauge='#3e945e', vert='#0c5944', cacao='#4c2b22';
+    const piqure=(y,col)=>l('M54 '+y+'h92',col,3);
+    const visiere=(y,f,s,clair)=>{
+      const face=p('M-51-4Q-49-33-9-35Q38-39 49-3Q-3-7-51-4Z',f,s)
+        +l('M-17-34Q-3-31 0-5M-19-33Q-41-26-42-5',clair,2.4)
+        +e(-11,-35,7,3.8,clair,s,1.3)+p('M-6-4Q23-9 49-4Q75 1 77 9Q55 17-6-4Z',clair,s,2)
+        +p('M-51-4Q-17-9 4-5L8 6Q-27 4-51 8Z',s)
+        +l('M-46 0L-3-2',clair,2.7);
+      return g(100,y,1,0,face);
+    };
+    const bonnetBrode=(y,f,bord,clair)=>g(100,y,1,0,
+      p('M-48 1L-43-25Q-2-36 43-25L48 1Z',f,bord,2)+l('M-39-21Q0-29 40-21',clair,2.2)+
+      b(-48,-14,96,12,4,bord)+rep(9,i=>p('M'+(-44+10*i)+'-5l4-6 4 6','none',clair,2.4))+
+      b(-53,-3,106,7,3,f,bord,1.8));
+    const veste=(y,k,f,trait,brod)=>g(100,y,k,0,
+      p('M-27 0L0 13 27 0 42 13 48 36H-48L-42 13Z',f,trait,2)
+      +p('M-19 2L0 32 19 2 0 8Z','#fff7e2',brod,2)
+      +p('M-27 0L-19 2 0 32 18 2 27 0 21 17 10 18 13 24 0 35-13 24-10 18-21 17Z',trait)
+      +l('M-24 3L0 33 24 3M-46 32H-12M12 32H46',brod,3)+c(0,20,2.4,trait));
+    const pousse=(x,y,k,r)=>g(x,y,k,r,
+      l('M0 0Q-3-19 5-30','#276a3e',4)+p('M1-12C-18-9-25-20-26-33C-13-34 2-29 1-12Z','#93c94b','#386b31')
+      +p('M1-22Q1-49 26-51Q30-25 1-22Z','#4aad58','#266c36')+l('M-17-27L0-13M2-23L18-41','#d9ef91',2.4));
+    const douceur=(x,y,k,r)=>g(x,y,k,r,
+      e(0,9,37,8,metal,miel)
+      +[-22,0,22,-11,11].map((x,i)=>g(x,i<3?0:-14,1,0,b(-11,-7,22,14,5,i===1?'#e59236':'#ffd987','#a2531e',1.8)+l('M-5-3L-2 2M0-3L3 2M5-3L8 2','#f8f2bf',2.5)+c(0,-6,3,vert))).join('')
+      +p('M-37 7Q0 14 37 7L28 18H-28Z',metal,'#965424')+l('M-23 13H23','#fff7cc',2.5));
+    const fanion=(x,y,k,r)=>g(x,y,k,r,'<g transform="scale(-1 1)">'+
+      l('M0 4V-84','#754223',5)+p('M0-80Q-21-85-39-75T-73-73L-62-57-70-40Q-46-35-32-43T0-49Z',cacao,'#be6c15')
+      +l('M-4-76Q-22-81-39-72T-66-69M-5-53Q-20-58-34-50T-63-44',or,2.7)+c(0,-85,5,metal,'#976020')
+      +g(-31,-61,.93,-10,p('M0-6Q-9-12-17-10V5Q-10 4 0 10Q10 4 17 5V-10Q9-12 0-6Z',or)+l('M0-5V8',cacao,2.5))+'</g>');
+    const maillot=(y,k,f,bord,rayure)=>g(100,y,k,0,
+      p('M-24 0L0 11 24 0Q44 4 51 24L38 30V42H-38V30L-51 24Q-44 4-24 0Z',f,bord,2.5)+
+      p('M-24 0L0 11 24 0 0 24Z',rayure,bord,1.5)
+      +l('M-26 5L-43 20M26 5L43 20M-35 36H35',rayure,4)
+      +p('M11 19H26V25Q25 30 18 32Q11 30 11 25Z',rayure,bord,1.3)+l('M18 22v6',bord,2));
     const ceinture=(f)=>g(0,taille-9,1,0,col(f,miel)+gemme(100,16,1.15,m));
     const tresse=(y,f)=>g(0,y,1,0,l('M54 0H146',f,10)+rep(7,i=>gemme(64+i*12,0,.49,bord)));
     const pendants=(y)=>[52,148].map(x=>l('M'+x+' '+y+'v25',miel,2)+c(x,y+13,3,or)+gemme(x,y+27,.66,accent)).join('');
@@ -443,33 +476,48 @@ const skinsAmis = (()=>{
           droite=[168,133]; mains=lampe(168,159,.9);
         }
         break;
-      case 'dixnuits':
-        fond=p('M58 93Q29 107 7 197Q52 182 74 219L126 219Q148 182 193 197Q171 107 142 93Z','#343072',miel,3)+
-          rep(10,i=>etoile(100+91*Math.cos(i*.63),117+94*Math.sin(i*.63),.35+i%3*.19,or));
-        avant=pendants(haut+5)+ceinture(marine);
+      case 'dixnuits': {
+        // Trois lectures de la veille. Boussole sous les étoiles, lecture et lanterne.
+        const ciel='#86dcff', bleu='#3c5891';
+        fond=etoile(18,73,.58,ivoire)+etoile(173,32,.55,or)+etoile(38,23,.4,ciel)+etoile(185,59,.32,ivoire);
         if(H){
-          avant+=g(100,58,1,0,rep(8,i=>g(0,0,1,i*45,p('M-4-23L0-44 4-23Z',metal))))+c(100,58,24,'none',or,3);
-          gauche=[31,127]; mains=lune(38,109,1.1,-30);
+          avant=p('M50 161Q99 192 147 161Q147 183 165 205L129 195Q76 206 50 176Z','#5358a7','#20275b')
+            +l('M55 170Q101 194 147 169M60 179Q102 201 143 179',or,3.3)
+            +p('M143 166Q154 181 174 189L155 192 151 207 135 182Z','#7676cf','#323174')
+            +l('M145 179L158 189',ciel,3)+etoile(101,188,.62,ivoire)
+            +g(100,58,1,0,l('M-25 0A25 25 0 1 0 25 0',or,4)+etoile(-25,-4,.56,or)+etoile(25,-4,.46,ciel))
+            +l('M8 100Q18 48 66 40',ciel,2.3)+etoile(57,42,1.08,metal)+etoile(57,42,.49,ivoire);
+          droite=[166,122];mains=lampe(166,151,.96);
         }else if(Z){
-          avant+=couronne(44,marine)+etoile(100,174,1.17,or)+tresse(200,m);
-          droite=[172,119]; mains=etoile(172,101,1.75,metal)+etoile(172,101,.8,ivoire);
+          avant=bonnetBrode(42,bleu,encre,or)+piqure(200,or)
+            +l('M52 49H148',ciel,3)+l('M11 68Q22 52 41 50',ciel,2.1)+etoile(36,51,.93,metal)+etoile(161,72,.54,ivoire);
+          gauche=[58,168];droite=[142,168];mains=ouvert(100,166,1.31,0);
         }else{
-          avant+=p('M51 53Q86 39 100 13Q114 39 149 53L143 68Q113 57 100 43Q87 57 57 68Z',tissu,or,3)+
-            gemme(100,36,1.27,marine)+lune(103,77,.75,-50)+rep(5,i=>etoile(70+15*i,i%2?83:92,.29,or));
-          gauche=[26,123]; mains=etoile(26,104,1.4,or);
+          avant=bonnetBrode(53,'#eaf6ff',bleu,ciel)+lune(103,82,.65,-36)
+            +p('M56 162L100 180 144 162V176L100 191 56 176Z',bleu,encre)+l('M60 168L100 185 140 168',or,3.2)
+            +rep(5,i=>etoile(70+15*i,195-(i%2)*2,.29,ivoire));
+          gauche=[31,122];droite=[166,161];mains=lampe(31,149,.96)+livre(165,160,1.08,13,'#226875');
         }
         break;
+      }
       case 'fitr':
         fond=scintille('#f3ae26')+confetti(154,54,.68);
         if(H){
           avant=ruban(60,82,.99,-20)+g(0,169,1,0,col(metal,miel))+gemme(100,184,.91,rouge);
           droite=[163,162];mains=cadeau(163,160,1.07,9,'#d94e54');
         }else if(Z){
-          avant=ruban(101,38,1.05,0)+ruban(100,149,.88,0,rouge,'#a32a38')+tresse(201,md);
-          gauche=[32,166];mains=cadeau(32,160,1.04,-9);
+          avant=p('M63 40L68 12Q96 2 131 12L138 40Z','#b52f35','#792628',2.4)
+            +l('M73 15Q100 8 127 15','#f37953',3)+l('M64 34H135',or,3.8)
+            +l('M102 10Q58 8 51 24L44 46',marine,4)+b(36,43,13,22,4,marine)+b(37,43,12,5,2,metal)
+            +veste(146,1.22,'#fff6db','#ac3739',or)+l('M54 183V171M146 183V171','#ac3739',5)+piqure(202,miel);
+          gauche=[37,166];mains=douceur(37,145,.96,-5);
         }else{
-          avant=ruban(135,51,1.1,22)+tresse(186,md)+fleur(68,62,.64,'#ffd366');
-          gauche=[63,183];droite=[137,183];mains=cadeau(100,182,1.44,-4,'#db6852');
+          fond+=p('M45 52Q50 11 100 19Q150 11 155 52L168 121 141 109 100 59 59 109 32 121Z','#fffdf2','#b88437');
+          avant=p('M43 47Q47 11 100 15Q151 11 157 47L166 107 141 96 132 55Q100 64 68 55L59 96 34 107Z','#fffdf2','#bb883e')
+            +l('M56 48Q40 75 43 97M144 48Q160 75 157 97','#efd59b',4)
+            +l('M47 36Q96 30 153 36M45 44Q94 38 155 44','#263142',6)
+            +veste(155,1.02,'#fff7df','#13756e',or);
+          droite=[165,155];mains=cadeau(165,152,1.07,8,'#0a8c85',false);
         }
         break;
       case 'hajj':
@@ -491,11 +539,33 @@ const skinsAmis = (()=>{
           avant+=g(100,133,1,0,rep(22,i=>g(0,0,1,i*360/22,gemme(0,-46,.39,jade))))+ruban(136,88,.78,24);
           gauche=[32,162];mains=bouquet(39,151,.73,-14);
         }else if(Z){
-          avant+=couronne(39,jade)+ruban(100,150,.78,3)+b(51,195,98,6,3,metal);
-          droite=[165,177];mains=cadeau(165,171,1,-9);
+          // Un turban croisé et le petit mouton de l'Aïd.
+          avant=p('M47 40Q47 12 88 9Q143 1 152 39L148 45H51Z',vert,'#164d38')
+            +p('M49 32Q84 7 125 15Q101 17 58 47Z','#75c78c','#1c5844')+p('M56 21Q76 16 117 35L141 43H101Z','#319a70','#175837')
+            +l('M59 22Q92 32 114 42M73 44Q118 15 144 25',or,3.1)
+            +veste(146,1.19,vert,'#113f37',or)+piqure(202,or);
+          droite=[157,171];mains=g(156,155,.84,4,
+            b(-24,40,11,23,5,'#a6643e','#724631')+b(15,40,11,23,5,'#a6643e','#724631')
+            +p('M-25 16C-42 17-44 35-33 38Q-39 49-18 50Q-12 62 0 52Q13 60 18 49Q41 52 34 36Q49 21 24 15Z','#fffbea','#986842')
+            +e(-21,32,8,7,'#a6643e','#724631')+e(20,32,8,7,'#a6643e','#724631')
+            +g(0,-8,1,0,
+            p('M-29-8Q-45-21-26-26L-16-16M25-8Q43-21 26-26L15-16','#a6643e','#724631')
+            +p('M-28 4Q-39-5-27-13Q-32-26-17-26Q-11-40 1-33Q16-42 22-26Q34-25 29-10Q42 1 29 10Q32 24 15 24Q5 36-6 28Q-20 34-24 19Q-37 18-28 4Z','#fffdf2','#986842')
+            +e(0,0,20,19,'#ab6544','#78442d')+e(0,9,13,9,'#ffdaaa')
+            +c(-9,-4,3.3,'#201923')+c(9,-4,3.3,'#201923')+p('M-4 5H4L0 9Z','#613928')
+            +p('M-19-12Q-28-26-14-26Q-8-35 2-29Q19-36 19-23Q31-16 17-11Q5-15-1-11Q-9-16-19-12','#fffdf2','#986842',1.6)));
         }else{
-          avant+=couronne(51,'#26785b')+tresse(54,m)+
-            rep(4,i=>gemme(58,92+i*23,.58,jade)+gemme(142,92+i*23,.58,jade))+ruban(100,179,.77,0);
+          avant=p('M48 53Q53 13 100 8Q147 13 152 53Q99 49 48 53Z',vert,'#124436')
+            +l('M63 39Q66 25 94 17M106 17Q133 25 137 39','#51b188',3.3)
+            +b(46,39,108,17,5,'#114b3d',miel)
+            +rep(7,i=>l('M'+(52+i*14)+' 48l6-5 6 5-6 5Z',or,2.4))
+            +veste(156,1.03,vert,'#123f34',or)+l('M75 199H125',or,3);
+          gauche=[39,158];mains=g(38,155,1,-7,
+            l('M-28-5Q-25-49-2-49Q23-50 26-8','#955629',6)+l('M-27-10Q-25-47-2-47Q23-48 24-9',or,2)
+            +c(-17,-12,14,'#e99822','#a8532b')+c(15,-13,15,'#afc949','#617f29')+c(-1,-17,15,'#df5535','#a53823')
+            +l('M-1-31L-3-38','#65381b',3)+feuille(0,-29,.42,33)
+            +p('M-33-10H33L24 23H-24Z','#d08a3b','#8c531e')+l('M-28 1H29M-26 13H26M-15-8L-11 20M0-8V20M15-8L11 20','#ffda7c',3)
+            +b(-36,-12,72,8,4,metal,'#975123'));
         }
         break;
       case 'hijri':
@@ -530,13 +600,19 @@ const skinsAmis = (()=>{
           avant=fleurs()+bouquet(133,181,.74,12)+feuille(102,61,.64,26);
           droite=[166,111];mains=papillon(166,88,.8,17);
         }else if(Z){
-          avant=feuille(100,41,.93,21)+feuille(99,41,.8,-89)+fleur(100,39,.7,ivoire)+
-            fleur(63,196,.68)+fleur(86,190,.83,ivoire)+fleur(113,198,.7,'#ffc54d')+feuille(123,196,.78,15);
-          gauche=[31,143];mains=l('M31 143Q17 104 33 87',jade,4)+feuille(28,123,.55,17)+fleur(30,88,1.14);
+          avant=visiere(43,sauge,'#205641','#ffc549')
+            +l('M64 28L73 20 82 28','#ffcd48',5)+maillot(147,1.09,'#307799','#21405a','#ffbd40');
+          gauche=[31,168];droite=[171,156];
+          mains=g(33,162,.95,-10,pousse(0,-9,1.05,0)+p('M-21-10H21L15 25H-15Z','#dd7341','#923f1e')+b(-25,-15,50,12,3,'#ffab5e','#9e4e25')+l('M-12 2L-10 16','#ffba7b',4))
+            +g(170,143,.93,12,b(-6,-18,12,54,5,'#e7a848','#804524')+p('M-15-37L0-56 15-37 10-12H-10Z','#9ed8da','#23516b')+l('M0-12V-39','#518a9a',4)+b(-8,10,16,24,5,'#266987','#224a64'));
         }else{
-          avant=feuille(87,58,.92,-37)+rep(5,i=>fleur(59+i*20,48+6*Math.cos(i*1.6),.66,i%2?ivoire:'#fb929a'))+
-            l('M63 180Q74 156 93 178Q121 151 139 179',jade,3)+fleur(106,173,.57,'#ffb74c');
-          droite=[163,169];mains=bouquet(158,156,.75,12)+ruban(163,170,.5,0);
+          // Le cerf-volant printanier et sa bobine.
+          avant=b(46,41,108,20,7,'#198069','#155541')+l('M50 46H150M50 55H150','#ffc342',3)+b(84,39,32,24,6,ivoire,sauge)
+            +p('M90 45H110L100 56Z','#087661')+maillot(157,1.02,'#2ea478','#164d44','#ffcf4c');
+          droite=[169,162];mains=l('M168 162C192 120 154 94 173 51','#7d4625',2.4)+g(169,50,.94,14,
+            p('M0-36L28-9 0 35-28-9Z','#f5823c','#914420')+p('M0-35L27-9H0ZM0 34L-27-9H0Z','#149db0')
+            +l('M-27-9H27M0-35V34',ivoire,2.7)+p('M-2 34Q-21 46-3 66L2 66Q-13 47 4 35Z','#fa953c','#954826',1.2))
+            +g(168,160,.96,-18,b(-17,-12,34,24,4,ivoire,miel)+b(-20,-17,8,34,3,'#196973')+b(12,-17,8,34,3,'#196973')+l('M-10-6H10M-10 0H10M-10 6H10','#d28c44',2.4));
         }
         break;
       }
@@ -591,7 +667,7 @@ const skinsAmis = (()=>{
           avant=ruban(61,85,.82,-24,jade,'#145853')+g(0,168,1,0,col(jade,'#175753'));
           gauche=[36,169];droite=[167,150];mains=sac(36,171,1.09,-13,'#146870',jade)+crayon(167,142,1.02,14);
         }else if(Z){
-          avant=p('M47 48Q64-3 116 11Q148 17 151 49Z',jade,'#165565')+b(41,40,119,13,6,'#165565')+gemme(100,27,1.04,'#146870')+ruban(100,149,.69,0,jade,'#165565');
+          avant=p('M47 48Q64-3 116 11Q148 17 151 49Z',jade,'#165565')+b(41,40,119,13,6,'#165565')+p('M89 23H111V30L100 37 89 30Z',or,'#165565')+maillot(147,1.11,jade,'#165565','#ffca54');
           gauche=[35,163];mains=livre(34,166,1.12,-10);
         }else{
           avant=crayon(96,51,1.16,-91,jade)+p('M59 164L100 172 141 164 129 186 100 175 71 186Z',ivoire,miel)+p('M94 172H106L110 197 100 204 90 197Z',jade);
@@ -616,11 +692,19 @@ const skinsAmis = (()=>{
           avant=ruban(64,81,.97,-23,rouge,'#ac3129')+tresse(196,miel);
           droite=[166,137];mains=l('M166 135Q157 119 167 91','#7e4f20',2)+e(166,73,22,28,jade,'#146058')+etoile(160,62,.55,ivoire)+p('M166 99L160 106H172Z',jade);
         }else if(Z){
-          avant=g(101,45,1,0,p('M-30 0L0-39 30 0Z',jade,'#136553')+l('M-17-15L20-10M-8-27L12-24',or,6)+c(0,-36,7,rouge))+ruban(100,149,.8,0,rouge,'#992929');
-          gauche=[29,162];mains=cadeau(29,159,1.01,-8);
+          avant=visiere(43,'#e59721',cacao,'#ffde6e')
+            +g(76,29,.46,0,p('M0-5Q-11-14-20-10V8Q-12 5 0 13Q12 5 20 8V-10Q11-14 0-5Z',cacao)+l('M0-5V10',or,3))
+            +maillot(147,1.14,cacao,'#8e4a1f',or)+piqure(202,cacao);
+          gauche=[28,145];droite=[167,162];mains=fanion(28,145,.76,-18)
+            +g(167,152,.9,12,p('M-18 20L-27-12H27L18 20Z',jade,'#0e534e')+
+              l('M-14-7L-10 15M0-7V15M14-7L10 15','#9adbc3',3)+
+              p('M-27-9Q-36-25-18-28Q-23-40-7-40Q-1-51 8-41Q26-42 20-29Q35-23 27-9Z',ivoire,'#a65c31')+
+              c(2,-45,8,rouge,'#952b2f')+l('M-19-22L-14-18M4-30L10-28M14-18L20-22','#e78d21',4));
         }else{
-          avant=ruban(98,46,1.17,0,jade,'#136553')+tresse(191,miel);
-          droite=[166,166];mains=cadeau(165,166,1.1,10,rouge);
+          avant=maillot(156,1.05,cacao,'#904b1f',or)+b(48,41,104,17,5,cacao,'#c6751b')+
+            l('M53 46H147M53 53H147',or,2.4)+g(100,50,.72,0,c(0,0,19,cacao,or,2)+p('M0-5Q-8-11-13-7V6Q-8 4 0 9Q8 4 13 6V-7Q8-11 0-5Z',or)+l('M0-4V8',cacao,2));
+          gauche=[33,157];droite=[167,130];mains=cadeau(33,156,1.03,-9,'#06978c',false)+
+            l('M167 130Q180 98 169 68',cacao,2.7)+g(170,41,1,7,e(0,0,24,30,'#ed573f','#9e3525')+p('M0 29L-5 36H5Z','#ed573f','#9e3525')+l('M-16-9Q-15-17-7-21','#ffdfb6',4)+etoile(4,3,.84,ivoire));
         }
         break;
       case 'langue': {
@@ -657,11 +741,12 @@ const skinsAmis = (()=>{
       return l(d,bord,16)+l(d,m,13)+l(d,domeHi,2.4)+c(x,y,9,md,bord);
     };
     const pieces=avant+mains;
+    const joues=(!H && (['printemps','dixnuits','fitr','adha','anniv'].includes(t.id)||(Z&&t.id==='rentree')))?'':e(74,135,6,3.8,'#ff977e90')+e(126,135,6,3.8,'#ff977e90');
     const base=a.svg.replace(/#([0-9A-F]{6})\b/g,(hex,key)=>teintes[key]||hex)
       .replace('</defs>',defs+'</defs>')
       .replace('<g class="dy-sil"',fond+'<g class="dy-sil"')
       .replace(/<g data-bras="g">.*?<\/g><g data-bras="d">.*?<\/g>/s,bras(-1,gauche)+bras(1,droite))
-      .replace('<g class="yeux">',e(74,135,6,3.8,'#ff977e90')+e(126,135,6,3.8,'#ff977e90')+'<g class="yeux">')
+      .replace('<g class="yeux">',joues+'<g class="yeux">')
       .replace('</svg>','<g stroke-linecap="round" stroke-linejoin="round">'+pieces+'</g></svg>')
       .replace('<svg ','<svg stroke-linecap="round" stroke-linejoin="round" ');
     return base;
@@ -689,10 +774,6 @@ function vestiaireAmis(boutique){
     }).join('')+'</div></section>';
   }).join('');
   return lignes?'<div class="vestiaire-amis">'+lignes+'</div>':'';
-}
-function raccourcisAmis(){
-  return '<nav class="raccourcis-amis" aria-label="Rayons de la boutique">'+
-    [['amis','Les amis'],['diya','Diya'],['fonds','Décors']].map(([id,nom])=>'<button data-lm="rayon:'+id+'">'+nom+'</button>').join('')+'</nav>';
 }
 
 function portraitAmi(a,w){
@@ -904,25 +985,170 @@ function pageCollection(){
 /* ——— la Boutique : des images ; un toucher ouvre la fenêtre d'achat ——— */
 /* v9 : le contour de Diya (le filtre « dct ») est rallumé par un style en ligne : la carte d'une tenue est crème en mode sombre, où le contour est éteint par défaut */
 const AVEC_CONTOUR = svg => svg.replace(/(<g class="dy-sil" filter="(url\(#[^)]+\))")/, '$1 style="filter:$2"');
-function tuile(hb){
-  const poss = hb.id === 'classique' || P.possedes.indexOf(hb.id) >= 0, eq = !ami() && P.habillage === hb.id;
-  return '<button class="lm7-t lm9-t'+(eq ? ' eq' : '')+(poss ? ' poss' : '')+'" data-lm="produit:'+hb.id+'" aria-label="'+esc(hb.nom)+', '+(poss ? (eq ? 'déjà achetée, équipée' : 'déjà achetée') : hb.prix+' graines')+'"><span class="lm-m lm7-t-img">'+AVEC_CONTOUR(diya(hb.id, 88, true))+'</span>'+
-    (poss ? '<span class="lm9-deja">Déjà achetée</span>' : '<span class="lm10-et" aria-hidden="true"><img class="lm10-et-i" src="'+IMG_CARTE+'etiquette-vide.webp" alt=""><span class="lm10-et-p">'+grain()+'<b>'+hb.prix+'</b></span></span>')+'</button>';
+/* Boutique. Les filtres sont éphémères. Les articles, leur prix et leur propriété viennent
+   de la couche, comme les achats et la synchronisation avec le compte. */
+const BQ=((compagnons)=>{
+const amis=[{id:'diya',nom:'Diya'},...compagnons];
+const modeles=DY.TENUES,decors=CARTE.BOUTIQUE_FONDS;
+const bases=compagnons.map(a=>({id:'base-'+a.id,parent:a.id,theme:'classique',nom:a.nom,prix:0,base:a}));
+const tenues=[CLASSIQUE,...HAB.filter(t=>!t.parent)].map(h=>({id:h.id,nom:h.nom,parent:'diya',theme:h.id,get prix(){return h.prix}})).concat(skinsAmis,bases);
+const titrePersonne=id=>amis.find(a=>a.id===id).nom;
+const tenue=(ami,theme)=>tenues.find(t=>t.parent===ami&&t.theme===theme);
+const decor=id=>CARTE.fondDeBoutique(id);
+const produit=id=>id.startsWith('fond-')?decor(id.slice(5)):tenues.find(t=>t.id===id);
+const cle=t=>t.parent?t.id:'fond-'+t.id;
+const titres={hajj:'Voyage',anniv:'Anniversaire d’Alaq',langue:'Langue arabe',alpha:'Alphabétisation',dixnuits:'Les dix dernières nuits',hijri:'Nouvel an hégirien'};
+const nom=t=>t.parent?(titres[t.theme]||modeles.find(m=>m.id===t.theme).nom):t.nom;
+const nomEntier=t=>!t.parent?t.nom:t.theme==='classique'?'Classique':(t.theme==='hajj'&&t.parent!=='diya'?'Voyage':modeles.find(m=>m.id===t.theme).nom);
+const fonds={printemps:'printemps',ete:'ete',automne:'automne',hiver:'hiver',ramadan:'ramadan',dixnuits:'nuit',hajj:'aube',fitr:'printemps',adha:'ete',hijri:'nuit',achoura:'hiver',rentree:'automne',vacances:'ete',anniv:'ramadan',langue:'aube',alpha:'printemps',classique:'aube'};
+const palettes={diya:['#ffebc1','#edca89'],houda:['#f0e2fc','#d8bceb'],zamaan:['#dff1fe','#b6d9eb'],saajid:['#dcf2dc','#acd7b5']};
+const rubriques=[
+ ['saisons','Les saisons','leaf',['printemps','ete','automne','hiver']],
+ ['fetes','Temps forts','moonstar',DY.GROUPES[0].ids],
+ ['annee','Au fil de l’année','calendar',DY.GROUPES[1].ids.slice(4)]
+];
+const chemins={
+ moon:'<path d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/>',
+ sun:'<circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>',
+ moonstar:'<path d="M21 13.7A9.1 9.1 0 0 1 10.3 3a9 9 0 1 0 10.7 10.7Z"/><path d="M17 2q.4 4 4 4-3.6.4-4 4-.5-3.6-4-4 3.5-.3 4-4Z" fill="currentColor" stroke="none"/>',
+ leaf:'<path d="M3 21c4-5 8-10 15-15M7.5 16C4.8 6 14 5.7 21 2.7c.7 9-2.7 17.4-13.5 13.3Zm4.7-5v-2m-2.7 5L15 13"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 5 2.5 2.5 5-5"/>',
+ wear:'<path d="M9.6 6.5a2.45 2.45 0 1 1 3.8 2L12 9.6v1.5m0 0-9.2 5.65c-1.4.83-1.1 2.55.55 2.55h17.3c1.65 0 1.95-1.72.55-2.55L12 11.1Z"/>',
+ landscape:'<rect x="2.35" y="3.1" width="19.3" height="17.8" rx="3"/><path d="m3 17.5 5-5.3 3.4 3.2 4.8-5.5 5.3 6M11.4 15.4 9 18"/><circle cx="8" cy="8.2" r="1.45"/>',
+ bag:'<path d="M5.2 8h13.6c.7 0 1 .3 1.1 1.1l1 10.15c.13 1.2-.8 2-1.9 2H5c-1.1 0-2-.8-1.9-2l1-10.15c.1-.8.4-1.1 1.1-1.1Z"/><path d="M8.2 10V6.6a3.8 3.8 0 0 1 7.6 0V10m-7 4a3.6 3.6 0 0 0 6.4 0"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m14.5 6-6 6 6 6"/>',right:'<path d="m9.5 6 6 6-6 6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',check:'<path d="m4 12 5 5L20 6"/>',
+ sparkle:'<g stroke="none" fill="currentColor"><path d="M15 5q1 7.5 7 8-6 .95-7 8-1-7-7-8 6-1 7-8M5 1q.6 4 4 5-3.4.6-4 5-.7-4.4-4-5 3.3-.9 4-5" /></g>'
+};
+const icon=(name,cls='')=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+chemins[name]+'</svg>';
+
+const seed=grain().replace('class="lm10-gr"','class="lm10-gr seed"');
+const uni=()=>({id:'uni',nom:'Fond uni',coul:coulProfilEff()||(clair()?'#332a24':'#f2e9da')});
+const clair=()=>D.documentElement.classList.contains('clair');
+function fondActuel(){return decor(fondProfilEff())||uni()}
+function paysage(f){return f.id==='uni'?'<span class="scenery" style="background:'+f.coul+'"></span>':'<img alt="" class="scenery" draggable="false" src="'+IMG_CARTE+'fond-'+f.id+'.webp">'}
+function dessin(t,classe=''){
+ const im=t.parent==='diya'?diya(t.id,138,false):portraitAmi(t.base||t,138);
+ return '<span class="bq-masc '+classe+'">'+im+'</span>';
 }
-function tuileFond(f){
-  const poss = aFond(f.id), eq = P.fondProfil === f.id;
-  return '<button class="lm7-t lm9-t lm12-f'+(eq ? ' eq' : '')+(poss ? ' poss' : '')+'" data-lm="produit:fond-'+f.id+'" aria-label="'+esc(f.nom)+', '+(poss ? 'déjà acheté' : f.prix+' graines')+'"><span class="lm12-fimg"><img src="'+IMG_CARTE+'fond-'+f.id+'.webp" alt=""></span>'+
-    (poss ? '<span class="lm9-deja">'+(f.prix === 0 ? 'Offert' : 'Déjà acheté')+'</span>' : '<span class="lm10-et" aria-hidden="true"><img class="lm10-et-i" src="'+IMG_CARTE+'etiquette-vide.webp" alt=""><span class="lm10-et-p">'+grain()+'<b>'+f.prix+'</b></span></span>')+'</button>';
+const courant=()=>ami()?(skinPorte(ami())||tenue(ami().id,'classique')):(produit(P.habillage)||produit("classique"));
+function initial(){return {rayon:'wear',ami:ami()?.id||'diya',ferme:new Set()}}
+let s=initial();
+function ouvrirRayon(){s=initial()}
+const possede=t=>t.parent?(!t.prix||P.possedes.includes(t.id)):aFond(t.id);
+const equipe=t=>t.parent?courant()?.id===t.id:fondProfilEff()===t.id;
+function store(largeur){
+ const n=Math.max(9,Math.round(largeur/80)*2+1), w=n*40;
+ let html='<svg viewBox="0 0 '+w+' 38" preserveAspectRatio="none"><defs><linearGradient id="ambre" x2="0" y2="1"><stop stop-color="#f8c667"/><stop offset=".73" stop-color="#eca639"/><stop offset=".74" stop-color="#d88919"/><stop offset="1" stop-color="#eaa136"/></linearGradient><linearGradient id="lin" x2="0" y2="1"><stop stop-color="#fff5dc"/><stop offset=".73" stop-color="#ffe7b0"/><stop offset=".74" stop-color="#f7d48e"/><stop offset="1" stop-color="#ffebb2"/></linearGradient></defs>';
+ for(let i=0;i<n;i++){
+ let a=i*40,k=(n/2-i)*1.5,top=a+k;
+ html+='<path d="M'+a+' 0h40v19h-40Z" fill="#ffefc8"/><path d="M'+top+' 0h38.65L'+(a+40.18)+' 21C'+(a+39)+' 42 '+(a+1)+' 42 '+(a-.18)+' 21Z" fill="url(#'+(i%2?'lin':'ambre')+')"/>';
+ }
+ return html+'</svg>';
 }
-function pageBoutique(){
-  const groupe = g => '<h2 class="lm-rub">'+esc(GROUPES_COURTS[g.nom] || g.nom)+'</h2><div class="lm7-vit lm7-vit3">'+g.ids.map(id => tuile(HAB.find(x => x.id === id))).join('')+'</div>';
-  return '<div class="lm-page">'+entete()+'<h1 class="lm-h1">Boutique</h1>'+
-    '<div class="lm-solde">'+grain()+P.graines+' <small>graines</small></div>'+
-    raccourcisAmis()+'<h2 class="lm-rub" id="rayon-amis">Les amis de Diya</h2>'+choixAmis()+vestiaireAmis(true)+'<h2 class="lm-h1" id="rayon-diya">Tenues de Diya</h2>'+DY.GROUPES.map(groupe).join('')+'<h2 class="lm-rub" id="rayon-fonds">Arrière-plans</h2><div class="lm7-vit lm7-vit3">'+CARTE.BOUTIQUE_FONDS.map(tuileFond).join('')+'</div></div>';                /* v9 : plus de récits ni d'indices à acheter pour le moment ; v12 : les arrière-plans */
+const nomsRayons=[['wear','Tenues'],['landscape','Décors'],['bag','À moi']];
+function etat(t){
+ if(!possede(t))return '';
+ if(equipe(t))return t.parent?'Portée':'Profil';
+ return t.prix?'À moi':t.parent?'Offerte':'Offert';
 }
+function carte(t,large=false,avecNom=false){
+ const garcon=t.parent==='zamaan'||t.parent==='saajid';
+ const fondTemoin=garcon&&fonds[t.theme]==='printemps'?(t.theme==='printemps'?'ete':'aube'):fonds[t.theme];
+ const fond=t.parent?decor(fondTemoin):t;
+ const nomCourt=avecNom?titrePersonne(t.parent)+' · '+nom(t):nom(t);
+ const statut=etat(t), actif=equipe(t);
+ return '<button data-lm="produit:'+cle(t)+'" class="product'+(actif?' isOn':'')+(!t.parent?' decor':'')+(large||avecNom?' long':'')+'" aria-label="'+(t.parent?titrePersonne(t.parent)+' · ':'')+nomEntier(t)+', '+(statut||t.prix+' graines')+'">'+
+ '<span class="visual'+(t.parent?' attire':'')+(['nuit','ramadan'].includes(fond.id)?' night':'')+'">'+paysage(fond)+(t.parent?dessin(t,'personage'):'')+'</span>'+
+ '<span class="label"><span class="caption">'+nomCourt+'</span>'+(statut?'<span class="state">'+(actif?icon('check'):'')+statut+'</span>':'<span class="cost">'+seed+t.prix+'</span>')+'</span></button>';
+}
+function groupe(id,nomG,logo,items,large=false,avecNom=false){
+ const replie=s.ferme.has(id);
+ return '<section class="collection"><h2><button class="heading" data-lm="bq-plier:'+id+'" aria-controls="liste-'+id+'" aria-expanded="'+!replie+'">'+icon(logo,'ornament')+nomG+'<span class="rule"></span>'+icon('down','fold')+'</button></h2><div class="grid" id="liste-'+id+'"'+(replie?' hidden':'')+'>'+items.map(x=>carte(x,large,avecNom)).join('')+'</div></section>';
+}
+function voirProfil(){
+ const actuel=courant(), profil=fondActuel();
+ return '<section class="applied"><button data-lm="produit:'+actuel.id+'" class="me" aria-label="Voir ma tenue actuelle"><span class="medal">'+paysage(profil)+dessin(actuel,'personage')+'</span><span><b>Sur mon profil</b><strong>'+titrePersonne(actuel.parent)+' · '+nom(actuel)+'</strong><span>Décor · '+profil.nom+'</span></span>'+icon('right','fold')+'</button><button class="me" data-lm="bq-onglet:landscape"><span class="stamp">'+paysage(profil)+'</span><span><b>Mon décor</b><strong>'+profil.nom+'</strong></span>'+icon('right','fold')+'</button></section>';
+}
+function inventaire(){
+ const tous=tenues.filter(possede), achetes=tous.filter(t=>t.prix);
+ return voirProfil()+(achetes.length?groupe('miens','Mes tenues','wear',achetes,true,true):'')+
+ groupe('mesFonds','Mes décors','landscape',decors.filter(possede),true)+
+ groupe('bases','Les classiques','sparkle',tous.filter(t=>!t.prix),true,true);
+}
+function page(){
+ const rubans=store(Math.min(964,$('#view-prog')?.clientWidth||innerWidth));
+ const nav=nomsRayons.map(([r,n])=>'<button data-lm="bq-onglet:'+r+'" aria-pressed="'+(s.rayon===r)+'">'+icon(r)+n+'</button>').join('');
+ const cast=s.rayon!=='wear'?'':amis.map(a=>'<button class="person" data-lm="bq-ami:'+a.id+'" aria-pressed="'+(s.ami===a.id)+'"><span class="portrait" style="--pastel:'+palettes[a.id][0]+';--bord:'+palettes[a.id][1]+'">'+dessin(tenue(a.id,'classique'))+'</span>'+a.nom+'</button>').join('');
+ const contenu=s.rayon==='wear'?rubriques.map(([id,n,logo,choix],i)=>groupe(id,n,logo,choix.map(x=>tenue(s.ami,x)),i!==0)).join(''):s.rayon==='landscape'?groupe('tousFonds','Les décors','landscape',decors,true):inventaire();
+ const etoiles='<span class="star" aria-hidden="true">'+icon('sparkle')+'</span>';
+ return '<div class="bq bq-page"><div class="canopy" aria-hidden="true">'+rubans+'</div><header class="mast"><div class="bq-tools"><button class="round" data-lm="retour" aria-label="Retour à '+esc(LBL[P.depuis]||'Profil')+'">'+icon('left')+'</button><button class="round" data-lm="bq-theme" aria-label="Passer en mode '+(clair()?'sombre':'clair')+'">'+icon(clair()?'moon':'sun')+'</button></div><h1>'+etoiles+'Boutique'+etoiles+'</h1><div id="bq-balance" role="status" aria-label="'+P.graines+' graines">'+seed+P.graines+'</div></header>'+
+ '<div class="bq-top"><nav id="bq-nav" aria-label="Boutique">'+nav+'</nav><div id="bq-cast" role="group" aria-label="Voir les tenues par personnage">'+cast+'</div></div><div id="bq-goods">'+contenu+'</div></div>';
+}
+function position(){
+ const v=$('#view-prog .bq-page');if(!v)return;
+ const barre=$('.topbar')?.getBoundingClientRect();
+ const haut=barre?Math.max(0,barre.bottom):0;
+ const facteur=v.getBoundingClientRect().width/v.offsetWidth||1;
+ v.style.setProperty('--bq-haut',(haut/facteur)+'px');
+ v.style.setProperty('--sticky',(haut/facteur+v.querySelector('.bq-top').offsetHeight)+'px');
+}
+function rubrique(a,x){
+ if(a==='bq-comparer'||a==='bq-masque'){
+  if(!pop||pop.type!=='produit'||achatEnCours)return;
+  const t=produit(pop.id);
+  if(a==='bq-comparer'&&t?.parent){
+   const i=amis.findIndex(m=>m.id===t.parent);
+   pop.id=tenue(amis[(i+(x==='left'?-1:1)+amis.length)%amis.length].id,t.theme).id;
+   erreurAchat='';
+  }else if(a==='bq-masque')pop.seul=!pop.seul;
+  rendrePopup();
+  voile().querySelector('[data-lm="'+a+(x?':'+x:'')+'"]')?.focus({preventScroll:true});
+  return;
+ }
+ if(P.page!=='boutique')return;
+ if(a==='bq-plier'){
+  const replie=!s.ferme.has(x);
+  if(replie)s.ferme.add(x);else s.ferme.delete(x);
+  const titre=$('.bq [data-lm="bq-plier:'+x+'"]');
+  titre.setAttribute('aria-expanded',String(!replie));
+  $('#liste-'+x).hidden=replie;
+  if(!replie&&titre.getBoundingClientRect().top>innerHeight*.45)titre.parentElement.parentElement.scrollIntoView({block:'start'});
+  return;
+ }
+ if(a==='bq-onglet')s.rayon=x;
+ if(a==='bq-ami')s.ami=x;
+ if(a==='bq-theme')setThemeClair(!clair());
+ rerendre();
+ if(a==='bq-onglet')window.scrollTo(0,0);
+}
+function fiche(q){
+ const t=produit(q.id);if(!t)return null;
+ const vet=!!t.parent,acquis=possede(t),porte=equipe(t);
+ const arriere=vet?fondActuel():t;
+ const prix=t.prix;
+ let action='';
+ if(!acquis){
+  action=P.graines<prix?'<p class="lm7-pop-manque">Il te manque '+(prix-P.graines)+' graines.</p><button class="cta lm7-pop-cta lm7-achat" disabled>ACHETER '+bouton(prix)+'</button>':boutonAchat(q.id,prix);
+ }else if(vet){
+  action='<button class="cta lm7-pop-cta'+(porte?' lm7-fait':'')+'" '+(porte?'disabled':'data-lm="'+(t.base?'personnage:'+t.parent:'equiper:'+t.id)+'"')+'>'+(porte?'✓ ÉQUIPÉE':'ÉQUIPER')+'</button>';
+ }else{
+  action='<button class="cta lm7-pop-cta'+(porte?' lm7-fait':'')+'" data-lm="fond-pour-profil:'+t.id+'"'+(porte?' disabled':'')+'>'+(porte?'✓ SUR MON PROFIL':'POUR MON PROFIL')+'</button>';
+ }
+ const fleche=(dir,txt)=>'<button class="round '+dir+'" data-lm="bq-comparer:'+dir+'" aria-label="'+txt+'"'+(achatEnCours?' disabled':'')+'>'+icon(dir)+'</button>';
+ const controls=vet?fleche('left','Personnage précédent')+fleche('right','Personnage suivant'):'<button data-lm="bq-masque" class="mask">'+(q.seul?'Avec mon personnage':'Voir le décor seul')+'</button>';
+ const copy=vet?'Sur ton décor · '+arriere.nom:(acquis?'Derrière ton personnage sur ton profil.':t.note);
+ const label=vet?'Tenue de '+titrePersonne(t.parent):'Décor';
+ const titre=nomEntier(t);
+ return {label:label+' · '+titre,boutique:true,html:'<div class="bq"><div class="scene">'+paysage(arriere)+(vet||!q.seul?dessin(vet?t:courant(),'personage'):'')+controls+'</div>'+
+ '<div class="info"><p class="eyebrow">'+label+'</p><h2 class="lm7-pop-t">'+esc(titre)+'</h2><p class="note">'+esc(copy)+'</p>'+action+'</div></div>'};
+}
+window.addEventListener('resize',position);
+return {ouvrirRayon,page,position,rubrique,fiche};
+})(amis);
+
 function rendrePage(){
   const v = $('#view-prog'); if(!v) return;
-  v.innerHTML = pageBoutique();
+  v.innerHTML = BQ.page(); BQ.position();
 }
 
 /* ——— les fenêtres (feuille qui monte du bas) : un produit, la mascotte, un champ à modifier, les neuf indices en 3 × 3 ——— */
@@ -959,6 +1185,9 @@ function blocCouleurs(cible){
   return '<h3 class="lm12-st">Couleur de l’uni</h3><div class="lm12-sws">'+def+CARTE.COULEURS.map(sw).join('')+autre+'</div>';
 }
 function contenuPopup(q){
+  if(q.type==='produit' && P.page==='boutique'){
+    const fiche=BQ.fiche(q); if(fiche)return fiche;
+  }
   if(q.type === 'produit' && /^fond-/.test(q.id)){
     const f = CARTE.fondDeBoutique(q.id.slice(5)); if(!f) return {label:'', html:''};
     const poss = aFond(f.id), sp = fondProfilEff() === f.id;
@@ -1013,7 +1242,7 @@ function contenuPopup(q){
   return {label:'', html:''};
 }
 function rendrePopup(){
-  if(!pop) return; const e = voile(), c = contenuPopup(pop); e.classList.toggle('haut', pop.type === 'modifier');
+  if(!pop) return; const e = voile(), c = contenuPopup(pop); e.classList.toggle('haut', pop.type === 'modifier'); e.classList.toggle('bq-fiche',!!c.boutique);
   e.innerHTML = '<div class="lm7-feuille" role="dialog" aria-modal="true" aria-label="'+esc(c.label)+'"><button class="lm7-fermer" data-lm="fermer-popup" aria-label="Fermer">✕</button><div class="lm7-defile">'+c.html+'</div></div>';
   if(pop.type === 'partage') majPartage();
 }
@@ -1091,7 +1320,7 @@ window.showTab = function(name, sub){
 
 /* ——— navigation entre les pages ——— */
 function ouvrir(page, depuis){
-  if(page === 'boutique') synchroAchats(true);                      // la Boutique s'ouvre sur les achats à jour
+  if(page === 'boutique'){ BQ.ouvrirRayon(); synchroAchats(true); }                      // la Boutique s'ouvre sur les achats à jour
   P.depuis = depuis || 'prog';
   if(page === 'indices'){ P.vue = null; sel = null; casierHaut = 0; casierFige = null; }
   if(page === 'indices' || page === 'collection'){ P.onglet = page; P.page = null; } else P.page = page;
@@ -1535,7 +1764,7 @@ async function acheter(id){
     achatEnCours = false; erreurAchat = msg; achatsSeq++;
     try{ saveLocal(); }catch(e){}
     rerendre(); majPopup();
-    if(ok) annonce(fond ? 'Arrière-plan acheté : ' + obj.nom + '. Choisis-le pour ta carte ou ton disque.' : 'Tenue achetée : ' + tenueDe(id).nom + '. Touche Équiper pour la mettre.');
+    if(ok) annonce(fond ? 'Arrière-plan acheté : ' + obj.nom + '. Choisis-le pour ton profil.' : 'Tenue achetée : ' + tenueDe(id).nom + '. Touche Équiper pour la mettre.');
     else if(msg) annonce(msg);
   }
 }
@@ -1617,7 +1846,8 @@ function agir(a, x, y){
     case 'pause': return pause();
     case 'suite': return avancer();
     case 'conserver': return conserver(+x);
-    case 'rayon': D.getElementById('rayon-'+x)?.scrollIntoView({block:'start'}); return;
+    case 'bq-onglet': case 'bq-ami': case 'bq-plier': case 'bq-theme':
+    case 'bq-comparer': case 'bq-masque': return BQ.rubrique(a,x);
     case 'produit': return ouvrirPopup('produit', x);
     case 'acheter': return acheter(x);
     case 'equiper': return equiper(x);
