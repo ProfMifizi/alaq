@@ -68,7 +68,9 @@ function sigEnvoyer(){
   if(!_sigMotif)return;
   const s={motif:_sigMotif,
     detail:(document.getElementById('sigTxt').value||'').trim().slice(0,600)||null,
-    ecran:sigEcran(),build:(window.BUILD||'?'),
+    ecran:sigEcran(),
+    // 377, 379 et 380 avaient le même libellé TestFlight. Conserver également le numéro dans la file hors ligne.
+    build:(window.BUILD||'?')+(Number.isSafeInteger(window.BUILD_NUM)?' · '+window.BUILD_NUM:''),
     appareil:(navigator.userAgent||'').slice(0,300),
     email:(CLOUD.user&&CLOUD.user.email)||null};
   sigFermer();toast('Merci ! Signalement envoyé');

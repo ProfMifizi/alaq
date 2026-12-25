@@ -68,8 +68,8 @@ function semerLesSons(){
   try{ UNITS.forEach(function(u){ (u.letters||[]).forEach(function(L){ enseignees.add(letterKey(L)); }); }); }catch(e){}
   for(const L in LTRANS){
     const tr=LTRANS[L], trSyl=SYLTR[tr]||tr;
-    SONS[L]='lettre-'+tr+'-nom';                                   // le NOM de la lettre
-    if(!SANS_SON['son:'+L])SONS['son:'+L]='lettre-'+tr+'-son';     // son SON, sauf silence voulu
+    SONS[L]=tr==='ta'?'lettre-ta-nom-v2':'lettre-'+tr+'-nom';                                   // le NOM de la lettre
+    if(!SANS_SON['son:'+L])SONS['son:'+L]=tr==='fa'?'lettre-fa-son-v2':'lettre-'+tr+'-son';     // son SON, sauf silence voulu
     if(!enseignees.has(L))continue;
     for(const h in HKF)SONS[L+h]=trSyl+'-'+HKF[h]+'-son-court';
     for(const m in MDF)SONS[L+MDH[m]+m]=trSyl+'-'+MDF[m]+'-son-prolonge';

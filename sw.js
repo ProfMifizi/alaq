@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v396-2026-12-25';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v399-2026-12-25';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -378,7 +378,7 @@ const AUDIOS=[
 "audios-app-alaq/lettre-dhal-nom.mp3",
 "audios-app-alaq/lettre-dhal-son.mp3",
 "audios-app-alaq/lettre-fa-nom.mp3",
-"audios-app-alaq/lettre-fa-son.mp3",
+"audios-app-alaq/lettre-fa-son-v2.mp3",
 "audios-app-alaq/lettre-ghayn-nom.mp3",
 "audios-app-alaq/lettre-ghayn-son.mp3",
 "audios-app-alaq/lettre-ha-nom.mp3",
@@ -408,7 +408,7 @@ const AUDIOS=[
 "audios-app-alaq/lettre-shin-son.mp3",
 "audios-app-alaq/lettre-sin-nom.mp3",
 "audios-app-alaq/lettre-sin-son.mp3",
-"audios-app-alaq/lettre-ta-nom.mp3",
+"audios-app-alaq/lettre-ta-nom-v2.mp3",
 "audios-app-alaq/lettre-ta-son.mp3",
 "audios-app-alaq/lettre-tha-nom.mp3",
 "audios-app-alaq/lettre-tha-son.mp3",
