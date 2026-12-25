@@ -87,7 +87,12 @@ async function cloudSendCode(btn){
     const z=document.getElementById('cloudStep2'); if(z)z.style.display='block';
     cloudApplyVerdict(known,em);
     if(typeof compterCode==='function')compterCode(known);
-    const ci=document.getElementById('cloudCode'); if(ci)setTimeout(function(){try{ci.focus();}catch(_){}} ,120);
+    const ci=document.getElementById('cloudCode'); if(ci)setTimeout(function(){
+      try{
+        if(ci.closest('#obAccount.on'))ci.focus({preventScroll:true});
+        else ci.focus();
+      }catch(_){}
+    },120);
     toast(known?'Tu as déjà un compte — connecte-toi':'Code envoyé — regarde tes e-mails');
   }catch(e){ toast('Envoi impossible — réessaie dans une minute'); }
   if(btn)btn.disabled=false;
@@ -143,6 +148,8 @@ async function cloudVerify(){
     try{showTab('home');}catch(_){} try{maybeGhufranPrompt();}catch(_){} return; }
   const ov=document.getElementById('obAccount');  // dans l'onboarding : fermer l'écran compte et rejoindre l'accueil
   if(ov&&ov.classList.contains('on')){
+    const saisie=document.activeElement;
+    if(saisie&&saisie.id==='cloudCode')saisie.blur();
     ov.classList.remove('on');
     var c=document.getElementById('obAccountCard'); if(c)c.innerHTML='';
     // Une fois le compte créé, montrer le disque 2. La pièce, le badge et le tuto restent dus.
@@ -150,8 +157,31 @@ async function cloudVerify(){
     if(accueil&&joueur&&CLOUD.user&&S.tutNeuf&&S.done&&S.done[dkey(0,0)]&&!S.done[dkey(0,1)]
        && !(window._cloudProbe&&window._cloudProbe.known) && window.MutationObserver){
       accueil.setAttribute('data-retour-inscription','');
+      // iOS peut rendre le décalage du clavier après le premier affichage.
+      // Observer le défilement réel jusqu’au premier geste de l’élève.
+      const gestes=['pointerdown','touchstart','wheel','keydown','focusin'];
+      let trame=0;
+      const recaler=()=>{
+        trame=0;
+        if(!accueil.hasAttribute('data-retour-inscription') || joueur.classList.contains('on'))return;
+        if(window.scrollY>0)window.scrollTo({top:0,behavior:'instant'});
+      };
+      const verifier=()=>{
+        if(!trame)trame=window.requestAnimationFrame(recaler);
+      };
+      const fin=()=>{
+        if(trame)window.cancelAnimationFrame(trame);
+        window.removeEventListener('scroll',verifier);
+        window.removeEventListener('resize',verifier);
+        gestes.forEach(g=>window.removeEventListener(g,fin,true));
+      };
+      gestes.forEach(g=>window.addEventListener(g,fin,{capture:true,passive:true}));
+      window.addEventListener('scroll',verifier,{passive:true});
+      window.addEventListener('resize',verifier);
+      verifier();
       const reprise=new window.MutationObserver(function(){
         if(accueil.style.display!=='none'&&!joueur.classList.contains('on'))return;
+        fin();
         reprise.disconnect();
         accueil.removeAttribute('data-retour-inscription');
       });

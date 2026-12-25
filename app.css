@@ -147,9 +147,10 @@
     margin:12px 0 12px;background:linear-gradient(135deg,#6f4b0f,#9a6813 55%,#c07e12);border:1px solid var(--gold2);
     border-radius:16px;padding:11px 14px;overflow:hidden;
     box-shadow:0 7px 20px rgba(0,0,0,.42),0 0 0 2px var(--accent),0 3px 10px -7px var(--accent)}
-  .unit-head::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;pointer-events:none;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-18deg);animation:uhshine 5s ease-in-out infinite}
-  @keyframes uhshine{0%,55%{left:-70%}100%{left:140%}}
+  /* Animer le reflet par translation. Sur Android, animer left dédouble le bandeau pendant le défilement. */
+  .unit-head::after{content:'';position:absolute;top:0;left:0;width:45%;height:100%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-18deg);animation:refletDeplacement 5s ease-in-out infinite}
+  @keyframes refletDeplacement{0%,55%{transform:translateX(-156%) skewX(-18deg)}100%{transform:translateX(312%) skewX(-18deg)}}
   .unit-head .uh-main{min-width:0;flex:1}
   .unit-head .uh-top{font-size:10.5px;font-weight:900;letter-spacing:.09em;color:#fff;opacity:.85}
   .unit-head .uh-nobr{white-space:nowrap}  /* le nom de la sourate ne se coupe jamais au trait d'union (« AL-FĀTIḤA » à 360 px) */
@@ -3654,8 +3655,55 @@ html.clair body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fa
   background:#4E3210;color:#F2E9DA;--cream:#F2E9DA;--muted:#D8C9AE;--gold:#F0C46A;--gold2:#F0C46A;--tach:var(--signe-sur-fonce);--info:var(--signe-sur-fonce)}
 html:not(.clair) body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome) :is(.ar,.mc){color:#3A2410}
 html.clair body > :is(.cna-fantome,.clh-fantome,.ga-fantome,.asp-fantome,.scb-fantome,.fa-fantome,.chk-fantome,.trc-fantome,.dhk-fantome,.ae-fantome) :is(.ar,.mc){color:#F0C46A}
-/* « garder le doigt » : les places plus écartées dès le départ (Myriam, 27/11 et 03/12) */
-#player.on #p-body .cna-slots{gap:24px}
+/* Annexion · centrer les deux colonnes en rapprochant les cartes.
+   À largeur normale, garder 134 px par carte et un seul espace de 10 px.
+   Cases et mots conservent les mêmes bords pendant le geste et l’aide. */
+#player.on #p-body.p-cna .cna-slots,
+#player.on #p-body.p-cna .cna-banque.six{
+  box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  width:100%;max-width:278px;column-gap:10px;direction:rtl;justify-content:center;
+}
+#player.on #p-body.p-cna .cna-slots .cna-slot,
+#player.on #p-body.p-cna .cna-banque.six .cna-tuile{
+  box-sizing:border-box;min-width:0;width:100%;max-width:none;padding-inline:2px;
+}
+/* Garder la taille des cases sur les six cartes. À partir de 320 px,
+   la grille réserve la place du mot le plus long dans les quatre manches.
+   La mesure de WebKit retirait encore 0,1 px à la première manche. */
+@media(min-width:320px){
+  #player.on #p-body.p-cna .cna-banque.six .cna-tuile{font-size:36px}
+}
+/* En grands caractères, garder la dernière rangée visible sur téléphone.
+   La commande audio conserve au moins 44 px de hauteur. */
+@media(min-height:681px) and (max-height:860px){
+  html.gtexte #player.on #p-body.p-cna:has(.cna-banque.six){row-gap:9px;padding-bottom:12px}
+  html.gtexte #player.on #p-body.p-cna:has(.cna-banque.six) .cna-spk-zone{padding-block:4px}
+}
+/* Sur ces cases, seule la lumière pulse. Garder les bords immobiles. */
+#player#player.on #p-body.p-cna :is(.cna-slot,.cna-tuile).aide-lueur.aide-boite{
+  animation-name:aide-bat-lisere !important;
+}
+/* En fenêtre étroite sur tablette, le lecteur garde l’échelle de l’écran
+   entier. Réserver la place des deux mots même pendant la pulsation de l’aide. */
+@media(max-width:479px){
+  #player.on #p-body.p-cna{zoom:min(var(--ech,1),1.22)}
+  html.gtexte #player.on #p-body.p-cna{zoom:min(var(--ech-g,1.22),1.22)}
+}
+/* La priorité revient aux marges latérales, même en grands caractères. */
+@media(max-width:411px){
+  #player.on #p-body.p-cna{padding-inline:16px}
+}
+@media(max-width:399px){
+  #player.on #p-body.p-cna{zoom:min(var(--ech,1),1.1)}
+}
+@media(max-width:359px){
+  #player.on #p-body.p-cna{zoom:min(var(--ech,1),1)}
+  html.gtexte #player.on #p-body.p-cna{zoom:min(var(--ech-g,1.22),1.125)}
+}
+@media(max-width:343px){
+  html.gtexte #player.on #p-body.p-cna{zoom:min(var(--ech-g,1.22),1.08)}
+}
+
 /* la pièce posée REMPLIT sa case, de la couleur des pièces (beige en sombre, marron en clair) ; juste, la case entière passe au vert :
    jamais une case dans une case (Myriam, 03/12) */
 #player.on #p-body .cna-slot.plein:not(.ok){background:var(--cle-fond) !important;border:1.5px solid var(--cle-bord) !important;color:var(--cle-encre) !important}
