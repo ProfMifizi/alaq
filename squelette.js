@@ -21,6 +21,12 @@
     <feFlood flood-color="#98632B" result="ocre"/>
     <feComposite in="ocre" in2="bord" operator="in" result="trait"/>
     <feMerge><feMergeNode in="trait"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="filet-dessin-v4" color-interpolation-filters="sRGB" x="-15%" y="-15%" width="130%" height="130%">
+    <feDropShadow dx="0" dy="0" stdDeviation="0.45" flood-color="#F2E9DA"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="0.25" flood-color="#F2E9DA"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="0.25" flood-color="#F2E9DA"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="0.25" flood-color="#F2E9DA"/>
   </filter></defs>
 </svg>
   <div id="skyBg"></div>

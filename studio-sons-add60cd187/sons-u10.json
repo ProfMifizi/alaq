@@ -250,5 +250,77 @@
   "lecons": [
    "U10 · Disque 2 — la porte de la maison, بَابُ الْبَيْتِ"
   ]
+ },
+ {
+  "fichier": "mot-sathu-baytin.mp3",
+  "arabe": "سَطْحُ بَيْتٍ",
+  "sens": "un toit de maison",
+  "translit": "sathu baytin",
+  "emoji": "",
+  "famille": "Unité 10 — groupes nominaux",
+  "unite": 10,
+  "lecons": [
+   "U10 · Disque 4 — produire « X de Y »"
+  ]
+ },
+ {
+  "fichier": "mot-babu-mirhadin.mp3",
+  "arabe": "بَابُ مِرْحَاضٍ",
+  "sens": "une porte de toilettes",
+  "translit": "bâbu mirhâdin",
+  "emoji": "",
+  "famille": "Unité 10 — groupes nominaux",
+  "unite": 10,
+  "lecons": [
+   "U10 · Disque 4 — produire « X de Y »"
+  ]
+ },
+ {
+  "fichier": "mot-kubu-halibin.mp3",
+  "arabe": "كُوبُ حَلِيبٍ",
+  "sens": "un verre de lait",
+  "translit": "kûbu halîbin",
+  "emoji": "",
+  "famille": "Unité 10 — groupes nominaux",
+  "unite": 10,
+  "lecons": [
+   "U10 · Disque 4 — produire « X de Y »"
+  ]
+ },
+ {
+  "fichier": "mot-suru-baytin.mp3",
+  "arabe": "سُورُ بَيْتٍ",
+  "sens": "un mur d’enceinte de maison",
+  "translit": "sûru baytin",
+  "emoji": "",
+  "famille": "Unité 10 — groupes nominaux",
+  "unite": 10,
+  "lecons": [
+   "U10 · Disque 4 — produire « X de Y »"
+  ]
+ },
+ {
+  "fichier": "mot-kubu-asirin.mp3",
+  "arabe": "كُوبُ عَصِيرٍ",
+  "sens": "un verre de jus",
+  "translit": "kûbu ʿasîrin",
+  "emoji": "",
+  "famille": "Unité 10 — groupes nominaux",
+  "unite": 10,
+  "lecons": [
+   "U10 · Disque 4 — produire « X de Y »"
+  ]
+ },
+ {
+  "fichier": "mot-babu-hammamin.mp3",
+  "arabe": "بَابُ حَمَّامٍ",
+  "sens": "une porte de salle de bains",
+  "translit": "bâbu hammâmin",
+  "emoji": "",
+  "famille": "Unité 10 — groupes nominaux",
+  "unite": 10,
+  "lecons": [
+   "U10 · Disque 4 — produire « X de Y »"
+  ]
  }
 ]
