@@ -56,6 +56,13 @@
    sans ce fichier), garderLesComptes() (vite.config.mjs), CORE de sw.js ; doReset est aussi rejoué
    par outils/verifier-sync-nuage.mjs. (journal : comptes.js · en-tête d'origine) */
 
+function compterDiagnosticInscription(etape){
+  try {
+    var vue=document.getElementById('obAccount');
+    if(vue && vue.classList.contains('on') && typeof compterEtape==='function') compterEtape(etape);
+  } catch(_) {}
+}
+
 async function cloudSendCode(btn){
   const em=((document.getElementById('cloudEmail')||{}).value||'').trim();
   if(!SB){toast('Connexion indisponible hors ligne');return;}
@@ -94,7 +101,7 @@ async function cloudSendCode(btn){
       }catch(_){}
     },120);
     toast(known?'Tu as déjà un compte — connecte-toi':'Code envoyé — regarde tes e-mails');
-  }catch(e){ toast('Envoi impossible — réessaie dans une minute'); }
+  }catch(e){ compterDiagnosticInscription('diag_envoi_erreur'); toast('Envoi impossible — réessaie dans une minute'); }
   if(btn)btn.disabled=false;
 }
 /* Le verdict de la sonde s'affiche, pas dans un toast de 2 s : compte existant + écran d'inscription ouvert,
@@ -134,7 +141,7 @@ async function cloudVerify(){
     CLOUD.user=r.data&&r.data.user;
     /* la session vient de CETTE page : seule cette origine autorise la revendication persistante (progression.js) */
     try{ if(typeof _sessionMienne==='function')_sessionMienne(); }catch(_){}
-  }catch(e){ toast('Code invalide ou expiré'); return; }
+  }catch(e){ compterDiagnosticInscription('diag_validation_erreur'); toast('Code invalide ou expiré'); return; }
   /* « nouveautés » : cochée = oui ; laissée vide = non pour un compte NEUF seulement. Un compte connu se reconnecte avec la case
      masquée ou vide : la réponse déjà donnée reste (journal : comptes.js · la case des nouveautés à la reconnexion) */
   var _mk=null; try{var _me=document.getElementById('cloudMkt'), _connu=!!(window._cloudProbe&&window._cloudProbe.known); if(_me&&(_me.checked||!_connu))_mk=_me.checked?1:0;}catch(_){}
@@ -320,6 +327,8 @@ function cloudMailInput(){
   var e=document.getElementById('cloudEmail'), b=document.getElementById('cloudSendBtn');
   if(!b)return;
   var ck=document.getElementById('cloudRgpd');
+  if(e && e.value) compterDiagnosticInscription('diag_saisie');
+  if(ck && ck.checked) compterDiagnosticInscription('diag_consentement');
   var ok=/^\S+@\S+\.\S+$/.test(((e||{}).value||'').trim()) && (!ck||ck.checked);
   b.disabled=!ok;
 }
@@ -493,7 +502,7 @@ function obLaterWarn(){
   m.classList.add('on');
 }
 function obLaterCancel(){ var m=document.getElementById('laterModal'); if(m)m.classList.remove('on'); }
-function obLaterConfirm(){ obLaterCancel(); obAccountClose(); }
+function obLaterConfirm(){ compterDiagnosticInscription('diag_plus_tard'); obLaterCancel(); obAccountClose(); }
 function onbLaunchLesson(){
   if(window.__alaqVitrine){ window.__alaqVitrine.lecon(); return; }   // mode vitrine (vitrine.js) : la leçon se joue en plein écran
   var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
