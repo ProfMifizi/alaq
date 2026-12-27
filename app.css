@@ -352,8 +352,7 @@
      ⚠️ Jamais d'or sur crème : l'arabe est brun sur crème, or clair sur marron. La carte CHOISIE ne se reconnaît pas à sa seule teinte : anneau
         épais + fond doré pâle (la crème est devenue la couleur du repos). Les règles d'avant (.opt, .opts.grid3 .opt:has(> .ar)…) restent, elles
         servent encore le film : celles-ci passent par-dessus, grâce à l'ID de #p-body.
-        PORTÉE : les cartes du lecteur seulement (#p-body > .opts) — pas le film (#film), ni l'histoire du disque 6 (.opts imbriqué dans .d6-feuille), dont les
-        mises en page sont validées. (journal : app.css · les cartes crème, 25/11) */
+        Les cartes .opts du lecteur partagent leurs états, même imbriquées. Dimensions propres à l’histoire et au film. (journal : app.css · les cartes crème, 25/11) */
   /* Avant le 08/12 : trois paliers 104 / 88 / 68 px (journal : app.css · les cartes crème, 25/11). */
   /* ⓪ UNE SEULE CARTE DE QCM (Myriam, 08/12, préview _apercu-qcm-une-carte-v2) : « 80 px partout, l'arabe à 42 px » — deux lignes tiennent dans 80 px ;
      la plus haute de la question donne sa hauteur aux autres (trois lignes : toutes à ≈105 px), et quand la place manque elles rapetissent ENSEMBLE.
@@ -383,12 +382,14 @@
     --cle-ok-fond:#21362B;--cle-ok-bord:#389466;--cle-ok-encre:#A8E6C7;
     --cle-ko-fond:#47251F;--cle-ko-bord:#CB624D;--cle-ko-encre:#EECBC4;
     --cle-eteint:.7}
-  #p-body > .opts > .opt:not(.fopt){background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre);min-height:var(--carte-h);padding:0 10px}
-  #p-body > .opts > .opt:not(.fopt) .ar{font-size:var(--carte-ar);color:var(--cle-ar)}
-  #p-body > .opts > .opt:not(.fopt) .spk{color:var(--cle-icone)}
-  #p-body > .opts > .opt:not(.fopt).on:not(.ok):not(.bad){background:var(--cle-on-fond);border-color:var(--cle-on-bord);box-shadow:2px 2px 0 var(--filet-c),0 0 16px var(--cle-on-lueur)}
-  #p-body > .opts > .opt:not(.fopt).sel:not(.ok):not(.bad){background:var(--cle-sel-fond);border-color:var(--cle-sel-bord);box-shadow:inset 0 0 0 2px var(--cle-sel-bord),2px 2px 0 var(--filet-c)}
-  #p-body > .opts > .opt:not(.fopt).sel.on:not(.ok):not(.bad){box-shadow:inset 0 0 0 2px var(--cle-sel-bord),2px 2px 0 var(--filet-c),0 0 16px var(--cle-on-lueur)}
+  #p-body > .opts > .opt:not(.fopt){min-height:var(--carte-h);padding:0 10px}
+  #p-body .opts > .opt:not(.fopt){background:var(--cle-fond);border-color:var(--cle-bord);color:var(--cle-encre)}
+  #p-body > .opts > .opt:not(.fopt) .ar{font-size:var(--carte-ar)}
+  #p-body .opts > .opt:not(.fopt) .ar{color:var(--cle-ar)}
+  #p-body .opts > .opt:not(.fopt) .spk{color:var(--cle-icone)}
+  #p-body .opts > .opt:not(.fopt).on:not(.ok):not(.bad){background:var(--cle-on-fond);border-color:var(--cle-on-bord);box-shadow:2px 2px 0 var(--filet-c),0 0 16px var(--cle-on-lueur)}
+  #p-body .opts > .opt:not(.fopt).sel:not(.ok):not(.bad){background:var(--cle-sel-fond);border-color:var(--cle-sel-bord);box-shadow:inset 0 0 0 2px var(--cle-sel-bord),2px 2px 0 var(--filet-c)}
+  #p-body .opts > .opt:not(.fopt).sel.on:not(.ok):not(.bad){box-shadow:inset 0 0 0 2px var(--cle-sel-bord),2px 2px 0 var(--filet-c),0 0 16px var(--cle-on-lueur)}
   /* quatre sens en français passés en colonne : deux-cartes.js pose --sens4-h quand la colonne doit rapetisser pour tenir (jamais sous 56 px) */
   #p-body > .opts.sens4.colonne.serree{--carte-h:var(--sens4-h)}
   /* le tracé en grands caractères : les boutons démo / recommencer restent au-dessus du pied */
@@ -397,7 +398,7 @@
   html.gtexte #p-foot.ok .p-flag,html.gtexte #p-foot.bad .p-flag{top:-3px}   /* le drapeau ne mord pas le texte */
   html.gtexte #p-foot .p-flag{transform:translateX(2px)}
   /* la carte de quiz CHOISIE : encre sombre sur le jaune */
-  #p-body > .opts > .opt:not(.fopt).sel:not(.ok):not(.bad),#p-body > .opts > .opt:not(.fopt).sel:not(.ok):not(.bad) :is(.ar,.spk){color:var(--cle-sel-encre)}
+  #p-body .opts > .opt:not(.fopt).sel:not(.ok):not(.bad),#p-body .opts > .opt:not(.fopt).sel:not(.ok):not(.bad) :is(.ar,.spk){color:var(--cle-sel-encre)}
   /* ── TOUTES LES BOÎTES À TOUCHER, dans tous les exercices (Myriam, 26/11) : crème en sombre, marron foncé en clair ; choisie jaune, juste verte,
      fausse rouge. Les jetons de couleur sont redéfinis DANS la boîte : le texte des modules suit sans être réécrit un par un. Une famille neuve
      de boîtes s'ajoute à cette liste (outils/inventaire-boites.mjs les relève). */
@@ -433,12 +434,12 @@
   #player #p-body :is(.wtile:not(.tdel),.sttile,.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button):is(.ok,.juste,.trouve,.hit){--cream:var(--cle-ok-encre);--muted:var(--cle-ok-encre);--gold:var(--cle-ok-encre);--gold2:var(--cle-ok-encre);--tach:var(--cle-ok-encre);--info:var(--cle-ok-encre);--cle-ar:var(--cle-ok-encre);background:var(--cle-ok-fond);border-color:var(--cle-ok-bord);color:var(--cle-ok-encre)}
   #player #p-body :is(.wtile:not(.tdel),.sttile,.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button):is(.bad,.faux,.wrong,.miss){--cream:var(--cle-ko-encre);--muted:var(--cle-ko-encre);--gold:var(--cle-ko-encre);--gold2:var(--cle-ko-encre);--tach:var(--cle-ko-encre);--info:var(--cle-ko-encre);--cle-ar:var(--cle-ko-encre);background:var(--cle-ko-fond);border-color:var(--cle-ko-bord);color:var(--cle-ko-encre)}
   #player #p-body :is(.wtile:not(.tdel),.sttile,.ag,.ts-card,.b6,.hz,.lvp-row,.scp-choix,.chipmot,.tile,.chcard,.checrit,.acase,.qzopt,.asm2-choix,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.rpi-case,.scb-carte,.scb-cart,.ae-carte,.chspk,.ga-etq,.ga-lab,.ga-boite,.tico button):is(.sel,.choisie,.ok,.juste,.trouve,.hit,.bad,.faux,.wrong,.miss) .ar{color:var(--cle-ar)}
-  #p-body > .opts > .opt:not(.fopt).ok{background:var(--cle-ok-fond);border-color:var(--cle-ok-bord);color:var(--cle-ok-encre);box-shadow:inset 0 0 0 2px var(--cle-ok-bord),2px 2px 0 var(--filet-c)}
-  #p-body > .opts > .opt:not(.fopt).ok .ar,#p-body > .opts > .opt:not(.fopt).ok .spk{color:var(--cle-ok-encre)}
-  #p-body > .opts > .opt:not(.fopt).bad{background:var(--cle-ko-fond);border-color:var(--cle-ko-bord);color:var(--cle-ko-encre);box-shadow:inset 0 0 0 2px var(--cle-ko-bord),2px 2px 0 var(--filet-c);opacity:1}
-  #p-body > .opts > .opt:not(.fopt).bad .ar,#p-body > .opts > .opt:not(.fopt).bad .spk{color:var(--cle-ko-encre)}
+  #p-body .opts > .opt:not(.fopt).ok{background:var(--cle-ok-fond);border-color:var(--cle-ok-bord);color:var(--cle-ok-encre);box-shadow:inset 0 0 0 2px var(--cle-ok-bord),2px 2px 0 var(--filet-c)}
+  #p-body .opts > .opt:not(.fopt).ok .ar,#p-body .opts > .opt:not(.fopt).ok .spk{color:var(--cle-ok-encre)}
+  #p-body .opts > .opt:not(.fopt).bad{background:var(--cle-ko-fond);border-color:var(--cle-ko-bord);color:var(--cle-ko-encre);box-shadow:inset 0 0 0 2px var(--cle-ko-bord),2px 2px 0 var(--filet-c);opacity:1}
+  #p-body .opts > .opt:not(.fopt).bad .ar,#p-body .opts > .opt:not(.fopt).bad .spk{color:var(--cle-ko-encre)}
   /* après le verdict, les cartes ni justes ni touchées pâlissent ; la carte FAUSSE qu'on a touchée garde sa couleur (elle pâlissait avant : trouble en clair) */
-  #p-body > .opts > .opt:not(.fopt)[disabled]:not(.ok):not(.bad){opacity:var(--cle-eteint)}
+  #p-body .opts > .opt:not(.fopt)[disabled]:not(.ok):not(.bad){opacity:var(--cle-eteint)}
 
   /* ── LES 28 LETTRES EN GRILLE COMPACTE, QUI TIENT TOUJOURS (Myriam, 25/11 : « reprendre la grille compacte de Retrouve… ») ──
      Une rangée fait 68 px quand la place existe et rétrécit jusqu'à 44 px (la zone de toucher) quand l'écran est court : le corps de l'écran
@@ -4016,6 +4017,9 @@ html #player.lp-couloir #p-body{margin-bottom:calc(40px / var(--ech,1));padding-
    Corps en colonne flex : la place libre se partage au-dessus et au-dessous de l'exercice, la consigne reste en haut. */
 #player #p-body.remplir .remplir-haut{margin-top:auto}
 #player #p-body.remplir::after{content:"";flex:none;margin-top:auto}
+/* U10 D7. Le bloc de la lettre a déjà deux marges automatiques.
+   Une troisième sous les formes décalerait le groupe vers le haut. */
+#player #p-body.remplir:has(> .ga-decouverte)::after{content:none}
 
 /* ══ LOT 7 · DES INTERLIGNES AÉRÉS (lecture des dyslexiques, maquette v2, carte « interligne ») ══
    Français à 1,5 au moins, arabe à 1,7 au moins, sur les textes qui passent à la ligne. Relevés par le balayage des 647 écrans
@@ -4097,3 +4101,140 @@ html.clair .dv-box i.dv-used{filter:var(--dv-out) grayscale(1) brightness(.77);o
 .vembed.v-ios{display:grid;place-items:center;cursor:pointer;padding:0}
 .v-ios img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .v-ios span{position:relative;background:#25190eee;color:#fff4de;padding:12px 18px;font:700 16px Nunito,sans-serif;border-radius:28px}
+
+/* Bilan partagé, y compris sans graines. */
+#fin-cases .c-reus{background:#BCE8BE;color:#164B31}
+#fin-cases .c-grain{background:#FFDA8C;color:#643704}
+#fin-cases .c-assid{background:#BDE4F6;color:#17465D}
+#fin-cases :is(.c-reus,.c-grain,.c-assid){box-shadow:inset 0 -4px 0 rgb(0 0 0 / 12%)}
+#fin-cases :is(.c-reus,.c-grain,.c-assid) .case-in{background:transparent}
+#fin-cases :is(.c-reus,.c-grain,.c-assid) :is(.lab,.ic,.val){color:inherit}
+
+/* Le lecteur réduit ses 390 px de référence sur petit écran.
+   Conserver 44 px tactiles après zoom pour les commandes, sans élargir le clavier. */
+#player #p-body :is(.clv-btn,.clv-indice){
+  min-height:max(44px,calc(44px / var(--ech,1)));
+}
+#player #p-body .clv-indice{
+  min-width:max(44px,calc(44px / var(--ech,1)));
+}
+/* Légendes pédagogiques de la hamza et des étiquettes du tri. */
+#player .rl-sep span,
+#player :is(.trc-carte,.trc-jeton) .trc-et small{font-size:13px}
+/* Le drapeau remonte de 45,5 px au-dessus du pied. La zone de jeu
+   rétrécit avec le lecteur, le pied garde sa taille. */
+#player #p-body:is(.p-vfj,.p-bulles.bs-fin){
+  padding-bottom:max(46px,calc(48px / var(--ech,1)));
+}
+#player #p-body.p-bulles .bulzone{
+  margin-bottom:max(46px,calc(48px / var(--ech,1)));
+}
+/* Le bandeau d’erreur laisse les deux colonnes et le compteur visibles. */
+@media(max-width:389px){
+  #player #p-body.p-apf.apf-francais:has(+ #p-foot.bad){gap:6px;padding-bottom:14px}
+  #player #p-body.p-apf.apf-francais:has(+ #p-foot.bad) .q-title{margin-block:4px 8px}
+}
+/* Une grille ne doit pas rétrécir en dessous de ses rangées.
+   Sur écran court, le corps de la leçon défile avec la rangée de hamzas. */
+#player.on #p-body > .agrid:not(.agrid-rl):has(+ .lg-hamza){
+  --ligne-min:max(44px,calc(44px / var(--ech,1)));
+  --interligne-grille:9px;
+  row-gap:var(--interligne-grille);
+  grid-auto-rows:minmax(var(--ligne-min),68px);
+  min-height:calc(7 * var(--ligne-min) + 6 * var(--interligne-grille));
+}
+@media(max-height:760px){
+  #player.on #p-body > .agrid:not(.agrid-rl):has(+ .lg-hamza){--interligne-grille:6px}
+  #player #p-body:has(> .agrid:not(.agrid-rl) + .lg-hamza){gap:4px;padding-block:2px 6px}
+  #player #p-body:has(> .agrid:not(.agrid-rl) + .lg-hamza) .q-title{margin-block:2px 4px}
+}
+
+/* Agrandir la surface utile sans déplacer les illustrations ni les mots
+   replacés dans une phrase. Les lettres liées restent dans leur ligne. */
+#player #p-body :is(.asmi,.d9-sens,.d9-bascule,.ext-bloc:not(.pose),.odb-bloc.fr:not(.pose),.ae-carte,.scb-tout){
+  position:relative;
+}
+#player #p-body :is(.asmi,.d9-sens,.d9-bascule,.ext-bloc:not(.pose),.odb-bloc.fr:not(.pose),.ae-carte,.scb-tout)::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:100%;
+  min-width:calc(44px / var(--ech,1));
+  height:calc(44px / var(--ech,1));
+}
+#player #p-body .agrid-rl .ag{min-height:max(44px,calc(44px / var(--ech,1)))}
+/* Sur petit écran, garder la taille du texte et la hauteur naturelle des
+   traductions. Le mode loupe conserve le défilement des grandes cartes. */
+@media(max-height:760px){
+  #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot){
+    padding-block:2px 6px;
+    gap:4px;
+  }
+  #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot) .q-title{margin-block:2px 4px}
+  #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot) .apf-col{gap:5px;--carte-h:66px}
+  #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot) .apf-carte{padding-block:0}
+}
+/* Six paires avec le bandeau d’erreur sur téléphone court. Garder les
+   coordonnées tactiles natives des anciennes WebView et le mode agrandi. */
+@media(max-height:720px) and (max-width:389px){
+  html:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot){
+    padding-block:0;
+    gap:2px;
+  }
+  html:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot) .q-title{
+    font-size:16px;
+    margin-block:0;
+  }
+  html:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:has(+ #p-foot) .apf-col{gap:4px}
+}
+/* Le dessin de l’onde sonore conserve sa taille. Le contour transparent fait
+   partie de la commande et suit la réduction du lecteur. Seulement pour les
+   icônes autonomes, jamais pour une icône à l’intérieur d’une réponse. */
+#player #p-body :is(.asm2-tete:where(:not(.seul)),.tz-tete,.ext-tete,.glc-enonce,.chk-tete,.phz-tete,.chf-rangee) > svg.spk{
+  --ecoute-x:max(0px,calc(22px / var(--ech,1) - 17px));
+  --ecoute-y:max(0px,calc(22px / var(--ech,1) - 11px));
+  box-sizing:content-box;
+  padding:var(--ecoute-y) var(--ecoute-x);
+  margin:calc(-1 * var(--ecoute-y)) calc(-1 * var(--ecoute-x));
+  pointer-events:all;
+}
+#player #p-body .chf-rangee > svg.spk{margin-top:calc(8px - var(--ecoute-y))}
+#player #p-body :is(.scb-spk-zone,.ga-spk-zone,.ae-spk,.trc-spk,.dtm-spk,.lm-spk,.gls-objet,.scb-atoi){
+  position:relative;
+}
+/* Le milieu d’une carte démarre le glissement. Son haut-parleur
+   conserve son propre remplissage sans déborder sur ce point. */
+#player #p-body :is(.scb-spk-zone:where(:not(.scb-carte *)),.ga-spk-zone,.ae-spk,.trc-spk,.lm-spk,.scb-atoi,.gls-objet,.glc-solo .glc-item.glc-objet)::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:calc(44px / var(--ech,1));
+  height:calc(44px / var(--ech,1));
+}
+#player #p-body .scb-chg .scb-boite-outils .scb-spk-zone{
+  z-index:1;
+  min-height:calc(44px / var(--ech,1));
+  min-width:calc(44px / var(--ech,1));
+}
+#player #p-body :is(.ext-tete,.phz-tete)>svg.spk{margin-block:0}
+#player #p-body .asm2-tete.seul>svg.spk{box-sizing:content-box;padding-block:9px}
+#player #p-body .dtm-spk{min-height:calc(44px / var(--ech,1))}
+#player #p-body .dtm-spk::after{top:0;bottom:0}
+#player #p-body .glc-scene.d-solo-trio .glc-trio .glc-objet{
+  min-height:calc(44px / var(--ech,1));
+  min-width:calc(44px / var(--ech,1));
+  align-items:center;
+}
+#player #p-body .scb-cart .scb-spk-zone{min-height:calc(44px / var(--ech,1))}
+#player #p-body .acase:not(.off)::after{content:"";position:absolute;inset:-5px}
+#player #p-body .vmot{min-width:calc(44px / var(--ech,1))}
+#player #p-body :is(.ae-zone,.lnc-spk){
+  min-height:calc(44px / var(--ech,1));
+}
+#player #p-body .lnc-spk{min-width:calc(44px / var(--ech,1));justify-content:center}
+#player #p-body .dtm-ecoute{margin-bottom:6px}
+#player #p-body .chf-rangee{column-gap:max(14px,calc(16px / var(--ech,1)))}

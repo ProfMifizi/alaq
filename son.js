@@ -14,7 +14,7 @@
    ① la table est écrite au chargement par plusieurs scripts (son.js lui-même en fin de
       fichier, revision.js, le grand script) : un module différé arriverait après eux ;
    ② _sndGen est un nombre réassigné, lu par revision.js, constance.js et l'hôte de
-      l'unité 8 ; SND est lu depuis src/player. Un module publie ses valeurs par copie :
+      l'unité 8 ; SND est lu par les effets sonores. Un module publie ses valeurs par copie :
       elles seraient figées chez les lecteurs (journal : son.js · pourquoi un script classique).
    ⚠️ Chargé sous generateurs.js et avant le grand script ; ni defer, ni type="module",
    ni import/export.
@@ -426,7 +426,7 @@ function jouerFichier(nom,o){
   if(!nom){ setTimeout(termine,120); return; }
   try{
     const url=urlDuSon(nom);
-    // Fusion : après écoute du jeton, le dépôt rejoue exactement la même prise.
+    // Fusion et grand haut-parleur du QCM : la même prise peut être rejouée.
     // Ne pas recharger le fichier dans WebKit si le lecteur l'a déjà lu en entier.
     let a=null;
     if(precedent&&precedent.ended&&!precedent.error&&precedent.readyState>=2&&precedent.getAttribute('src')===url){
@@ -435,14 +435,61 @@ function jouerFichier(nom,o){
     }
     if(!a)a=audioBeni(url);
     _curAudio=a;
-    let parti=false;
-    a.addEventListener('playing',function(){parti=true;},{once:true});
-    a.onended=termine;
-    a.onerror=function(){ setTimeout(termine,80); };   // fichier absent : on se tait, et on rend la main
-    const p=a.play(); if(p&&p.catch)p.catch(function(){ setTimeout(termine,80); });
-    /* un chargement lent n'est PAS un fichier absent : on ne rend la main que si rien
-       n'a même commencé à se télécharger (readyState 0 = pas même les métadonnées). */
-    setTimeout(function(){ if(!parti&&gen===_sndGen&&a.paused&&a.readyState===0)termine(); },1400);
+    // Au premier échec avant le départ, réessayer la même prise une seule fois.
+    // Les requêtes audio Range peuvent échouer hors ligne malgré le MP3 en cache.
+    // Le service worker reste inchangé. Ne jamais rejouer une syllabe déjà partie.
+    const lancer=(lecteur,secours)=>{
+      let parti=false,clos=false;
+      const actif=()=>!clos&&!fini&&gen===_sndGen&&_curAudio===lecteur;
+      const demarre=()=>{parti=true;};
+      const cloturer=()=>{
+        clos=true;
+        lecteur.removeEventListener?.('playing',demarre);
+        lecteur.onended=null;lecteur.onerror=null;
+      };
+      const echec=err=>{
+        if(!actif())return;
+        cloturer();
+        if(secours||parti||lecteur.currentTime>0||err?.name==='NotAllowedError'){
+          setTimeout(termine,80);return;
+        }
+        try{lecteur.pause();}catch(_){}
+        const relancer=blob=>{
+          if(fini||gen!==_sndGen||_curAudio!==lecteur)return;
+          try{
+            let chemin=url;
+            if(blob?.size){
+              chemin=URL.createObjectURL(blob);
+              // Le lecteur peut être interrompu avant ended. Libérer aussi dans ce cas.
+              setTimeout(()=>URL.revokeObjectURL(chemin),10000);
+            }
+            _curAudio=audioBeni(chemin);
+            lancer(_curAudio,true);
+          }catch(_){termine();}
+        };
+        // Laisser passer le rejet de play() et error du même essai. Ne pas
+        // prolonger la lecture si une autre demande ou un changement d’écran survient.
+        setTimeout(()=>{
+          if(fini||gen!==_sndGen)return;
+          if(typeof caches==='undefined'||typeof location==='undefined'||location.protocol!=='https:'){
+            relancer();return;
+          }
+          let repris=false;
+          const uneFois=b=>{if(!repris){repris=true;relancer(b);}};
+          setTimeout(uneFois,250);
+          try{
+            caches.match(url).then(r=>r&&r.status===200?r.blob():null).then(uneFois,()=>uneFois());
+          }catch(_){uneFois();}
+        },80);
+      };
+      lecteur.addEventListener('playing',demarre,{once:true});
+      lecteur.onended=()=>{if(actif()){cloturer();termine();}};
+      lecteur.onerror=echec;
+      try{const p=lecteur.play();if(p&&p.catch)p.catch(echec);}catch(err){echec(err);}
+      // Ne pas interrompre un téléchargement en cours.
+      setTimeout(()=>{if(actif()&&!parti&&lecteur.paused&&lecteur.readyState===0)echec();},1400);
+    };
+    lancer(a,false);
     /* ⚠️ 6 s, pas plus : ce filet borne l'attente de CONTINUER, et asmFini appelle la
        porte sans objectifFilet() (journal : son.js · le filet de 6 s). */
     setTimeout(termine,6000);  // filet : le rappel finit toujours par venir (CONTINUER ne reste jamais gris)
@@ -455,8 +502,8 @@ function speak(t){ jouer(t); }
 function sayLetterName(L,fin,el,relecture){ jouer(L,{fin:fin,el:el,relecture}); }
 function sayLetterSound(L,fin){ jouer('son:'+letterKey(L),{fin:fin}); }
 function jouerMot(ar,fin,el){ jouer(ar,{fin:fin,el:el}); }
-function spkAudio(t,el){ jouer(t,{el:el||document.getElementById('spkBig')}); }
-function spkRejouer(L){ jouer(L,{el:document.getElementById('spkBig')}); }
+function spkAudio(t,el){ jouer(t,{el:el||document.getElementById('spkBig'),relecture:true}); }
+function spkRejouer(L){ jouer(L,{el:document.getElementById('spkBig'),relecture:true}); }
 /* jouerF : un nom de fichier en dur, donc hors table. Son 2e argument n'est plus lu. */
 function jouerF(f,_inutile,fin,relecture){ jouerFichier(String(f).replace(/\.mp3$/,''),{fin:fin,relecture}); }
 /* Les 3 haut-parleurs sonnent l'un après l'autre. La grille est en `direction:rtl`,
@@ -470,7 +517,17 @@ function spkSequence(st,k){
                  // Pendant le silence, une écoute manuelle ou un changement d'écran
                  // doit aussi annuler le haut-parleur suivant.
                  const gen=_sndGen;
-                 setTimeout(function(){ if(gen===_sndGen)spkSequence(st,k+1); },260);
+                 const suivant=()=>setTimeout(function(){ if(gen===_sndGen)spkSequence(st,k+1); },260);
+                 // Le délai de sécurité de CONTINUER peut expirer avant la voix.
+                 // Ne pas faire partir la suivante pendant un chargement ou une lecture.
+                 const audio=_curAudio;
+                 if(!audio||audio.paused||audio.ended||audio.error){suivant();return;}
+                 const fins=['ended','error','emptied'];
+                 const liberer=()=>{
+                   for(const type of fins)audio.removeEventListener(type,liberer);
+                   if(gen===_sndGen)suivant();
+                 };
+                 for(const type of fins)audio.addEventListener(type,liberer);
                }});
 }
 
