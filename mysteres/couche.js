@@ -760,28 +760,10 @@ const skinsAmis = (()=>{
 HAB.push(...skinsAmis);
 const skinPorte = a => skinsAmis.find(t=>t.parent===a.id && t.id===P.skinAmi && P.possedes.includes(t.id));
 const surMoi = id => ami() ? skinPorte(ami())?.id===id : P.habillage===id;
-const ordreAmis=['hiver','ramadan','printemps','ete','automne','dixnuits','fitr','hajj','adha','hijri','achoura','rentree','vacances','anniv','langue','alpha'];
-function vestiaireAmis(boutique){
-  const lignes=ordreAmis.map(id=>{
-    const theme=DY.tenue(id);
-    const liste=skinsAmis.filter(t=>t.theme===id && (boutique || P.possedes.includes(t.id)));
-    if(!liste.length)return '';
-    const titre=id==='hajj'?'Voyage':theme.nom;
-    return '<section class="collection-amis" id="tenues-'+id+'" style="--teinte:'+(theme.pal.m||DY.BASE.m)+'"><h3>'+esc(titre)+'</h3><div class="lm7-vit lm7-vit3 amis">'+liste.map(t=>{
-      const acquis=P.possedes.includes(t.id), porte=surMoi(t.id);
-      const etat=porte?'✓ Équipée':acquis?'Acquise':grain()+t.prix;
-      return '<button class="ami-choix" aria-label="'+esc(t.nom)+', '+(acquis?etat:t.prix+' graines')+'" data-lm="'+(boutique?'produit:':'equiper-ferme:')+t.id+'" aria-pressed="'+porte+'">'+portraitAmi(t,92)+'<small>'+etat+'</small></button>';
-    }).join('')+'</div></section>';
-  }).join('');
-  return lignes?'<div class="vestiaire-amis">'+lignes+'</div>':'';
-}
 
 function portraitAmi(a,w){
   if(!sourcesAmis.has(a))sourcesAmis.set(a,encodeURIComponent(a.svg));
   return '<img class="ami-dessin" width="'+w+'" alt="" src="data:image/svg+xml;charset=utf-8,'+sourcesAmis.get(a)+'">';
-}
-function choixAmis(){
-  return '<div class="lm7-vit lm7-vit3 amis">'+amis.map(a=>'<button class="ami-choix" data-lm="personnage:'+a.id+'" aria-pressed="'+(ami()===a && !skinPorte(a))+'">'+portraitAmi(a,76)+'<b>'+a.nom+'</b><small>'+(ami()===a && !skinPorte(a)?'✓ Sur mon profil':'Offert')+'</small></button>').join('')+'</div>';
 }
 const masc = (W, portrait) => ami() ? portraitAmi(skinPorte(ami()) || ami(),W) : diya(tenue(), W, portrait);
 
@@ -1075,10 +1057,13 @@ function inventaire(){
  groupe('mesFonds','Mes décors','landscape',decors.filter(possede),true)+
  groupe('bases','Les classiques','sparkle',tous.filter(t=>!t.prix),true,true);
 }
+function portraits(id,action){
+ return amis.map(a=>'<button class="person" data-lm="'+action+':'+a.id+'" aria-pressed="'+(id===a.id)+'"><span class="portrait" style="--pastel:'+palettes[a.id][0]+';--bord:'+palettes[a.id][1]+'">'+dessin(tenue(a.id,'classique'))+'</span>'+a.nom+'</button>').join('');
+}
 function page(){
  const rubans=store(Math.min(964,$('#view-prog')?.clientWidth||innerWidth));
  const nav=nomsRayons.map(([r,n])=>'<button data-lm="bq-onglet:'+r+'" aria-pressed="'+(s.rayon===r)+'">'+icon(r)+n+'</button>').join('');
- const cast=s.rayon!=='wear'?'':amis.map(a=>'<button class="person" data-lm="bq-ami:'+a.id+'" aria-pressed="'+(s.ami===a.id)+'"><span class="portrait" style="--pastel:'+palettes[a.id][0]+';--bord:'+palettes[a.id][1]+'">'+dessin(tenue(a.id,'classique'))+'</span>'+a.nom+'</button>').join('');
+ const cast=s.rayon!=='wear'?'':portraits(s.ami,'bq-ami');
  const contenu=s.rayon==='wear'?rubriques.map(([id,n,logo,choix],i)=>groupe(id,n,logo,choix.map(x=>tenue(s.ami,x)),i!==0)).join(''):s.rayon==='landscape'?groupe('tousFonds','Les décors','landscape',decors,true):inventaire();
  const etoiles='<span class="star" aria-hidden="true">'+icon('sparkle')+'</span>';
  return '<div class="bq bq-page"><div class="canopy" aria-hidden="true">'+rubans+'</div><header class="mast"><div class="bq-tools"><button class="round" data-lm="retour" aria-label="Retour à '+esc(LBL[P.depuis]||'Profil')+'">'+icon('left')+'</button><button class="round" data-lm="bq-theme" aria-label="Passer en mode '+(clair()?'sombre':'clair')+'">'+icon(clair()?'moon':'sun')+'</button></div><h1>'+etoiles+'Boutique'+etoiles+'</h1><div id="bq-balance" role="status" aria-label="'+P.graines+' graines">'+seed+P.graines+'</div></header>'+
@@ -1142,8 +1127,43 @@ function fiche(q){
  return {label:label+' · '+titre,boutique:true,html:'<div class="bq"><div class="scene">'+paysage(arriere)+(vet||!q.seul?dessin(vet?t:courant(),'personage'):'')+controls+'</div>'+
  '<div class="info"><p class="eyebrow">'+label+'</p><h2 class="lm7-pop-t">'+esc(titre)+'</h2><p class="note">'+esc(copy)+'</p>'+action+'</div></div>'};
 }
+ function grilleProfil(titre,articles,carteProfil){
+  return articles.length?'<section><h3>'+titre+'</h3><div class="lm7-vit disque-grille">'+articles.map(carteProfil).join('')+'</div></section>':'';
+ }
+function fondsProfil(){
+ const courant=fondProfilEff();
+ function vignette(f){
+  const actif=courant===f.id, verrou=f.id!=='uni' && !aFond(f.id);
+  const action=verrou?'produit:fond-':'fond-choisir-profil:';
+  return '<button class="disque-case disque-fond'+(verrou?' sombre':'')+'" data-lm="'+action+f.id+'" aria-label="'+
+   esc(f.nom)+(verrou?', à débloquer':'')+'"'+(verrou?'':' aria-pressed="'+actif+'"')+'>'+paysage(f)+
+   (actif?'<i aria-hidden="true">✓</i>':'')+'</button>';
+ }
+ const disponibles=[{id:'uni',nom:'Fond uni',coul:coulProfilEff()||(clair()?'#2a1a0c':'#f2e9da')},...decors.filter(f=>aFond(f.id))];
+ return '<div class="disque-tenues disque-fonds"><div class="disque-liste"><div class="bq">'+
+  grilleProfil('Mes arrière-plans',disponibles,vignette)+grilleProfil('À débloquer',decors.filter(f=>!aFond(f.id)),vignette)+
+  '</div>'+blocCouleurs('profil')+'</div></div>';
+}
+function vestiaire(choix){
+ const id=amis.find(a=>a.id===choix)?.id || ami()?.id || 'diya';
+ const actuel=courant()?.id;
+ const liste=tenues.filter(t=>t.parent===id);
+ const libres=liste.filter(possede).sort((a,b)=>a.prix-b.prix);
+ const reste=liste.filter(t=>!possede(t));
+ function carteProfil(t){
+  const porte=t.id===actuel, verrou=!possede(t);
+  const action=verrou?'produit:'+t.id:t.base?'personnage:'+t.parent:'equiper-ferme:'+t.id;
+  const titre=esc(t.theme==='classique'?'Classique':nom(t));
+  const etat=porte?', équipée':verrou?', à débloquer':'';
+  return '<button class="disque-case'+(verrou?' sombre':'')+'" data-lm="'+action+'" aria-label="'+titre+etat+'"'+
+   (verrou?'':' aria-pressed="'+porte+'"')+'>'+dessin(t)+
+   (porte?'<i aria-hidden="true">✓</i>':'')+'</button>';
+ }
+ return '<div class="bq disque-tenues"><div class="disque-amis" role="group" aria-label="Choisir un personnage">'+portraits(id,'avatar-ami')+
+  '</div><div class="disque-liste">'+grilleProfil('Mes tenues',libres,carteProfil)+grilleProfil('À débloquer',reste,carteProfil)+'</div></div>';
+}
 window.addEventListener('resize',position);
-return {ouvrirRayon,page,position,rubrique,fiche};
+return {vestiaire,fondsProfil,ouvrirRayon,page,position,rubrique,fiche};
 })(amis);
 
 function rendrePage(){
@@ -1216,17 +1236,11 @@ function contenuPopup(q){
     return {label:nom, html: image+'<h2 class="lm7-pop-t">'+esc(nom)+'</h2>'+(quand ? '<p class="lm7-pop-q">'+esc(quand)+'</p>' : '')+'<p class="lm7-pop-d">'+esc(desc)+'</p>'+act};
   }
   if(q.type === 'avatar'){
-    const tous = [CLASSIQUE].concat(HAB.filter(t=>!t.parent));
-    const case_ = hb => {
-      const poss = hb.id === 'classique' || P.possedes.indexOf(hb.id) >= 0, eq = !ami() && P.habillage === hb.id;
-      return poss ? '<button class="lm7-t'+(eq ? ' eq' : '')+'" data-lm="equiper-ferme:'+hb.id+'" aria-pressed="'+eq+'" aria-label="'+esc(hb.nom)+(eq ? ', équipée' : '')+'"><span class="lm-m lm7-t-img">'+diya(hb.id, 70, true)+'</span></button>'
-        : '<button class="lm7-t sombre" data-lm="produit:'+hb.id+'" aria-label="'+esc(hb.nom)+', pas encore achetée : voir"><span class="lm-m lm7-t-img">'+diya(hb.id, 70, true)+'</span></button>';
-    };
     const onglet = q.onglet === 'fond' ? 'fond' : 'tenue';
     const ong = '<div class="lm12-ong" role="tablist" aria-label="Personnaliser mon disque">'+[['tenue','Personnage'],['fond','Arrière-plan']].map(([k, l]) => '<button role="tab" aria-selected="'+(onglet === k)+'" class="'+(onglet === k ? 'on' : '')+'" data-lm="avatar-onglet:'+k+'">'+l+'</button>').join('')+'</div>';
     let corps;
-    if(onglet === 'tenue') corps = choixAmis()+vestiaireAmis(false)+'<h3 class="lm12-st">Tenues de Diya</h3>'+'<div class="lm7-vit lm7-vit3 lm7-vit-p">'+tous.map(case_).join('')+'</div>';
-    else corps = '<div class="lm7-vit lm7-vit3 lm7-vit-p">'+casesFond('profil')+'</div>'+blocCouleurs('profil');
+    if(onglet === 'tenue') corps = BQ.vestiaire(q.perso);
+    else corps = BQ.fondsProfil();
     return {label:'Mon disque', html:'<h2 class="lm7-pop-t">Mon disque</h2>'+ong+corps+'<div class="lm7-pied"><button class="lm-sec lm7-pop-cta" data-lm="boutique-popup">Boutique</button></div>'};
   }
   if(q.type === 'modifier'){
@@ -1858,6 +1872,13 @@ function agir(a, x, y){
       rerendre(); majBandeauxVisibles(); annonce(a.nom+' sur ton profil.'); return;
     }
     case 'avatar': return ouvrirPopup('avatar');
+    case 'avatar-ami':
+      if(pop?.type==='avatar' && pop.onglet!=='fond'){
+        pop.perso=x;
+        rendrePopup();
+        voile().querySelector('.disque-amis [aria-pressed=true]')?.focus({preventScroll:true});
+      }
+      return;
     case 'avatar-onglet': if(pop && pop.type === 'avatar'){ pop.onglet = x === 'fond' ? 'fond' : 'tenue'; rendrePopup(); const t = voile().querySelector('.lm12-ong .on'); if(t) try{ t.focus({preventScroll:true}); }catch(e){} } return;
     case 'fond-carte': return ouvrirPopup('fondcarte');
     case 'couleur-carte': return choisirCouleur('carte', x);
