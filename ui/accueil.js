@@ -72,7 +72,7 @@ let _homeFocusPending=true;
    repli quand tout est fini, pour montrer la dernière unité bouclée plutôt que le sommet.
    (journal : ui/accueil.js · focusCurrentDisc) */
 /* une unité à montrer au prochain retour à l'accueil (la page d'échec du test « Reprends à l'unité N ») ; -1 : le disque courant */
-let _homeFocusUnite=-1;
+let _homeFocusUnite=-1, _homeFocusTimer;
 function focusCurrentDisc(){
   const L=currentLesson();
   let u=L?L.u:-1;
@@ -85,7 +85,8 @@ function focusCurrentDisc(){
   if(!sec)return;
   // Le HAUT de la section se cale juste sous le bandeau sticky, pas au centre (le centre remontait
   // la fin de l'unité précédente) ; la hauteur du bandeau est mesurée, jamais devinée.
-  setTimeout(function(){
+  clearTimeout(_homeFocusTimer);
+  _homeFocusTimer=setTimeout(function(){
     try{
       if(sec.isConnected===false)return;
       // Sur les deux premiers disques, le haut de page laisse la place au bandeau

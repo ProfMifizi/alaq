@@ -63,11 +63,13 @@ function rosace(n, etat){
     '</svg><b>'+n+'</b></span>';
 }
 function listeUnites(){
-  if(dansAnNas()){
+  var surNas=dansAnNas(), ligneNas='', bandeau=document.getElementById('unitBanner');
+  var actuelle=surNas||!bandeau?-1:Number(bandeau.dataset.u);
+  if(window.__alaqNas&&window.__alaqNas.disponible()){
     var nombre=0;
     for(var i=0;i<9;i++) if(S.done['U13-D'+i]) nombre++;
     var statut=nombre===9?'fait':'ici';
-    return '<div class="sc-sep">LECTURE</div><button class="srow '+statut+'" type="button" data-nas="1">'+
+    ligneNas='<div class="sc-sep">LECTURE</div><button class="srow '+statut+'" type="button" data-nas="1"'+(surNas?' aria-current="step"':'')+'>'+
       rosace(1,statut)+'<span class="sc-x1">Unité 1 · <span class="ar" lang="ar" dir="rtl">ف ش ج خ ق</span></span>'+
       '<span class="sc-e">'+nombre+' / 9</span></button>';
   }
@@ -82,7 +84,7 @@ function listeUnites(){
     else if(faits>=n){ etat=n+' / '+n; cls=' fait'; }
     else if(unitUnlocked(u)){ etat=faits+' / '+n; cls=' ici'; }
     else { etat='0 / '+n; cls=' off'; }
-    h+='<button class="srow'+cls+'" type="button" data-u="'+u+'">'+
+    h+='<button class="srow'+cls+'" type="button" data-u="'+u+'"'+(actuelle===u?' aria-current="step"':'')+'>'+
        rosace(U.no, cls.trim())+
        '<span class="sc-x1">Unité '+U.no+
          /* une unité dit son sujet : ses lettres, sinon son `court` — comme le bandeau (Myriam, LOT 5 du 12/12 : les unités 8 à 12
@@ -91,7 +93,12 @@ function listeUnites(){
            :(U.court?' · <span class="sc-suj">'+arEnveloppe(insecables(U.court),'ar')+'</span>':''))+
        '</span><span class="sc-e">'+etat+'</span></button>';
   }
-  return h;
+  // Le chapitre actuel vient en premier. Depuis An-Nās, ne pas limiter le
+  // choix à l’unique unité publiée. L'autre sourate reste identifiée par son nom.
+  if(!ligneNas)return h;
+  return surNas
+    ? ligneNas+'<h3 class="sc-chap">Sourate Al-Fātiḥa</h3>'+h
+    : h+'<h3 class="sc-chap">Sourate An-Nās</h3>'+ligneNas;
 }
 function prochaineEtape(){
   for(var i=0;i<12;i++){
@@ -160,12 +167,17 @@ function ouvrirFeuille(chapitres){
         if(dansAnNas()){ fermerFeuille(); nas.fatiha(); return; }
         niveau='unites'; dessinerFeuille(); return;
       }
+      fermerFeuille();
       if(r.dataset.nas){
-        fermerFeuille();
-        if(dansAnNas()) window.scrollTo({top:0,behavior:'smooth'});
+        if(!dansAnNas())window.__alaqNas.ouvrir();
+        else window.scrollTo({top:0,behavior:'instant'});
         return;
       }
-      fermerFeuille(); allerAUnite(+r.getAttribute('data-u'));
+      // Le choix explicite prime sur le recentrage automatique au retour à l'accueil.
+      _homeFocusPending=false;
+      clearTimeout(_homeFocusTimer);
+      if(dansAnNas())window.__alaqNas.fatiha();
+      allerAUnite(Number(r.dataset.u));
     });
     document.getElementById('scT').addEventListener('click', function(){
       niveau=(niveau==='unites')?'chapitres':'unites'; dessinerFeuille();
@@ -183,6 +195,7 @@ function fermerFeuille(){
 function allerAUnite(u){
   var sec=document.querySelector('#home .unit-sec[data-u="'+u+'"]'); if(!sec) return;
   setBanner(u);
+  if(u===0){window.scrollTo({top:0,behavior:'instant'});return;}
   var haut=document.getElementById('unitBanner');
   var bas=haut?(parseFloat(getComputedStyle(haut).top)||0)+haut.offsetHeight:96;
   var y=sec.getBoundingClientRect().top+window.pageYOffset-bas;
