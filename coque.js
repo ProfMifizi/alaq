@@ -221,12 +221,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='diagnostic-inscription-web-409';
+const BUILD='syllabes-web-411';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-27T00:05';
+const BUILD_DATE='2026-12-27T00:29';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -234,7 +234,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=409;
+const BUILD_NUM=411;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -270,8 +270,8 @@ function lettreTap(el,L){
    dès qu'un autre son démarre). ⚠️ elle ne s'arme qu'une fois l'écran fini : jamais un minuteur qui
    valide ce que l'élève n'a pas fait. (journal : index.html · le filet allumait CONTINUER trop tôt) */
 function objectifFilet(){
-  var e=qi;
-  setTimeout(function(){ if(qi===e)objectifAtteint(); },2800);
+  var e=qi, montage=_ecranGen;
+  setTimeout(function(){ if(qi===e&&montage===_ecranGen)objectifAtteint(); },2800);
 }
 
 function openSurahMenu(){

@@ -186,9 +186,9 @@ function leconSyllabes(U,paires,fabrique,titreFuse){
     const pAutre=shuffle(paires.filter(p=>p[0]!==pMien))[0][0];
     const lAutre=shuffle(U.letters.filter(x=>x!==L))[0];
     const opts=[s,fabrique(L,pAutre),fabrique(lAutre,pMien)];
-    if(k<nEcrit)q.push(mcq({prompt:'Choisis la bonne écriture',mute:true,spk:s,graded:true,grid:'grid3',answer:s,
+    if(k<nEcrit)q.push(mcq({prompt:'Choisis la bonne écriture',mute:true,spk:s,graded:true,grid:'grid3 syllabes',answer:s,
       options:balancePos(shuffle(opts.map(x=>({ar:x,key:x}))),s)}));
-    else q.push(mcq({prompt:'Choisis le bon son',mute:true,glyph:s,spkOpts:true,graded:true,grid:'grid3 rtl3',answer:s,
+    else q.push(mcq({prompt:'Choisis le bon son',mute:true,glyph:s,spkOpts:true,graded:true,grid:'grid3 rtl3 syllabes',answer:s,
       options:balancePos(shuffle(opts.map(x=>({snd:x,key:x}))),s)}));
   });
   return q;

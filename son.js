@@ -415,6 +415,7 @@ function jouer(cle,o){
 /* Joue un fichier NOMMÉ, hors table (pour jouerF). Un nom absent se tait aussi. */
 function jouerFichier(nom,o){
   o=o||{};
+  const precedent=o.relecture?_curAudio:null;
   stopAudio();
   spkOff(); spkOn(o.el);
   const gen=_sndGen;
@@ -424,7 +425,16 @@ function jouerFichier(nom,o){
      (CONTINUER s'allume). Le trou est signalé au portillon (outils/verifier-son.mjs). */
   if(!nom){ setTimeout(termine,120); return; }
   try{
-    const a=audioBeni(urlDuSon(nom)); _curAudio=a;
+    const url=urlDuSon(nom);
+    // Fusion : après écoute du jeton, le dépôt rejoue exactement la même prise.
+    // Ne pas recharger le fichier dans WebKit si le lecteur l'a déjà lu en entier.
+    let a=null;
+    if(precedent&&precedent.ended&&!precedent.error&&precedent.readyState>=2&&precedent.getAttribute('src')===url){
+      // Un lecteur terminé repart à zéro sur play(). Un second seek concurrent peut tronquer la reprise iOS.
+      a=precedent;
+    }
+    if(!a)a=audioBeni(url);
+    _curAudio=a;
     let parti=false;
     a.addEventListener('playing',function(){parti=true;},{once:true});
     a.onended=termine;
@@ -442,21 +452,26 @@ function jouerFichier(nom,o){
 /* ── le vocabulaire : raccourcis d'une ligne vers la porte, sans logique — l'appel dit
    ce qu'il veut entendre, et les appelants existants n'ont pas eu à changer. */
 function speak(t){ jouer(t); }
-function sayLetterName(L,fin,el){ jouer(L,{fin:fin,el:el}); }
+function sayLetterName(L,fin,el,relecture){ jouer(L,{fin:fin,el:el,relecture}); }
 function sayLetterSound(L,fin){ jouer('son:'+letterKey(L),{fin:fin}); }
 function jouerMot(ar,fin,el){ jouer(ar,{fin:fin,el:el}); }
 function spkAudio(t,el){ jouer(t,{el:el||document.getElementById('spkBig')}); }
 function spkRejouer(L){ jouer(L,{el:document.getElementById('spkBig')}); }
 /* jouerF : un nom de fichier en dur, donc hors table. Son 2e argument n'est plus lu. */
-function jouerF(f,_inutile,fin){ jouerFichier(String(f).replace(/\.mp3$/,''),{fin:fin}); }
+function jouerF(f,_inutile,fin,relecture){ jouerFichier(String(f).replace(/\.mp3$/,''),{fin:fin,relecture}); }
 /* Les 3 haut-parleurs sonnent l'un après l'autre. La grille est en `direction:rtl`,
    donc l'option 0 est celle de DROITE : la séquence suit le sens de l'arabe. */
 function spkSequence(st,k){
-  if(QUEUE[qi]!==st||answered)return;
+  if(QUEUE[qi]!==st||answered||picked!==null)return;
   if(!st.options||k>=st.options.length)return;
   var o=st.options[k];
   jouer(o.snd,{el:document.getElementById('sopt'+k),
-               fin:function(){ setTimeout(function(){ spkSequence(st,k+1); },260); }});
+               fin:function(){
+                 // Pendant le silence, une écoute manuelle ou un changement d'écran
+                 // doit aussi annuler le haut-parleur suivant.
+                 const gen=_sndGen;
+                 setTimeout(function(){ if(gen===_sndGen)spkSequence(st,k+1); },260);
+               }});
 }
 
 /* ═══ 7. LE HAUT-PARLEUR DESSINÉ — la voix en cinq barres, sans disque ; à l'écoute elles dansent (Myriam, 27/11, « B »).
