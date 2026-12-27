@@ -206,6 +206,7 @@ function noHeartsRedo(){
 function goNoHearts(){
   stopAudio({ecran:true});   // CONTINUER à 0 qatra quitte l'écran : sa voix ne le suit pas
   /* la leçon qu'on quitte : c'est ELLE qu'on reprendra. L'évaluation n'a pas de rang : sans ça RECOMMENCER levait, et la leçon suivante finissait en évaluation */
+  if(!EXAM&&!REVIEW)window.__alaqReprise?.quitter(1,curU+1,curD+1);
   _repriseL=EXAM?null:{u:curU,i:curD};
   EXAM=false;
   document.getElementById('player').classList.remove('on'); showNoHearts();
@@ -221,12 +222,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='an-nas-u1-web-421';
+const BUILD='an-nas-passage-web-424';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-27T18:43';
+const BUILD_DATE='2026-12-27T22:23';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -234,7 +235,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=421;
+const BUILD_NUM=424;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -445,13 +446,74 @@ function returnFromPlayer(){
   const acquis=n=>!!(S.done&&S.done[cle(n)]);
   const nb=()=>titres.filter((_,i)=>acquis(i+1)).length;
   const premier=()=>{let n=1;while(n<=9&&acquis(n))n++;return n;};
-  const achevee=()=>UNITS.length>=12&&UNITS.slice(0,12).every((_,i)=>unitValidated(i));
-  const disponible=()=>achevee()&&(!!S.nasHalte||acquis(1));
+  // La Halte et son livre reposent sur sourateFinie() dans la collection.
+  // Une écoute complète reste distincte, sans conditionner le chapitre.
+  const disponible=()=>typeof sourateFinie==='function'&&sourateFinie();
+  let attenteInvitation,invitation;
+  function proposerSuite(){
+    clearTimeout(attenteInvitation);
+    if(invitation||_autreCompte||!S||S.nasInvitationVue||S.chapitreNas!==undefined||!disponible()||nb())return;
+    const profil=S;
+    let essais=0;
+    function comptePret(){
+      return S===profil&&!_autreCompte&&!S._fresh&&!SYNC.ailleurs()&&!_disqueEfface()&&!_appareilRendu()
+        &&(!CLOUD.user?(!SB||_sessionLue||!SYNC.sessionPresente()):(_syncPret&&S._uid===CLOUD.user.id));
+    }
+    function proposer(){
+      if(invitation||S!==profil||_autreCompte||!disponible()||nb()||S.nasInvitationVue||
+        S.chapitreNas!==undefined||window.__alaqVitrine)return;
+      if(!_pageLue||document.hidden||document.documentElement.classList.contains('voile-entree')||
+        !comptePret()||!window.LM||!_tutPret()||revPopGene()||document.querySelector('dialog[open],#sommCiel.on')){
+        if(++essais<240)attenteInvitation=setTimeout(proposer,500);
+        return;
+      }
+      const boite=document.createElement('dialog');
+      if(typeof boite.showModal!=='function')return;
+      const f=invitation={boite,etat:S,uid:_proprio()};
+      boite.className='finish on nas-invitation';
+      boite.setAttribute('aria-labelledby','nas-suite-titre');
+      boite.setAttribute('aria-describedby','nas-suite-texte');
+      boite.innerHTML='<div class="nas-passage">'+
+        '<div class="nas-page" aria-hidden="true"><span class="ar" lang="ar" dir="rtl">النَّاس</span></div>'+
+        '<h2 id="nas-suite-titre">An-Nās est débloquée !</h2>'+
+        '<p id="nas-suite-texte">Tu as terminé Al-Fātiḥa. Veux-tu commencer la sourate suivante ?</p>'+
+        '<button type="button" class="nas-decouvrir" autofocus>Découvrir An-Nās</button>'+
+        '<button type="button" class="nas-plus-tard">Plus tard</button></div>';
+      function fermerInvitation(){
+        clearInterval(f.suivi);
+        if(invitation===f)invitation=null;
+        if(boite.open)boite.close();
+        boite.remove();
+      }
+      function bonnePage(){
+        const accueil=document.getElementById('home');
+        return comptePret()&&memeCompte(f)&&!S.nasInvitationVue&&S.chapitreNas===undefined&&
+          accueil&&accueil.style.display!=='none'&&!document.querySelector('#player.on,#film.on,#onb.on');
+      }
+      function choisir(ouvrir){
+        if(f!==invitation)return;
+        const ok=bonnePage();
+        fermerInvitation();
+        if(!ok)return;
+        S.nasInvitationVue=true;
+        save();
+        if(ouvrir&&memeCompte(f))aller(true);
+      }
+      boite.querySelector('.nas-decouvrir').onclick=()=>choisir(true);
+      boite.querySelector('.nas-plus-tard').onclick=()=>choisir(false);
+      boite.oncancel=e=>{e.preventDefault();choisir(false);};
+      boite.onclose=fermerInvitation;
+      document.body.appendChild(boite);
+      boite.showModal();
+      f.suivi=setInterval(()=>{if(!bonnePage()){fermerInvitation();if(S!==profil)proposerSuite();}},500);
+    }
+    attenteInvitation=setTimeout(proposer,1100);
+  }
   const histoireDisponible=()=>disponible()&&premier()===10;
   const actif=()=>S.chapitreNas===true&&disponible();
   let fenetre=null;
   function finHalte(){
-    if(!achevee()||S.nasHalte||_autreCompte)return;
+    if(!disponible()||S.nasHalte||_autreCompte)return;
     S.nasHalte=true;
     save();
   }
@@ -459,6 +521,7 @@ function returnFromPlayer(){
     if(!fenetre)return;
     const f=fenetre;
     fenetre=null;
+    if(f.n&&memeCompte(f))window.__alaqReprise?.quitter(114,1,f.n);
     clearInterval(f.suivi);
     f.boite.close();
     f.boite.remove();
@@ -466,6 +529,7 @@ function returnFromPlayer(){
     if(f.ret&&f.ret.isConnected)f.ret.focus({preventScroll:true});
   }
   function aller(nas){
+    window.__alaqReprise?.annuler();
     if(nas&&!disponible())return;
     fermer();
     S.chapitreNas=nas;
@@ -509,6 +573,7 @@ function returnFromPlayer(){
         return;
       }
       f.zone.firstChild.remove();
+      if(n&&memeCompte(f))window.__alaqReprise?.ouverte(114,1,n);
       doc.addEventListener('keydown',e=>{if(e.key==='Escape')fermer();});
     };
     f.zone.appendChild(page);
@@ -548,9 +613,9 @@ function returnFromPlayer(){
     window._homeBanners=[];
     const libre=premier(),complet=libre===10;
     h.innerHTML='<div class="unit-head" id="unitBanner" style="--accent:'+unitAccent(0)+'" data-u="0">'+
-      '<div class="uh-main"><div class="uh-top" id="uhTop">CHAPITRE 2 : SOURATE <span class="uh-nobr">AN-NĀS</span></div>'+
-      '<h2 id="uhTitle"><span class="uh-l1">Unité 1 : Lettres <span class="uh-let" lang="ar" dir="rtl">ف ش ج خ ق</span></span></h2></div>'+
-      '<button class="uh-burger" aria-label="Changer de sourate"><img src="'+ico('tab-parchemin')+'" alt=""></button>'+
+      '<div class="uh-main"><button class="uh-top" id="uhTop" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu(1)">CHAPITRE 2 : SOURATE <span class="uh-nobr">AN-NĀS</span></button>'+
+      '<h2><button id="uhTitle" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()"><span class="uh-l1">Unité 1 : Lettres <span class="uh-let" lang="ar" dir="rtl">ف ش ج خ ق</span></span></button></h2></div>'+
+      '<button class="uh-burger" type="button" aria-haspopup="dialog" aria-controls="sommCiel" aria-label="Choisir une unité ou une sourate"><img src="'+ico('tab-parchemin')+'" alt=""></button>'+
       '</div>'+
       '<div class="unit-sec" data-u="0" style="--accent:'+unitAccent(0)+'"><div class="path" id="nas-parcours"></div></div>';
     h.querySelector('.uh-burger').onclick=()=>window.openSurahMenu();
@@ -590,8 +655,109 @@ function returnFromPlayer(){
       else (complet?h.querySelector('.nas-livre'):path.querySelector('.current')).scrollIntoView({block:'center'});
     });
   }
-  window.__alaqNas=Object.freeze({actif,finHalte,disponible,histoireDisponible,couverture,ouvrir:()=>aller(true),fatiha:()=>aller(false),histoire:()=>afficher(0),accueil});
+  window.__alaqNas=Object.freeze({actif,finHalte,proposerSuite,disponible,histoireDisponible,couverture,ouvrir:()=>aller(true),fatiha:()=>aller(false),reprendre:n=>{if(Number.isInteger(n)&&n>=1&&n<=9)afficher(n);},histoire:()=>afficher(0),accueil});
 })();
+
+/* DEBUT REPRISE LEÇON */
+/* Dernière leçon. Chargé une seule fois dans la coque, après les deux parcours.
+   Seuls les numéros affichés et l'état d'ouverture suivent le profil. Le lecteur
+   reste seul responsable des réponses, du micro et des récompenses. */
+(function(){
+  'use strict';
+  if(window.__alaqReprise)return;
+  const initial=S, proprietaire=initial._uid||initial._uidVu||null;
+  const depart=initial.derniereLecon;
+  let attente=0, abandon=false;
+  function annuler(){
+    abandon=true;
+    clearTimeout(attente);
+    document.removeEventListener('pointerdown',choix,true);
+  }
+  function choix(e){
+    if(e.target.closest?.('#home, #botnav, #sommCiel, #plusFeuille'))annuler();
+  }
+  function memePage(){
+    return !!S && !_autreCompte && !S._fresh && !window.__alaqVitrine &&
+      !SYNC.ailleurs() && !_disqueEfface() && !_appareilRendu() &&
+      (!(S._uid||S._uidVu)||_proprio()===(S._uid||S._uidVu));
+  }
+  function ouverte(sourate,unite,disque,recharge){
+    annuler();
+    try {
+      if(!memePage()||!S.onboarded)return;
+      const id=sourate===114?'U13-D'+(disque-1):dkey(unite-1,disque-1);
+      S.derniereLecon={sourate,unite,disque,enCours:!recharge,dejaValidee:!!S.done[id]};
+      saveLocal();
+    }catch(_){}
+  }
+  function quitter(sourate,unite,disque){
+    try {
+      const d=S.derniereLecon;
+      if(!d||!d.enCours||d.sourate!==sourate||d.unite!==unite||d.disque!==disque||!memePage())return;
+      d.enCours=false;
+      saveLocal();
+    }catch(_){}
+  }
+  function autorisee(d){
+    if(!d||!Number.isInteger(d.unite)||d.unite<1||!Number.isInteger(d.disque)||d.disque<1)return false;
+    if(d.sourate===114){
+      if(d.unite!==1||d.disque>9||!window.__alaqNas.disponible())return false;
+      for(let j=0;j<d.disque-1;j++) if(!S.done['U13-D'+j])return false;
+      return true;
+    }
+    if(d.sourate!==1)return false;
+    const u=d.unite-1, i=d.disque-1, unite=UNITS[u];
+    if(!unite||unite.no!==d.unite||!unite.ready||!unitUnlocked(u))return false;
+    const entree=discsFor(u)[i];
+    return !!entree&&!entree.aVenir&&(i===0||!!S.done[dkey(u,i-1)]);
+  }
+  function comptePret(){
+    if(CLOUD.user)return _syncPret&&proprietaire===CLOUD.user.id&&S._uid===proprietaire;
+    return !proprietaire&&!SYNC.sessionPresente()&&(!SB||_sessionLue);
+  }
+  function libre(){
+    return !document.hidden&&!document.documentElement.classList.contains('voile-entree')&&
+      !document.querySelector('dialog[open],#essaiOral,#lmPopup.on,#revPopVoile,.disc-tip')&&
+      !!window.LM&&_tutPret()&&!revPopGene()&&!pendingStreak&&!obAccountPending;
+  }
+  function reporter(){if(!abandon)attente=setTimeout(essayer,350);}
+  function essayer(){
+    try{
+      if(abandon||!memePage()||!S.onboarded||S!==initial||S.derniereLecon!==depart||
+        localStorage.getItem('alaq_cnx')==='1'||(CLOUD.user&&CLOUD.user.id!==proprietaire))return annuler();
+      const home=document.getElementById('home');
+      if(home&&home.style.display==='none')return annuler();
+      if(!_pageLue||!comptePret()||!libre()||!home||!window.__alaqNas||
+        typeof window.startDisque!=='function'||typeof window.renderStep!=='function')return reporter();
+      if(!autorisee(depart))return annuler();
+      // Consommer la tentative AVANT de repeindre. Aucun changement d'onglet,
+      // retour d'arrière-plan ou choix de chapitre ne rejoue ce démarrage.
+      annuler();
+      const nas=depart.sourate===114, u=depart.unite-1, i=depart.disque-1;
+      if(nas!==window.__alaqNas.actif()){
+        if(nas)window.__alaqNas.ouvrir(); else window.__alaqNas.fatiha();
+      }
+      const cible=nas?'#nas-parcours':'#home .unit-sec[data-u="'+u+'"] .path';
+      const bouton=document.querySelectorAll(cible+' > .node .bubble')[i];
+      if(!bouton||bouton.disabled||bouton.closest('.locked,.jump'))return;
+      if(!nas&&typeof setBanner==='function')setBanner(u);
+      bouton.scrollIntoView({block:'center',behavior:'instant'});
+      const id=nas?'U13-D'+i:dkey(u,i);
+      // Reprendre une relecture interrompue, mais pas un disque qui vient
+      // d'être validé. La reprise n'attribue jamais de récompense.
+      if(depart.enCours!==true||!!S.done[id]!==!!depart.dejaValidee||
+        !(S.hearts>0)||!libre()||!memePage())return;
+      if(nas)window.__alaqNas.reprendre(depart.disque);
+      else window.startDisque(u,i);
+    }catch(_){annuler();}
+  }
+  window.__alaqReprise=Object.freeze({ouverte,quitter,annuler});
+  if(depart&&!initial._fresh&&!location.hash&&!window.__alaqVitrine){
+    document.addEventListener('pointerdown',choix,true);
+    attente=setTimeout(essayer,1250);
+  }
+})();
+/* FIN REPRISE LEÇON */
 
 document.getElementById('blogo').src=LOGO;
 /* fermer le menu des sourates au clic ailleurs */

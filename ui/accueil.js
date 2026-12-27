@@ -122,10 +122,10 @@ function renderHome(){
   h.insertAdjacentHTML('beforeend',
     '<div class="unit-head" id="unitBanner" data-u="0">'+
       '<div class="uh-main">'+
-        '<div class="uh-top" id="uhTop"></div>'+
-        '<h2 id="uhTitle"></h2>'+
+        '<button class="uh-top" id="uhTop" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu(1)"></button>'+
+        '<h2><button id="uhTitle" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()"></button></h2>'+
       '</div>'+
-      '<button class="uh-burger" onclick="openSurahMenu()" aria-label="Changer de sourate">☰</button>'+
+      '<button class="uh-burger" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()" aria-label="Choisir une unité ou une sourate">☰</button>'+
     '</div>');
   const BANNERS=[]; window._homeBanners=BANNERS;
   UNITS.forEach((U,u)=>{
@@ -196,6 +196,7 @@ function renderHome(){
   window.addEventListener('scroll',onHomeScroll,{passive:true});
   requestAnimationFrame(onHomeScroll);
   if(_homeFocusPending){_homeFocusPending=false;focusCurrentDisc();} // centre sur le disque courant
+  window.__alaqNas?.proposerSuite?.();
   try{ revPilule(); revPopPlanifier(); }catch(e){}   // la révision du jour (revision.js) : jamais au prix de l'accueil
 }
 // Remplit le bandeau du haut avec le titre de l'unite u (sans re-render inutile).

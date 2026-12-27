@@ -404,6 +404,7 @@ async function cloudPull(){ // arbitre entre l'état local et le nuage du compte
     /* Le dépilage se greffe ici, jamais juste après la pose de _syncPret (avant l'arbitrage, S._uid
        peut être celui d'un autre compte) : ici, les deux branches ont posé S._uid. */
     _depiler();
+    window.__alaqNas?.proposerSuite?.();
     /* L'éligibilité du perdant se décide ici, où vit le contexte de l'arbitrage : même compte
        prouvé, pas _fresh, et pas disqualifié par un effacement tout juste appris (avec
        _reveille, le perdant EST le local périmé). Le gagnant n'a besoin que de la fraîcheur par

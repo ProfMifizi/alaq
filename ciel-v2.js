@@ -50,7 +50,7 @@ function refaireBandeaux(){
 }
 
 /* ---------- 3. le sommaire, deux niveaux : les unités, puis les chapitres ---------- */
-var feuille=null, niveau='unites';
+var feuille=null, niveau='unites', origine;
 function rosace(n, etat){
   /* la marque de fin de verset du muṣḥaf : huit lobes, le numéro au centre */
   var fait=(etat==='fait'), ici=(etat==='ici');
@@ -93,36 +93,59 @@ function listeUnites(){
   }
   return h;
 }
+function prochaineEtape(){
+  for(var i=0;i<12;i++){
+    var U=UNITS[i];
+    if((i===11||(U&&U.ready&&U.letters&&U.letters.length))&&!unitValidated(i))return 'Termine le bilan de l’unité '+(i+1)+' d’Al-Fātiḥa.';
+  }
+  return 'Termine Al-Fātiḥa pour obtenir le livre de la Halte.';
+}
 function listeChapitres(){
   var h='', k, P, ici;
   for(k=0;k<SOURATE_PLAN.length && k<14;k++){
     P=SOURATE_PLAN[k];
     var actif=dansAnNas() ? P.no===114 : P.idx===0;
     ici=P.idx===0 || (P.no===114 && window.__alaqNas && window.__alaqNas.disponible());
-    h+='<button class="srow'+(ici?' ici':' off')+'" type="button" data-c="'+k+'"'+(ici?'':' disabled aria-disabled="true"')+'>'+
+    var verrou=!ici&&P.no===114;
+    h+='<button class="srow'+(ici?' ici':' off')+'" type="button" data-c="'+k+'"'+(actif?' aria-current="true"':'')+(ici?'':' disabled aria-disabled="true"')+'>'+
        '<span class="cnum">'+P.no+'</span>'+
-       '<span class="sc-x1">'+P.nom+' <span class="ar">'+P.ar+'</span></span>'+
-       '<span class="sc-e">'+(actif?'EN COURS':ici?'OUVRIR':P.no===114?'VERROUILLÉE':'À VENIR')+'</span></button>';
+       '<span class="sc-x1">'+P.nom+' <span class="ar" lang="ar" dir="rtl">'+P.ar+'</span>'+
+       (verrou?'<span class="sc-aide">'+prochaineEtape()+'</span>':'')+'</span>'+
+       (ici?'<span class="sc-voir">'+(actif?'Voir les unités':'Ouvrir')+' <span aria-hidden="true">›</span></span>':
+       verrou?'':'<span class="sc-e">À VENIR</span>')+'</button>';
   }
   return h;
 }
-function dessinerFeuille(){
+function dessinerFeuille(garder){
   var t=document.getElementById('scT'), c=document.getElementById('scList');
   if(!t||!c) return;
-  if(niveau==='chapitres'){
-    t.innerHTML='<span class="tri">▴</span> LES CHAPITRES'; c.innerHTML=listeChapitres();
-  } else {
-    t.innerHTML='<span class="tri">▾</span> SOURATE '+nomSourate(); c.innerHTML=listeUnites();
-  }
+  var chap=niveau==='chapitres';
+  var titre=chap?'Les sourates':(dansAnNas()?'Sourate An-Nās':'Sourate Al-Fātiḥa');
+  var action=chap?'Retour aux unités':'Changer de sourate';
+  t.innerHTML='<span><strong>'+titre+'</strong><span class="sc-action">'+action+'</span></span><i aria-hidden="true"></i>';
+  t.setAttribute('aria-label',titre+' · '+action);
+  t.closest('.sc-in').setAttribute('aria-label',chap?'Choisir une sourate':'Choisir une unité');
+  var html=chap?listeChapitres():listeUnites();
+  if(!garder||c._contenu!==html){c.innerHTML=html;c._contenu=html;}
+  if(!garder)t.closest('.sc-in').scrollTop=0;
 }
-function ouvrirFeuille(){
+function ouvrirFeuille(chapitres){
+  window.__alaqReprise?.annuler();
+  origine=document.activeElement;
   if(!feuille){
     feuille=document.createElement('div'); feuille.id='sommCiel';
-    feuille.innerHTML='<div class="sc-bg" data-fermer="1"></div><div class="sc-in">'+
+    feuille.innerHTML='<div class="sc-bg" data-fermer="1"></div><div class="sc-in" role="dialog" aria-modal="true">'+
       '<div class="sc-h"><button class="sc-t" id="scT" type="button"></button>'+
       '<button class="sc-x" type="button" data-fermer="1" aria-label="Fermer">✕</button></div>'+
       '<div id="scList"></div></div>';
     document.body.appendChild(feuille);
+    feuille.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){ e.preventDefault(); fermerFeuille(); return; }
+      if(e.key!=='Tab')return;
+      var touches=feuille.querySelectorAll('button:enabled'), premier=touches[0], dernier=touches[touches.length-1];
+      if(e.shiftKey&&e.target===premier){ e.preventDefault(); dernier.focus(); }
+      else if(!e.shiftKey&&e.target===dernier){ e.preventDefault(); premier.focus(); }
+    });
     feuille.addEventListener('click', function(e){
       if(e.target.getAttribute && e.target.getAttribute('data-fermer')){ fermerFeuille(); return; }
       var r=e.target.closest('.srow'); if(!r) return;
@@ -130,6 +153,7 @@ function ouvrirFeuille(){
       if(r.getAttribute('data-c')!==null){
         var chapitre=SOURATE_PLAN[+r.dataset.c], nas=window.__alaqNas;
         if(chapitre.no===114 && nas && nas.disponible()){
+          if(dansAnNas()){ niveau='unites'; dessinerFeuille(); return; }
           fermerFeuille(); nas.ouvrir(); return;
         }
         if(chapitre.idx!==0) return;
@@ -147,13 +171,22 @@ function ouvrirFeuille(){
       niveau=(niveau==='unites')?'chapitres':'unites'; dessinerFeuille();
     });
   }
-  niveau='unites'; dessinerFeuille(); feuille.classList.add('on');
+  niveau=chapitres?'chapitres':'unites';
+  feuille.classList.add('on'); dessinerFeuille();
+  document.getElementById('scT').focus({preventScroll:true});
 }
-function fermerFeuille(){ if(feuille) feuille.classList.remove('on'); }
+function fermerFeuille(){
+  if(feuille)feuille.classList.remove('on');
+  if(origine&&origine.isConnected)origine.focus({preventScroll:true});
+  origine=null;
+}
 function allerAUnite(u){
   var sec=document.querySelector('#home .unit-sec[data-u="'+u+'"]'); if(!sec) return;
-  var y=sec.getBoundingClientRect().top+window.pageYOffset-96;
-  window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+  setBanner(u);
+  var haut=document.getElementById('unitBanner');
+  var bas=haut?(parseFloat(getComputedStyle(haut).top)||0)+haut.offsetHeight:96;
+  var y=sec.getBoundingClientRect().top+window.pageYOffset-bas;
+  window.scrollTo({top:Math.max(0,y),behavior:'instant'});
 }
 
 /* ---------- 4. le portail : la fin de la sourate ---------- */
@@ -210,12 +243,12 @@ function majPortail(){
   var avant=window[nom]; if(typeof avant!=='function') return;
   window[nom]=function(){
     var r=avant.apply(this,arguments);
-    try{ if(nom==='renderHome'){ refaireBandeaux(); poserPortail(); majPortail(); } else poserLanterne(); }catch(e){}
+    try{ if(nom==='renderHome'){ refaireBandeaux(); poserPortail(); majPortail(); if(feuille&&feuille.classList.contains('on'))dessinerFeuille(true); } else poserLanterne(); }catch(e){}
     return r;
   };
 });
 /* le parchemin ouvre le sommaire — c'est le bouton qui appelait le menu des sourates */
-window.openSurahMenu=function(){ ouvrirFeuille(); };
+window.openSurahMenu=function(chapitres){ ouvrirFeuille(chapitres===1); };
 window.__ciel2={lanterne:poserLanterne, feuille:ouvrirFeuille, portail:poserPortail, bandeaux:refaireBandeaux, majPortail:majPortail};
 try{ poserLanterne(); refaireBandeaux(); poserPortail(); }catch(e){}
 })();
