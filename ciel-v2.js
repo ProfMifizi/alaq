@@ -118,7 +118,7 @@ function listeChapitres(){
        '<span class="cnum">'+P.no+'</span>'+
        '<span class="sc-x1">'+P.nom+' <span class="ar" lang="ar" dir="rtl">'+P.ar+'</span>'+
        (verrou?'<span class="sc-aide">'+prochaineEtape()+'</span>':'')+'</span>'+
-       (ici?'<span class="sc-voir">'+(actif?'Voir les unités':'Ouvrir')+' <span aria-hidden="true">›</span></span>':
+       (ici?'<span class="sc-voir">Ouvrir <span aria-hidden="true">›</span></span>':
        verrou?'':'<span class="sc-e">À VENIR</span>')+'</button>';
   }
   return h;

@@ -205,6 +205,7 @@ function award(id){
 let _badgesMinuteur=null;
 function badgesAttendre(){ if(!_badgesMinuteur)_badgesMinuteur=setInterval(badgeSuivant,400); }
 function _badgeGene(){
+  if(document.querySelector('.nas-dialog[open]'))return true;
   if(document.querySelector('#home[data-retour-inscription]'))return true;
   if(document.querySelector('.finish.on:not(#badgeNeuf)'))return true;
   if(document.getElementById('essaiOral'))return true;   // l'essai du micro n'existe dans la page qu'ouvert

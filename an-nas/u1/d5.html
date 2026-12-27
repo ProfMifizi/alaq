@@ -315,11 +315,11 @@ h1{padding-right:40px}
 .line>span{font-size:30px;color:var(--gold)}
 .line button,.cell,.answers button,.options button:not(.listen),.entry{background:#f2e9da;color:#3a2410;border:2px solid #d5c09f;box-shadow:0 3px #c4ab80;border-radius:17px}
 .line button{width:min(17cqh,31cqw);aspect-ratio:1;font:500 min(10cqh,18cqw)/1 var(--ar);display:grid;place-items:center}
-.line .disc{border-radius:100%;width:min(13cqh,23cqw);color:#125f98;background:#d6eff9;border-color:#76adc6;box-shadow:0 3px #52859c;touch-action:none}
+.line .disc{border-radius:100%;width:min(13cqh,23cqw);color:#00348C;background:#d6eff9;border-color:#76adc6;box-shadow:0 3px #52859c;touch-action:none}
 .disc:disabled{visibility:hidden}
 .disc.hand:before{animation:move 1.65s infinite}
 @keyframes move{80%,100%{transform:translateX(var(--dx))}}
-.sy{position:relative;color:#1267a2;display:inline-grid;place-items:center}
+.sy{position:relative;color:#00348C;display:inline-grid;place-items:center}
 .sy:after{content:attr(data-base);position:absolute;color:#3a2410}
 .board{display:grid;direction:rtl;grid-template-columns:repeat(4,1fr);gap:13px 9px;width:100%;max-width:370px}
 .cell{height:min(14cqh,24cqw);font:500 min(7cqh,12cqw)/1 var(--ar);display:grid;place-items:center}
@@ -447,6 +447,26 @@ document.documentElement.className=new URLSearchParams(location.search).get('the
 <div id="step"></div><h1></h1>
 <section id="work"></section><div id="msg" role="status"></div><button id="next" disabled>CONTINUER</button></main>
 <script>
+// Les transitions attendent aussi les sons dont le chargement est en cours.
+// Une réinitialisation annule la transition, une piste en erreur ne bloque pas la leçon.
+let attenteNas=0
+function annulerSuiteNas(){clearTimeout(attenteNas);attenteNas=0}
+function apresSonNas(lire,suite){
+ if(attenteNas)return
+ const limite=Date.now()+30000
+ function verifier(){
+   const piste=lire()
+   if(piste&&!piste.paused&&!piste.ended&&!piste.error&&Date.now()<limite){
+     attenteNas=setTimeout(verifier,40)
+     return
+   }
+   attenteNas=0
+   suite()
+ }
+ verifier()
+}
+</script>
+<script>
 (()=>{
 let sorti=false
 function signal(action){
@@ -488,7 +508,8 @@ function passed(text='CONTINUER'){
  done=true;clearHints();action(text,advance);progress(1)
 }
 function progress(f=0){$('#fill').style.width=100*(pos+f)/queue.length+'%'}
-function advance(){
+function advance(){apresSonNas(()=>voice,avancerNas)}
+function avancerNas(){
  visited.add(q.id)
  if(++pos===queue.length){
  if(misses.size){queue=[...misses.values()];misses.clear();pos=0;review=true}
@@ -515,7 +536,7 @@ function reset(){
  stop();touch();epoch=(epoch||0)+1;dragging=false;guide=null
  work.replaceChildren();work.className='';done=active=false;tries=0;feedback();action('CONTINUER',advance,false)
 }
-function render(){
+function render(){annulerSuiteNas();
  reset();q=queue[pos]
  progress()
  $('#step').textContent=(review?'Rattrapage':'Disque 5')+' · '+q.n+' / 14'+(q.pair?'　'+(q.i+1)+' / 5':'')

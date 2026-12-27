@@ -222,12 +222,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='accueil-unites-web-430';
+const BUILD='corrections-30-web-433';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-28T00:00';
+const BUILD_DATE='2026-12-28T00:40';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -235,7 +235,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=430;
+const BUILD_NUM=433;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -581,7 +581,7 @@ function returnFromPlayer(){
   function bilan(n,gain){
     const plein=histoireDisponible();
     const f=cadre('Mes pièces');
-    const cible=premier();
+
     const suite=plein?'Écouter l’histoire':n?'Continuer':'Retour au parcours';
     f.zone.innerHTML='<div class="nas-resultat"><h2>'+(n?(n===9?'Unité 1 validée !':'Leçon terminée !'):'Mes pièces')+'</h2>'+
       (gain?'<strong>+'+gain+' XP</strong>':'')+pieces()+
@@ -602,10 +602,24 @@ function returnFromPlayer(){
     validerJour();
     bumpConstance('learn');
     save();
-    gagnerGraines(GRAINES.lecon);
+    const graines=gagnerGraines(GRAINES.lecon);
     try{SYNC.graines(cle(n),false,false);}catch(_){}
     showTab('home');
-    bilan(n,gain);
+    // Même écran de fin que la Fātiḥa. Les disques autonomes ne transmettent
+    // pas de taux de réussite. Montrer les XP réellement gagnés dans cette case.
+    document.getElementById('fin-title').textContent=n===9?'Unité 1 validée !':'Leçon terminée !';
+    document.getElementById('fin-extra').textContent=nb()+' / 9 pièces';
+    document.getElementById('fin-xp').textContent='+'+gain;
+    document.getElementById('fin-acc').textContent='';
+    fillFinishCases(null,graines);
+    const caseXP=document.querySelector('#fin-cases .c-reus');
+    caseXP.querySelector('.lab').textContent='XP';
+    caseXP.querySelector('.val').textContent='+'+gain;
+    fillFinishConstance();
+    document.getElementById('finish').classList.add('on');
+    confettiBurst();
+    playSfx('fin-lecon');
+    mascotteDanse();
   });
   function pieces(){return window.LM&&window.LM.piecesNas?window.LM.piecesNas(titres.map((_,i)=>acquis(i+1))):'<span>'+nb()+' / 9</span>';}
   function accueil(h){
@@ -619,7 +633,7 @@ function returnFromPlayer(){
       '</div>'+
       '<div class="unit-sec" data-u="0" style="--accent:'+unitAccent(0)+'"><div class="path" id="nas-parcours"></div></div>';
     h.querySelector('.uh-burger').onclick=()=>window.openSurahMenu();
-    if(window.LM&&window.LM.bandeauNas)window.LM.bandeauNas(h.querySelector('#unitBanner'),titres.map((_,i)=>acquis(i+1)),()=>bilan(0,0));
+    if(window.LM&&window.LM.bandeauNas)window.LM.bandeauNas(h.querySelector('#unitBanner'),titres.map((_,i)=>acquis(i+1)),()=>bilan());
     const path=h.querySelector('.path');
     titres.forEach((nom,i)=>{
       const n=i+1,done=acquis(n),possible=n<=libre;

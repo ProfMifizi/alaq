@@ -995,6 +995,26 @@ function plop(){}
 })();
 
 </script><script>
+// Les transitions attendent aussi les sons dont le chargement est en cours.
+// Une réinitialisation annule la transition, une piste en erreur ne bloque pas la leçon.
+let attenteNas=0
+function annulerSuiteNas(){clearTimeout(attenteNas);attenteNas=0}
+function apresSonNas(lire,suite){
+ if(attenteNas)return
+ const limite=Date.now()+30000
+ function verifier(){
+   const piste=lire()
+   if(piste&&!piste.paused&&!piste.ended&&!piste.error&&Date.now()<limite){
+     attenteNas=setTimeout(verifier,40)
+     return
+   }
+   attenteNas=0
+   suite()
+ }
+ verifier()
+}
+</script>
+<script>
 (()=>{
 let sorti=false
 function signal(action){
@@ -1315,7 +1335,8 @@ function passed(text='CONTINUER'){
  done=true;clearHints();action(text,advance);progress(1)
 }
 function progress(f=0){$('#fill').style.width=100*(review?(pos+f)/queue.length:(pos-(q.n===13?q.i:Math.max(0,q.n-13)*3)+(q.n===13?(q.i+f)/4:f))/25)+'%'}
-function advance(){
+function advance(){apresSonNas(()=>voice,avancerNas)}
+function avancerNas(){
  visited.add(q.id)
  if(++pos===queue.length){
  if(misses.size){queue=[...misses.values()];misses.clear();pos=0;review=true}
@@ -1330,7 +1351,7 @@ function reset(){
  ready=wrong=done=false;selected='';tries=0;active=false;after=false;answer=null;seen=new Set();cardSet=[]
  feedback();touch();action('CONTINUER',advance,false)
 }
-function render(){
+function render(){annulerSuiteNas();
  reset();q=queue[pos]
  let group=queue.filter(x=>x.n===q.n),i=group.indexOf(q)
  $('#step').textContent=(review?'Rattrapage · ':'Disque 3 · ')+q.n+' / 14'+(group.length>1?'　'+(i+1)+' / '+group.length:'')
