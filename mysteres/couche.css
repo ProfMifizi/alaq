@@ -791,8 +791,10 @@ html.gtexte #lmObjetNeuf .lmz-neuve-img{zoom:.82}      /* la pièce garde sa tai
 .lm7-gh:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 /* le livre ouvert : le titre de la face avant ne transparaît plus en miroir sur la page intérieure (Safari iOS ignore backface-visibility sur le titre posé en z-index) — il s'éteint à mi-rotation (Myriam, 11/12, LOT 3) */
 #lmLivre.ouvert .lmz-rabat-av .lmz-titre{opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .18s}      /* éteint DÈS le départ du geste (Myriam, 12/12 : « on voit encore un peu le titre à l'envers une petite seconde ») */
-/* LA MASCOTTE du film (comme dans la halte) : posée au sol de l'image, sous le sous-titre et au-dessus des boutons ; elle glisse d'une image à l'autre */
-#lmFilm .lm-masc{position:absolute;left:50%;top:84%;width:calc(var(--s,.34) * 52%);transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;z-index:2;pointer-events:none}
+/* Diya glisse horizontalement. Sa hauteur et sa position verticale suivent le lecteur sans délai. */
+#lmFilm .lm-masc{position:absolute;transform:translate(-50%,-100%);transition:left 1.5s ease-in-out;z-index:2;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#lmFilm .lm-masc{transition:none}}
+#lmFilm.surimp .lm7-sub{max-height:min(50%,max(64px,calc(100% - 207px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--edge,0px))));overflow-y:auto}
 #lmFilm .lm-masc svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
 /* LE PUZZLE TIENT DANS L'ÉCRAN (Myriam, 10/12, préview _apercu-puzzle-ecran-v28, variante 1) : les pièces sur UNE rangée qui glisse sous le doigt,
    le plateau prend la hauteur qui reste au-dessus de « Continuer mon unité » et du menu (ajusterPuzzle, couche.js) ; une pièce posée, les suivantes se resserrent */

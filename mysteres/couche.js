@@ -141,19 +141,38 @@ const voixEnCours = d => !!(VOIX && voixDe === d && !VOIX.paused && !VOIX.ended 
 /* l'heure de la diapo, en secondes : celle de la voix quand elle est lancée, sinon celle de l'horloge (les mêmes horaires, sans le son) */
 function heureDiapo(d, reste, total){ return VOIX && voixDe === d && VOIX.currentTime > 0 ? VOIX.currentTime : (total - reste) / 1000; }
 function finDiapo(){ const d = RECIT[filmU] && RECIT[filmU].slides[shot]; if(d && voixEnCours(d) && d.voix && VOIX.currentTime < d.voix.duree + 0.3){ timer = setTimeout(finDiapo, 300); return; } avancer(); }
-/* LA MASCOTTE, comme dans la halte (src/film) : celle de l'app, dont la bouche et les anses suivent la voix de Sara (au repos pendant le verset d'al-Ḥuṣarī) ; posée au sol de chaque
-   image (`masc` : x, y des pieds, taille). Sans le film (module pas encore chargé) ou sans mascotte dans l'app, l'histoire se passe de mascotte. */
+/* LA MASCOTTE, comme dans la halte (src/film) : celle de l'app, dont la bouche et les anses suivent la voix de Sara (au repos pendant le verset d'al-Ḥuṣarī).
+   Chaque image indique le côté de Diya. Sa taille et la place de ses pieds dépendent du lecteur. Sans le film (module pas encore chargé) ou sans mascotte dans l'app, l'histoire se passe de mascotte. */
 let MASC = null, mascPrise = null, mascSegs = null, mascDe = null;
 const mascAPI = () => { try{ return window.__alaqRecit && window.__alaqRecit.mascotte || null; }catch(x){ return null; } };
 function mascCreer(e){
+  if(MASC && MASC.obs) MASC.obs.disconnect();
   MASC = null; const A = mascAPI(); if(!A) return;
   const svg = A.creer(), film = e.querySelector('#lm5Film'); if(!svg || !film) return;
   const w = D.createElement('div'); w.className = 'lm-masc'; w.id = 'lmMasc'; w.appendChild(svg); film.appendChild(w);
   MASC = { w, svg }; A.bouche(svg, A.REPOS); A.bras(svg, { g: 0, d: 0 });
+  // La légende et les commandes incluent déjà les marges de sécurité de l'appareil.
+  const legende = e.querySelector('#lmLegende'), commandes = e.querySelector('.lm-film-actions');
+  function calerDiya(){
+    if(!film.clientHeight) return;
+    const haut = e.dataset.pos === 'haut';
+    const plafond = haut ? legende.offsetTop + legende.offsetHeight : e.querySelector('.lm-x').offsetTop + 44;
+    const pieds = (haut ? commandes : legende).offsetTop - 10;
+    const vb = svg.viewBox.baseVal;
+    const largeur = Math.min(120, Math.max(74, film.clientWidth * .23), film.clientWidth * .27,
+      Math.max(0, pieds - plafond - 6) * vb.width / vb.height);
+    w.style.width = largeur + 'px';
+    w.style.top = (pieds - film.offsetTop) + 'px';
+  }
+  calerDiya();
+  if(window.ResizeObserver){
+    MASC.obs = new ResizeObserver(calerDiya);
+    [film, legende, commandes].forEach(el => MASC.obs.observe(el));
+  }
 }
 function mascPoser(d){
-  if(!MASC || !d) return; const m = d.masc || [50, 84, 0.34], A = mascAPI();
-  MASC.w.style.left = m[0] + '%'; MASC.w.style.top = m[1] + '%'; MASC.w.style.setProperty('--s', m[2]);
+  if(!MASC || !d) return; const m = d.masc || [50], A = mascAPI();
+  MASC.w.style.left = Math.max(18, Math.min(82, m[0])) + '%';
   mascDe = d; mascPrise = null; mascSegs = null;
   const v = d.voix && d.voix.mascotte;
   if(v && A){ mascPrise = { jetons: [{ mots: v.mots }], env: Array.from(v.env, c => (c.charCodeAt(0) - 32) / 94), envPas: 0.02 }; mascSegs = A.segments(mascPrise); }
