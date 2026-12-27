@@ -168,7 +168,8 @@ const typo = t => String(t).replace(/\bal-/g, 'al\u2011').replace(/n° /g, 'n°\
 
 /* ——— v22 (02/12) : le PUZZLE — les neuf indices deviennent neuf pièces (3 × 3) de la couverture ; mêmes formes pour toutes les histoires, ordre mélangé (fixe pour une histoire) ——— */
 const IMG_PUZZLE = 'images-app-alaq/mysteres/puzzle/';
-const puzzleSrc = u => IMG_PUZZLE + 'puzzle-' + (HIST[u] ? HIST[u].id : HIST[U_VISITEUR].id) + '.webp';
+const COUV_NAS = 11401;
+const puzzleSrc = u => u === COUV_NAS ? window.__alaqNas.couverture : IMG_PUZZLE + 'puzzle-' + (HIST[u] ? HIST[u].id : HIST[U_VISITEUR].id) + '.webp';
 const PZ_W = 1080, PZ_H = 1350, PZ_CW = 360, PZ_CH = 450, PZ_S = 360, PZ_T = 0.1, PZ_K_CASIER = 0.13, PZ_MARGE_G = 112;
 /* le hasard est FIXE (une graine) : les formes ne changent jamais d'un appareil à l'autre ni d'une histoire à l'autre */
 function pzAlea(a){ return function(){ let t = a += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -827,6 +828,7 @@ function hauteurBandeau(){
 }
 /* le bandeau est RECOMPOSÉ en entier à chaque fois (la mascotte aussi : une tenue équipée ne doit pas rester l'ancienne sur l'accueil) */
 function majBandeau(u){
+  if(nasActif()) return;
   integrerIndices(u);
   let b = D.getElementById('lmBandeau');
   if(P.bandeau === 'integre'){ if(b) b.remove(); hauteurBandeau(); return; }
@@ -947,6 +949,20 @@ function resolus(){
   return h + '</section>';
 }
 /* ——— l'onglet Collection : uniquement les images ; un toucher ouvre l'histoire ——— */
+function nasActif(){ return !!(window.__alaqNas && window.__alaqNas.actif()); }
+function livresNas(){
+  const nas = window.__alaqNas;
+  if(!nas || !nas.disponible()) return '';
+  const page = '<button type="button" class="lm7-tuile lmz-tuile" data-lm="nas" aria-label="Ouvrir la sourate An-Nās">'+
+    '<span class="lmz-livre"><span class="lmz-couv" style="background:linear-gradient(125deg,#fdebc7,#efce8c);color:#472f17;display:grid;place-items:center">'+
+    '<span style="inset:6%;position:absolute;border:3px double #91662e;border-radius:4px"></span>'+
+    '<span style="text-align:center"><span class="ar" style="font-size:clamp(22px,21cqw,42px)" lang="ar" dir="rtl">النَّاس</span><br><strong>An-Nās</strong></span></span></span></button>';
+  if(!nas.histoireDisponible()) return page;
+  const titreOmar = 'L’âne du père d’Omar';
+  return page + '<button type="button" class="lm7-tuile lmz-tuile" data-lm="nas-omar" aria-label="Relire le mystère d’An-Nās, '+esc(titreOmar)+'">'+
+    '<span class="lmz-livre"><span class="lmz-couv"><img class="lmz-couv-img" src="'+esc(nas.couverture)+'" alt="">'+
+    titreLivre(titreOmar, 'sombre')+'</span></span></button>';
+}
 function pageCollection(){
   const cartes = []; for(let u=0; u<UNITS.length; u++) if(P.collectees[u] && RECIT[u]) cartes.push(u);
   const venir = []; for(let u=0; u<UNITS.length; u++) if(UNITS[u].ready && !RECIT[u]) venir.push(u);
@@ -958,6 +974,7 @@ function pageCollection(){
   }
   h += '<div class="lm7-vit lm7-vit2'+(cartes.length || P.recitBonus || halte ? '' : ' lm-venir-seul')+'">'+cartes.map(u => '<button class="lm7-tuile lmz-tuile" data-lm="film-revoir:'+u+'" aria-label="Relire l’histoire : '+esc(RECIT[u].titre)+'"><span class="lmz-livre">'+couvHTML(u)+'</span></button>').join('')+
     (halte ? '<button class="lm7-tuile lmz-tuile" data-lm="halte" aria-label="Revoir la halte : '+esc(HALTE_TITRE)+'"><span class="lmz-livre">'+couvHalteHTML()+'</span></button>' : '')+
+    livresNas()+
     (P.recitBonus ? '<button class="lm7-tuile lm7-tuile-livre" data-lm="bientot" aria-label="'+esc(BONUS.titre)+'">'+LIVRE+'</button>' : '')+
     /* v26 : une histoire pas encore débloquée a aussi l'allure d'un livre, comme celles de la collection (Myriam, 02/12) */
     venir.map(u => '<div class="lm7-tuile lmz-tuile lm7-tuile-venir" role="img" aria-label="Mystère à venir, unité '+UNITS[u].no+'"><span class="lmz-livre"><span class="lmz-couv"><img class="lm7-couv" src="'+IMG_VENIR()+'" alt=""></span><span class="lm-venir-leg"><b>'+UNITS[u].no+'</b><i>À venir</i></span></span></div>').join('')+'</div>';
@@ -1302,6 +1319,7 @@ const _rh = window.renderHome;
 window.renderHome = function(){
   const f = (typeof _homeFocusPending !== 'undefined') ? _homeFocusPending : false;
   const r = _rh.apply(this, arguments);
+  if(nasActif()){ hauteurBandeau(); return r; }
   try{
     /* juste sous le bandeau d'unité, donc AVANT l'ancre collante de la pastille « révision » : elle retombe sous nous, jamais dessus ; recomposé à chaque rendu (la mascotte suit la tenue) */
     const b = D.getElementById('unitBanner'), ex = D.getElementById('lmBandeau'), u = b && b.dataset.u != null && b.dataset.u !== '' ? +b.dataset.u : uniteCourante();
@@ -1312,7 +1330,7 @@ window.renderHome = function(){
   return r;
 };
 const _sbn = window.setBanner;
-window.setBanner = function(u){ const r = _sbn.apply(this, arguments); try{ majBandeau(+u); }catch(e){} return r; };
+window.setBanner = function(u){ if(nasActif()) return; const r = _sbn.apply(this, arguments); try{ majBandeau(+u); }catch(e){} return r; };
 const _ri = window.renderIslam;
 window.renderIslam = function(){
   const r = _ri.apply(this, arguments);
@@ -1855,6 +1873,8 @@ function agir(a, x, y){
     case 'onglet-collection': fermerPopup(); P.onglet = 'collection'; P.page = null; _interne = true; try{ showTab('prog'); } finally { _interne = false; } return;
     case 'film': return lancerFilm(uniteEnCours());
     case 'film-revoir': return lancerFilm(+x);
+    case 'nas': if(window.__alaqNas && window.__alaqNas.disponible()) window.__alaqNas.ouvrir(); return;
+    case 'nas-omar': if(window.__alaqNas && window.__alaqNas.disponible() && window.__alaqNas.histoireDisponible()) window.__alaqNas.histoire(); return;
     case 'halte': return window.__alaqRecit ? window.__alaqRecit.ouvrir({quandFerme:function(){}}) : undefined;
     case 'fermer-film': return fermerFilm();
     case 'pause': return pause();
@@ -1947,6 +1967,30 @@ function onglet(){
   return '';
 }
 const LMAPI = {
+  bandeauNas(bandeau,acquis,ouvrir){
+    bandeau.classList.add('lm8-avec');
+    const bouton=D.createElement('button');
+    bouton.className='lm8-int';
+    bouton.setAttribute('aria-label','Mes pièces, '+acquis.filter(Boolean).length+' sur 9');
+    bouton.innerHTML=LMAPI.piecesNas(acquis);
+    bouton.onclick=ouvrir;
+    bandeau.appendChild(bouton);
+  },
+  piecesNas(acquis){
+    const parcours = ordre(COUV_NAS);
+    const grille = cases(COUV_NAS).map(p => caseMini(COUV_NAS, p, acquis[parcours.indexOf(p)], 'lm7-c'));
+    return '<span class="lm7-neuf" aria-hidden="true">'+grille.join('')+'</span>';
+  },
+  actualiserCoffreNas(){
+    const profil = D.getElementById('view-prog');
+    if(profil && profil.style.display !== 'none' && !P.page && P.onglet === 'collection') rerendre();
+  },
+  coffreNas(){
+    if(!window.__alaqNas || !window.__alaqNas.disponible()) return;
+    ouvrir('collection','home');
+    const page = D.querySelector('#view-prog [data-lm="nas"]');
+    if(page) page.scrollIntoView({block:'center'});
+  },
   env,
   U_VISITEUR,
   enAttente(){ return dus().length; },

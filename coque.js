@@ -221,12 +221,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='fatiha-web-418';
+const BUILD='an-nas-u1-web-421';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-27T16:57';
+const BUILD_DATE='2026-12-27T18:43';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -234,7 +234,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=418;
+const BUILD_NUM=421;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -433,6 +433,165 @@ function returnFromPlayer(){
   else if(backTo==='islam'){ backTo=null; refreshStats(); showTab('islam'); }   // la fin d'une lecture du Coran (coran.js)
   else { _homeFocusPending=true; refreshStats(); renderHome(); } // au retour de leçon : recentrer sur le disque courant
 }
+
+/* An-Nās · première unité, chapitre 2. La Fātiḥa garde ses douze unités.
+   Seule la page d'exercice ouverte peut annoncer sa fin au profil qui l'a lancée. */
+(function(){
+  'use strict';
+  const base='an-nas/u1/', couverture=base+'puzzle.webp';
+  const titres=['Révision','Lettres ف ش ج خ ق','Les formes','Dans la sourate','Les voyelles brèves','Les prolongations','Lire des mots','Écrire des mots','Bilan'];
+  const images=['reviser','memoriser','memoriser','qoran','memoriser','memoriser','lire','ecrire','bilan'];
+  const cle=n=>'U13-D'+(n-1);
+  const acquis=n=>!!(S.done&&S.done[cle(n)]);
+  const nb=()=>titres.filter((_,i)=>acquis(i+1)).length;
+  const premier=()=>{let n=1;while(n<=9&&acquis(n))n++;return n;};
+  const achevee=()=>UNITS.length>=12&&UNITS.slice(0,12).every((_,i)=>unitValidated(i));
+  const disponible=()=>achevee()&&(!!S.nasHalte||acquis(1));
+  const histoireDisponible=()=>disponible()&&premier()===10;
+  const actif=()=>S.chapitreNas===true&&disponible();
+  let fenetre=null;
+  function finHalte(){
+    if(!achevee()||S.nasHalte||_autreCompte)return;
+    S.nasHalte=true;
+    save();
+  }
+  function fermer(){
+    if(!fenetre)return;
+    const f=fenetre;
+    fenetre=null;
+    clearInterval(f.suivi);
+    f.boite.close();
+    f.boite.remove();
+    document.documentElement.style.overflow=f.defilement;
+    if(f.ret&&f.ret.isConnected)f.ret.focus({preventScroll:true});
+  }
+  function aller(nas){
+    if(nas&&!disponible())return;
+    fermer();
+    S.chapitreNas=nas;
+    saveLocal();
+    showTab('home');
+  }
+  function cadre(titre){
+    fermer();
+    stopAudio();
+    const boite=document.createElement('dialog');
+    boite.className='nas-dialog';
+    boite.setAttribute('aria-label',titre);
+    boite.innerHTML='<button autofocus class="nas-fermer" aria-label="Fermer">×</button><div class="nas-contenu"></div>';
+    const f=fenetre={boite,uid:_proprio(),etat:S,ret:document.activeElement,defilement:document.documentElement.style.overflow,zone:boite.lastElementChild};
+    boite.firstElementChild.onclick=fermer;
+    boite.oncancel=e=>{e.preventDefault();fermer();};
+    document.body.appendChild(boite);
+    document.documentElement.style.overflow='hidden';
+    boite.showModal();
+    f.suivi=setInterval(()=>{if(f===fenetre&&!memeCompte(f))fermer();},500);
+    return f;
+  }
+  function memeCompte(f){return !_autreCompte&&S===f.etat&&f.uid===_proprio()&&disponible();}
+  function afficher(n){
+    if(!disponible()||(n===0?!histoireDisponible():!actif()||n<1||n>9||n>premier()))return;
+    const titre=n?titres[n-1]:'L’âne du père d’Omar';
+    const f=cadre(titre);
+    f.n=n;
+    if(!n)f.boite.classList.add('nas-recit');
+    const page=f.page=document.createElement('iframe');
+    page.title=titre;
+    if([1,4,7,9].includes(n))page.allow='microphone \'self\'';
+    page.src=base+(n?'d'+n:'omar')+'.html?theme='+(themeClair()?'clair':'sombre');
+    f.zone.textContent='Chargement…';
+    page.onload=()=>{
+      if(f!==fenetre)return;
+      const doc=page.contentDocument;
+      if(!doc||!doc.querySelector(n?'[data-alaq-disque="'+n+'"]':'#speak')){
+        f.zone.innerHTML='<div class="nas-resultat"><h2>Chargement interrompu</h2><button>Réessayer</button></div>';
+        f.zone.querySelector('button').onclick=()=>afficher(n);
+        return;
+      }
+      f.zone.firstChild.remove();
+      doc.addEventListener('keydown',e=>{if(e.key==='Escape')fermer();});
+    };
+    f.zone.appendChild(page);
+  }
+  function bilan(n,gain){
+    const plein=histoireDisponible();
+    const f=cadre('Mes pièces');
+    const cible=premier();
+    const suite=plein?'Écouter l’histoire':n?'Continuer':'Retour au parcours';
+    f.zone.innerHTML='<div class="nas-resultat"><h2>'+(n?(n===9?'Unité 1 validée !':'Leçon terminée !'):'Mes pièces')+'</h2>'+
+      (gain?'<strong>+'+gain+' XP</strong>':'')+pieces()+
+      '<p>'+(plein?'L’âne du père d’Omar':nb()+' / 9 pièces')+'</p><button>'+suite+'</button></div>';
+    f.zone.querySelector('button').onclick=()=>plein?afficher(0):n?afficher(cible):fermer();
+  }
+  window.addEventListener('message',e=>{
+    const f=fenetre,m=e.data;
+    if(!f||!f.page||e.origin!==location.origin||e.source!==f.page.contentWindow||!m||m.type!=='alaq-nas'||m.disque!==f.n)return;
+    if(m.action==='fermer'||!memeCompte(f)){fermer();return;}
+    const n=f.n;
+    if(!n||m.action!=='fini'||!actif()||n>premier())return;
+    fermer();
+    const gain=(n===9?20:10)*(acquis(n)?0.5:1);
+    S.done[cle(n)]=true;
+    S.xp=(S.xp||0)+gain;
+    if(typeof compterEtape==='function')compterEtape('lecon');
+    validerJour();
+    bumpConstance('learn');
+    save();
+    gagnerGraines(GRAINES.lecon);
+    try{SYNC.graines(cle(n),false,false);}catch(_){}
+    showTab('home');
+    bilan(n,gain);
+  });
+  function pieces(){return window.LM&&window.LM.piecesNas?window.LM.piecesNas(titres.map((_,i)=>acquis(i+1))):'<span>'+nb()+' / 9</span>';}
+  function accueil(h){
+    if(window._homeScroll)window.removeEventListener('scroll',window._homeScroll);
+    window._homeBanners=[];
+    const libre=premier(),complet=libre===10;
+    h.innerHTML='<div class="unit-head" id="unitBanner" style="--accent:'+unitAccent(0)+'" data-u="0">'+
+      '<div class="uh-main"><div class="uh-top" id="uhTop">CHAPITRE 2 : SOURATE <span class="uh-nobr">AN-NĀS</span></div>'+
+      '<h2 id="uhTitle"><span class="uh-l1">Unité 1 : Lettres <span class="uh-let" lang="ar" dir="rtl">ف ش ج خ ق</span></span></h2></div>'+
+      '<button class="uh-burger" aria-label="Changer de sourate"><img src="'+ico('tab-parchemin')+'" alt=""></button>'+
+      '</div>'+
+      '<div class="unit-sec" data-u="0" style="--accent:'+unitAccent(0)+'"><div class="path" id="nas-parcours"></div></div>';
+    h.querySelector('.uh-burger').onclick=()=>window.openSurahMenu();
+    if(window.LM&&window.LM.bandeauNas)window.LM.bandeauNas(h.querySelector('#unitBanner'),titres.map((_,i)=>acquis(i+1)),()=>bilan(0,0));
+    const path=h.querySelector('.path');
+    titres.forEach((nom,i)=>{
+      const n=i+1,done=acquis(n),possible=n<=libre;
+      const node=document.createElement('div');
+      node.style.transform='translateX('+OFFS[i]+'px)';
+      node.className='node '+(possible?(done?'done':'current'):'locked');
+      node.innerHTML='<div class="bwrap"><div class="ring"></div><button class="bubble" '+(possible?'':'disabled')+' aria-label="'+nom+'"><span class="bi"'+(possible?'':' style="opacity:.62"')+'><img class="bimg" alt="" src="'+discImg({img:images[i]},possible)+'"></span></button></div>';
+      if(possible)node.querySelector('button').onclick=e=>{
+        e.stopPropagation();
+        discTip(node,12,i,nom,done);
+        const b=node.querySelector('.dt-go');
+        if(b){
+          requestAnimationFrame(()=>{
+            if(!b.isConnected)return;
+            const bottom=b.getBoundingClientRect().bottom+94;
+            if(bottom>innerHeight)window.scrollBy(0,bottom-innerHeight);
+          });
+        }
+        if(b)b.onclick=ev=>{ev.stopPropagation();discTipClose();afficher(n);};
+      };
+      path.appendChild(node);
+    });
+    if(complet){
+      const b=document.createElement('button');
+      b.className='nas-livre';
+      b.innerHTML='<img src="'+couverture+'" alt=""><span>L’âne du père d’Omar</span>';
+      b.onclick=()=>afficher(0);
+      path.after(b);
+    }
+    requestAnimationFrame(()=>{
+      if(!path.isConnected||!actif()||h.style.display==='none')return;
+      if(libre<=2)window.scrollTo(0,0);
+      else (complet?h.querySelector('.nas-livre'):path.querySelector('.current')).scrollIntoView({block:'center'});
+    });
+  }
+  window.__alaqNas=Object.freeze({actif,finHalte,disponible,histoireDisponible,couverture,ouvrir:()=>aller(true),fatiha:()=>aller(false),histoire:()=>afficher(0),accueil});
+})();
 
 document.getElementById('blogo').src=LOGO;
 /* fermer le menu des sourates au clic ailleurs */

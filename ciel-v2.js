@@ -17,12 +17,15 @@ function poserLanterne(){
 }
 
 /* ---------- 2. le bandeau : deux lignes, et le parchemin ---------- */
+function dansAnNas(){ return !!(window.__alaqNas && window.__alaqNas.actif()); }
 function nomSourate(){
+  if(dansAnNas()) return 'AN-NĀS';
   try{ var SR=SOURATES[(typeof curSourate!=='undefined'?curSourate:0)]||SOURATES[0];
        return (SR.nom||'Al-Fātiḥa').toUpperCase(); }catch(e){ return 'AL-FĀTIḤA'; }
 }
 function phaseDe(U){ return U.ph || 'LECTURE'; }
 function refaireBandeaux(){
+  if(dansAnNas()) return;
   var B=window._homeBanners; if(!B||!B.length) return;
   var titre='CHAPITRE 1 : SOURATE <span class="uh-nobr">'+nomSourate()+'</span>';      /* le nom ne se coupe jamais au trait d'union (Myriam, 25/11) */
   for(var u=0;u<B.length;u++){
@@ -60,6 +63,14 @@ function rosace(n, etat){
     '</svg><b>'+n+'</b></span>';
 }
 function listeUnites(){
+  if(dansAnNas()){
+    var nombre=0;
+    for(var i=0;i<9;i++) if(S.done['U13-D'+i]) nombre++;
+    var statut=nombre===9?'fait':'ici';
+    return '<div class="sc-sep">LECTURE</div><button class="srow '+statut+'" type="button" data-nas="1">'+
+      rosace(1,statut)+'<span class="sc-x1">Unité 1 · <span class="ar" lang="ar" dir="rtl">ف ش ج خ ق</span></span>'+
+      '<span class="sc-e">'+nombre+' / 9</span></button>';
+  }
   var h='', phasePrec='', u, U, etat, cls, n, faits, k;
   for(u=0;u<UNITS.length;u++){
     U=UNITS[u];
@@ -85,11 +96,13 @@ function listeUnites(){
 function listeChapitres(){
   var h='', k, P, ici;
   for(k=0;k<SOURATE_PLAN.length && k<14;k++){
-    P=SOURATE_PLAN[k]; ici=(typeof P.idx==='number');
-    h+='<button class="srow'+(ici?' ici':' off')+'" type="button" data-c="'+k+'">'+
+    P=SOURATE_PLAN[k];
+    var actif=dansAnNas() ? P.no===114 : P.idx===0;
+    ici=P.idx===0 || (P.no===114 && window.__alaqNas && window.__alaqNas.disponible());
+    h+='<button class="srow'+(ici?' ici':' off')+'" type="button" data-c="'+k+'"'+(ici?'':' disabled aria-disabled="true"')+'>'+
        '<span class="cnum">'+P.no+'</span>'+
        '<span class="sc-x1">'+P.nom+' <span class="ar">'+P.ar+'</span></span>'+
-       '<span class="sc-e">'+(ici?'EN COURS':'À VENIR')+'</span></button>';
+       '<span class="sc-e">'+(actif?'EN COURS':ici?'OUVRIR':P.no===114?'VERROUILLÉE':'À VENIR')+'</span></button>';
   }
   return h;
 }
@@ -113,7 +126,21 @@ function ouvrirFeuille(){
     feuille.addEventListener('click', function(e){
       if(e.target.getAttribute && e.target.getAttribute('data-fermer')){ fermerFeuille(); return; }
       var r=e.target.closest('.srow'); if(!r) return;
-      if(r.getAttribute('data-c')!==null){ niveau='unites'; dessinerFeuille(); return; }
+      if(r.disabled) return;
+      if(r.getAttribute('data-c')!==null){
+        var chapitre=SOURATE_PLAN[+r.dataset.c], nas=window.__alaqNas;
+        if(chapitre.no===114 && nas && nas.disponible()){
+          fermerFeuille(); nas.ouvrir(); return;
+        }
+        if(chapitre.idx!==0) return;
+        if(dansAnNas()){ fermerFeuille(); nas.fatiha(); return; }
+        niveau='unites'; dessinerFeuille(); return;
+      }
+      if(r.dataset.nas){
+        fermerFeuille();
+        if(dansAnNas()) window.scrollTo({top:0,behavior:'smooth'});
+        return;
+      }
       fermerFeuille(); allerAUnite(+r.getAttribute('data-u'));
     });
     document.getElementById('scT').addEventListener('click', function(){
@@ -131,6 +158,7 @@ function allerAUnite(u){
 
 /* ---------- 4. le portail : la fin de la sourate ---------- */
 function poserPortail(){
+  if(dansAnNas()) return;
   var home=document.getElementById('home'); if(!home) return;
   if(document.getElementById('portail')) return;
   var d=document.createElement('div'); d.id='portail';
@@ -146,6 +174,7 @@ function poserPortail(){
   majPortail();
 }
 function ouvrirHalte(){
+  if(dansAnNas() || !document.getElementById('portail')) return;
   /* le film de la naissance (src/film/, un module : atteint À L'APPEL, jamais capturé) ; la porte se rend quand il se ferme.
      (journal : src/film · le film remplace l'écran « La halte ») */
   var p=document.getElementById('portail'), R=window.__alaqRecit;
@@ -156,6 +185,7 @@ function ouvrirHalte(){
 
 /* Le portail reste éteint tant que le parcours de la sourate n'est pas achevé. */
 function majPortail(){
+  if(dansAnNas()) return;
   var d=document.getElementById('portail'); if(!d) return;
   /* chaque unité prête de la Fātiḥa qui a des lettres doit être validée : tout le parcours, pas la seule dernière unité.
      ⚠️ verrouille porte aussi pointer-events:none. (journal : index.html · le portail de la Fātiḥa) */

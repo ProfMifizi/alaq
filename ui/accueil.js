@@ -112,6 +112,7 @@ function focusCurrentDisc(){
 function renderHome(){
   const h=document.getElementById('home');
   h.innerHTML='';
+  if(window.__alaqNas && window.__alaqNas.actif()){window.__alaqNas.accueil(h); return;}
   const SR=SOURATES[(typeof curSourate!=='undefined'?curSourate:0)]||SOURATES[0];
   const vN=(SR.verses?SR.verses.length:7);
   setTimeout(maybeShowHomeTut,300);

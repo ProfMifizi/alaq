@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v418-2026-12-27';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v421-2026-12-27';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -1553,6 +1553,21 @@ self.addEventListener('fetch',e=>{
      index.html sont « l'index » ; une autre navigation hors CORE reçoit index.html mais rien
      n'est écrit. ⛔ Ne jamais réécrire l'ancien cache (index.html neuf + app.css ancien) : on
      n'écrit qu'en cas de trou. (journal : sw.js · la navigation et l'ancien cache réécrit) */
+  /* Les disques sont des documents autonomes, jamais la racine de l'application.
+     Conserver les ressources consultées, sans imposer le modèle oral à la Fātiḥa. */
+  if(url.origin===self.location.origin && url.pathname.startsWith(RACINE_SW+'an-nas/u1/')){
+    e.respondWith((async()=>{
+      const c=await caches.open(CACHE);
+      const hit=await c.match(e.request,{ignoreSearch:true});
+      if(hit)return hit;
+      const r=await fetch(e.request);
+      if(r.ok && r.status===200 && !r.redirected){
+        try{await c.put(e.request,r.clone());}catch(_){}
+      }
+      return r;
+    })());
+    return;
+  }
   const versIndex=url.pathname===RACINE_SW||url.pathname.endsWith('/index.html');
   if(versIndex||(e.request.mode==='navigate'&&!COEUR.has(url.pathname))){
     e.respondWith((async()=>{
