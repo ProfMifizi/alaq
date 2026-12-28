@@ -4239,6 +4239,12 @@ html.clair .dv-box i.dv-used{filter:var(--dv-out) grayscale(1) brightness(.77);o
 
 .nas-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);margin:0;background:#171e2b;color:#fff;overflow:hidden;font:inherit}
 .nas-dialog::backdrop{background:#171e2b}
+/* La leçon peint le fond jusqu'aux bords. Seuls les contrôles évitent les encoches. */
+.nas-dialog.nas-disque,.nas-disque::backdrop{padding:0;background:var(--bg);color:var(--cream)}
+.nas-disque .nas-contenu{scroll-padding:calc(env(safe-area-inset-top,0px) + var(--edge,0px)) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.nas-disque .nas-fermer{background:none;border:0;color:var(--muted);font-size:30px;width:44px;height:44px;padding:0;top:calc(5px + env(safe-area-inset-top,0px) + var(--edge,0px));left:max(calc(5px + env(safe-area-inset-left,0px)),calc(50% - 235px))}
+.nas-disque .sig-sheet{max-height:calc(100% - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain}
+
 .nas-contenu,.nas-contenu iframe{width:100%;height:100%;border:0;display:grid;place-items:center}
 .nas-contenu iframe{display:block;position:absolute;inset:0}
 .nas-contenu{position:relative}
@@ -4313,3 +4319,7 @@ html.clair dialog.nas-invitation.finish.on{color:#2c2013;background:#fffaf0;bord
   #sommCiel .srow[data-c] .ar{display:block}
   #sommCiel .sc-voir{font-size:11px}
 }
+
+.nas-dialog .nas-correction{color:var(--cream);max-width:none;outline:none}
+.nas-dialog .nas-correction .p-foot{position:relative;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--edge,0px))}
+.nas-dialog .nas-fermer[hidden]{display:none}

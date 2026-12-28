@@ -37,7 +37,7 @@
    après une navigation par Tab, c'est le bouton qui a le focus. Capture : avant les exercices (un clic de souris laisse
    le focus sur leur élément, et Entrée le rejouerait). Banc : outils/verifier-entree.mjs */
 (function(){
-  var AVANCE=['CONTINUER','VÉRIFIER','VALIDER','SUIVANT','BADGE SUIVANT','TERMINER','J’AI COMPRIS','CORRIGER MES ERREURS','COMMENCER','C’EST PARTI','C’EST PARTI !'];
+  var AVANCE=['CONTINUER','VÉRIFIER','VALIDER','SUIVANT','BADGE SUIVANT','TERMINER','J’AI COMPRIS','CORRIGER','COMMENCER','C’EST PARTI','C’EST PARTI !'];
   var parTab=false;
   function libelle(b){ return (b.textContent||'').replace(/[→›]/g,'').replace(/'/g,'’').replace(/\s+/g,' ').trim().toLocaleUpperCase('fr-FR'); }
   function devant(b){

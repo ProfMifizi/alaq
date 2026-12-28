@@ -449,6 +449,12 @@ document.documentElement.className=new URLSearchParams(location.search).get('the
 <script>
 // Les transitions attendent aussi les sons dont le chargement est en cours.
 // Une réinitialisation annule la transition, une piste en erreur ne bloque pas la leçon.
+// Une note par manche évaluée, figée au premier passage.
+const ratesNas=new Set()
+function correctionNas(suite){
+ if(parent.__alaqNas?.corriger)parent.__alaqNas.corriger(window,suite)
+ else suite()
+}
 let attenteNas=0
 function annulerSuiteNas(){clearTimeout(attenteNas);attenteNas=0}
 function apresSonNas(lire,suite){
@@ -474,7 +480,8 @@ function signal(action){
  sorti=true
  stop()
  next.disabled=true
- parent.postMessage({type:'alaq-nas',action,disque:5},location.origin)
+ const resultat=action==='fini'?{total:base.filter(x=>!['drag','grid'].includes(x.type)).length,erreurs:ratesNas.size}:undefined
+ parent.postMessage({type:'alaq-nas',action,disque:5,resultat},location.origin)
 }
 addEventListener('keydown',e=>{if(e.key==='Escape')signal('fermer')})
 addEventListener('pagehide',stop)
@@ -501,7 +508,7 @@ function clearHints(){
 function touch(){clearHints();at=Date.now()}
 function feedback(s='',good=false){msg.classList.toggle('good',good);msg.innerHTML=s}
 function mistake(){
- {lost.add(q.n);misses.set(q.id,q);$('#drops').textContent=Math.max(0,7-lost.size)}
+ {ratesNas.add(q.id);lost.add(q.n);misses.set(q.id,q);$('#drops').textContent=Math.max(0,7-lost.size)}
 }
 function action(text,fn,enabled=true){next.textContent=text;next.disabled=!enabled;next.onclick=fn}
 function passed(text='CONTINUER'){
@@ -512,7 +519,7 @@ function advance(){apresSonNas(()=>voice,avancerNas)}
 function avancerNas(){
  visited.add(q.id)
  if(++pos===queue.length){
- if(misses.size){queue=[...misses.values()];misses.clear();pos=0;review=true}
+ if(misses.size){queue=[...misses.values()];misses.clear();pos=0;review=true;return correctionNas(render)}
  else return end()
  }
  render()
@@ -746,9 +753,9 @@ function quiz(){
  if(prompt)prompt.onclick=()=>!active&&play([[q.l,prompt]])
  bs.forEach((b,i)=>b.onclick=()=>{
  if(active)return
- if(sound)play([[opts[i],b]])
+ if(sound)play([[opts[i],b]],()=>{if(!done)next.disabled=false})
  if(done)return
- touch();chosen?.classList.remove('selected');chosen=b;b.classList.add('selected');next.disabled=false
+ touch();chosen?.classList.remove('selected');chosen=b;b.classList.add('selected');next.disabled=sound
  })
  action('VALIDER',()=>{
  stop();touch();chosen.classList.remove('selected');right.classList.add('yes')
@@ -756,7 +763,7 @@ function quiz(){
  mistake();chosen.classList.add('no');feedback('Réponse : '+ar(q.l))
  if(sound){active=true;next.disabled=true;play([[q.l,right]],()=>{active=false;passed()})}else passed()
  },false)
- active=true;play(sound?opts.map((s,i)=>[s,bs[i]]):[[q.l,prompt]],()=>active=false)
+ active=!sound;play(sound?opts.map((s,i)=>[s,bs[i]]):[[q.l,prompt]],()=>active=false)
  guide=late=>{bs[1].classList.toggle('hand',!late);if(late)right.classList.add('hint')}
 }
 function dict(){

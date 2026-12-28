@@ -415,6 +415,12 @@ document.documentElement.className=new URLSearchParams(location.search).get('the
 <section id="work"></section><div id="msg" role="status"></div><button id="next"></button></main><script>
 // Les transitions attendent aussi les sons dont le chargement est en cours.
 // Une réinitialisation annule la transition, une piste en erreur ne bloque pas la leçon.
+// Une note par manche évaluée, figée au premier passage.
+const ratesNas=new Set()
+function correctionNas(suite){
+ if(parent.__alaqNas?.corriger)parent.__alaqNas.corriger(window,suite)
+ else suite()
+}
 let attenteNas=0
 function annulerSuiteNas(){clearTimeout(attenteNas);attenteNas=0}
 function apresSonNas(lire,suite){
@@ -440,7 +446,8 @@ function signal(action){
  sorti=true
  stop()
  next.disabled=true
- parent.postMessage({type:'alaq-nas',action,disque:8},location.origin)
+ const resultat=action==='fini'?{total:course.filter(e=>e!==2).length,erreurs:ratesNas.size}:undefined
+ parent.postMessage({type:'alaq-nas',action,disque:8,resultat},location.origin)
 }
 addEventListener('keydown',e=>{if(e.key==='Escape')signal('fermer')})
 addEventListener('pagehide',stop)
@@ -562,7 +569,7 @@ function fault(){
 function validate(){
  if(next.disabled||done||!ready)return
  if(text===target)return finish(true)
- {miss.add(i);lost.add(n);$('#drops').textContent=Math.max(0,7-lost.size)}
+ {ratesNas.add(i);miss.add(i);lost.add(n);$('#drops').textContent=Math.max(0,7-lost.size)}
  if(++tries===2)return finish(false)
  ;[cur,bad]=fault();paint();clearHints();msg.textContent='Pas encore. Corrige ici.'
 }
@@ -576,7 +583,11 @@ function finish(ok){
 function advance(){apresSonNas(()=>player,avancerNas)}
 function avancerNas(){
  if(!done)return
- if((review||i===14)&&!queue.length){review=true;queue=[...miss];miss.clear()}
+ if((review||i===14)&&!queue.length){
+   if(!miss.size)return end()
+   review=true;queue=[...miss];miss.clear()
+   return correctionNas(()=>{i=queue.shift();render()})
+ }
  i=review?queue.shift():i+1;render()
 }
 function end(){if(visited.size===course.length&&!miss.size)signal('fini')}

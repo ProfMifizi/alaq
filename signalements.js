@@ -49,6 +49,7 @@ function sigOuvrir(){
 function sigFermer(){
   document.getElementById('sigVoile').classList.remove('on');
   document.getElementById('sigSheet').classList.remove('on');
+  document.getElementById('sigSheet').closest('.nas-disque')?.retourSignalement?.();
 }
 function sigChoisir(b){
   document.querySelectorAll('#sigSheet .sig-opt').forEach(o=>o.classList.remove('sel'));
@@ -58,6 +59,8 @@ function sigChoisir(b){
 }
 function sigEcran(){ // où l'élève se trouve — capturé, jamais demandé
   try{
+    const nas=document.querySelector('dialog.nas-disque[open]')?.ecranNas?.();
+    if(nas)return nas;
     const film=window.__alaqRecit&&window.__alaqRecit.ecran&&window.__alaqRecit.ecran(); if(film)return film;   // le film de la naissance (src/film/)
     if(REVIEW)return 'révision · écran '+(qi+1)+(QUEUE[qi]&&QUEUE[qi].type?' · '+QUEUE[qi].type:'');
     const st=QUEUE[qi];

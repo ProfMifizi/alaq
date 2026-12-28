@@ -222,12 +222,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='corrections-30-web-433';
+const BUILD='parite-an-nas-web-436';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-28T00:40';
+const BUILD_DATE='2026-12-28T08:19';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -235,7 +235,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=433;
+const BUILD_NUM=436;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -523,6 +523,7 @@ function returnFromPlayer(){
     fenetre=null;
     if(f.n&&memeCompte(f))window.__alaqReprise?.quitter(114,1,f.n);
     clearInterval(f.suivi);
+    f.retirerOutils?.();
     f.boite.close();
     f.boite.remove();
     document.documentElement.style.overflow=f.defilement;
@@ -553,12 +554,121 @@ function returnFromPlayer(){
     return f;
   }
   function memeCompte(f){return !_autreCompte&&S===f.etat&&f.uid===_proprio()&&disponible();}
+
+  // Comme le film et le lecteur, chaque disque utilise la loupe commune et le
+  // formulaire de signalement existant. Un seul branchement par chargement.
+  function outilsDisque(f,doc){
+    const {boite,page,zone,n}=f, vue=page.contentWindow;
+    const joueur=doc.querySelector('#player,main'), corps=doc.getElementById('p-body')||joueur;
+    const pied=doc.querySelector('#p-foot,#pied,main > #msg');
+    if(!pied||!joueur)return;
+    const style=doc.createElement('style');
+    style.textContent=`
+      body{height:100%;height:100dvh}
+      html{height:100%}
+      html.dark body:has(main){background:radial-gradient(circle at 50% 0%,#3a302b,#2c2624 38%,var(--bg) 75%)}
+      body main{background:transparent;max-height:none;padding:calc(5px + var(--nas-haut)) calc(16px + var(--nas-droite)) calc(15px + var(--nas-bas)) calc(16px + var(--nas-gauche))}
+      main > #pied{margin:0 calc(-16px - var(--nas-droite)) calc(-15px - var(--nas-bas)) calc(-16px - var(--nas-gauche));padding:16px calc(22px + var(--nas-droite)) calc(20px + var(--nas-bas)) calc(22px + var(--nas-gauche))}
+      /* Une lettre déjà géante est un dessin ajusté à sa carte. Agrandir tout
+         le dessin, jamais son texte seul qui déborderait de la fenêtre SVG. */
+      main.loupe-on .glyph text{font-size:300px!important}
+      main.loupe-on .glyph{width:93%;height:93%;max-width:93%;max-height:93%}
+      #player{padding-inline:var(--nas-gauche) var(--nas-droite)}
+      #player .p-top{max-width:480px;width:100%;margin-inline:auto;padding-top:calc(13px + var(--nas-haut))}
+      #player .p-foot{padding-bottom:calc(16px + var(--nas-bas))}
+      .nas-outils{flex:none;display:flex;align-items:center;width:auto;height:44px;margin-inline:-4px -12px}
+      #player .nas-outils{width:100%;max-width:560px;margin:0 auto;padding-left:12px;padding-right:3px}
+      .nas-outils button{display:grid;place-items:center;position:static;width:44px;height:44px;min-width:44px;min-height:44px;background:none;border:0;box-shadow:none;padding:0;cursor:pointer;line-height:1}
+      .nas-outils .p-flag{color:#e36a52;font-size:29px;font-weight:700;margin-left:auto}
+      html.clair .nas-outils .p-flag{color:#b3411f}
+      /* Comme dans Al-Fātiḥa, le drapeau descend dans le bandeau de verdict. */
+      .nas-outils:has(+ :is(#pied,#p-foot):is(.ok,.bad)) .p-flag{position:relative;top:44px;z-index:3}
+      #player #p-foot:is(.ok,.bad) #fb{padding-right:24px}
+      .nas-outils .p-loupe[hidden],.nas-outils .lp-clair,html.clair .nas-outils .lp-sombre{display:none!important}
+      .nas-outils img{display:block;width:28px;height:28px;transition:transform .2s}
+      html.clair .nas-outils .lp-clair{display:block!important}
+      .nas-outils .on img{transform:scale(1.45)}
+      main > #msg:empty{min-height:0;padding:0}
+      main:has(.nas-outils.a-loupe) .glass{display:none}
+      main.loupe-on > section:not(#game){overflow:auto;justify-content:safe center!important}
+      /* Réserver le message, la démo et la reprise avant de dimensionner
+         la feuille. Son repère carré reste identique pour la main et le doigt. */
+      #work:has(#trace){gap:4px;padding-block:4px 8px;overflow:auto;justify-content:safe center}
+      #work #trace{width:auto;height:min(96cqw,48cqh,325px,calc(80% - 70px))}
+      #work #traceMsg{font-size:min(16px,5cqw)}
+      main.loupe-on #work #trace{height:min(99cqw,60cqh,406px,calc(100% - 88px))}
+      main.loupe-on .amGroup:not(.amSolo) .amPiece bdi{font-size:min(10.5vh,17vw,72px)!important}
+      main.loupe-on .amGroup:not(.amSolo) .amRight bdi{top:.14em}
+      main.loupe-on > section > *{flex-shrink:0}
+    `;
+    doc.head.appendChild(style);
+    // Dans WKWebView, env(safe-area-*) peut valoir zéro dans la sous-page.
+    function marges(){
+      const cs=getComputedStyle(zone), racine=doc.documentElement.style;
+      racine.setProperty('--nas-haut',cs.scrollPaddingTop);
+      racine.setProperty('--nas-droite',cs.scrollPaddingRight);
+      racine.setProperty('--nas-bas',cs.scrollPaddingBottom);
+      racine.setProperty('--nas-gauche',cs.scrollPaddingLeft);
+    }
+    marges();
+    window.addEventListener('resize',marges);
+    const rang=doc.createElement('div');
+    rang.className='nas-outils';
+    rang.innerHTML='<button type="button" class="p-flag" aria-label="Signaler un problème">⚑</button>';
+    pied.before(rang);
+    const drapeau=rang.firstChild;
+    const etape=doc.getElementById('step');
+    function ecran(){
+      if(boite.querySelector('.nas-correction'))return 'On corrige tes erreurs';
+      if(n===1)return 'Écran '+(Number(vue.qi||0)+1);
+      return [etape?.dataset.rang,etape?.textContent.trim(),doc.querySelector('h1')?.textContent.trim()].filter(Boolean).join(' · ');
+    }
+    let contexte='',retour;
+    boite.ecranNas=()=>contexte||('An-Nās U1-D'+n+' · '+ecran()).slice(0,120);
+    const loupe=window.__alaqLoupeNas({corps,pied:rang,joueur,ecranCourant:()=>[ecran(),0]});
+    for(const img of rang.querySelectorAll('img'))img.src=new URL(img.getAttribute('src'),document.baseURI).href;
+
+    // Un dialog ouvert par showModal rend le reste de la page inerte.
+    // On y déplace les contrôles réels, puis on les remet à leur place.
+    const feuille=document.getElementById('sigSheet'), voile=document.getElementById('sigVoile'), toast=document.getElementById('toast');
+    const ancre=document.createComment('signalement'), placeToast=document.createComment('toast');
+    const fermer=boite.querySelector('.nas-fermer');
+    toast.before(placeToast);boite.append(toast);
+    boite.retourSignalement=()=>{
+      if(!contexte)return;
+      contexte='';
+      ancre.replaceWith(voile,feuille);
+      zone.inert=!!f.pause;
+      fermer.inert=false;
+      if(f.pause)f.pause.inert=false;
+      (f.pause?.querySelector('.p-flag')||retour)?.focus({preventScroll:true});
+    };
+    drapeau.onclick=vue.__alaqSignaler=()=>{
+      if(f!==fenetre||contexte)return;
+      contexte=boite.ecranNas();
+      retour=boite.querySelector('.nas-correction .p-flag')||drapeau;
+      voile.before(ancre);
+      boite.append(voile,feuille);
+      zone.inert=fermer.inert=true;
+      if(f.pause)f.pause.inert=true;
+      sigOuvrir();
+      feuille.querySelector('.sig-opt').focus({preventScroll:true});
+    };
+    const quitter=boite.oncancel;
+    boite.oncancel=e=>{if(contexte){e.preventDefault();sigFermer();}else quitter(e);};
+    f.retirerOutils=()=>{
+      window.removeEventListener('resize',marges);
+      if(contexte)sigFermer();
+      placeToast.replaceWith(toast);
+      loupe.detruire();
+    };
+  }
   function afficher(n){
     if(!disponible()||(n===0?!histoireDisponible():!actif()||n<1||n>9||n>premier()))return;
     const titre=n?titres[n-1]:'L’âne du père d’Omar';
     const f=cadre(titre);
     f.n=n;
-    if(!n)f.boite.classList.add('nas-recit');
+    f.boite.classList.add(n?'nas-disque':'nas-recit');
     const page=f.page=document.createElement('iframe');
     page.title=titre;
     if([1,4,7,9].includes(n))page.allow='microphone \'self\'';
@@ -573,53 +683,77 @@ function returnFromPlayer(){
         return;
       }
       f.zone.firstChild.remove();
+      if(n)outilsDisque(f,doc);
       if(n&&memeCompte(f))window.__alaqReprise?.ouverte(114,1,n);
       doc.addEventListener('keydown',e=>{if(e.key==='Escape')fermer();});
     };
     f.zone.appendChild(page);
   }
-  function bilan(n,gain){
+  function bilan(){
     const plein=histoireDisponible();
     const f=cadre('Mes pièces');
-
-    const suite=plein?'Écouter l’histoire':n?'Continuer':'Retour au parcours';
-    f.zone.innerHTML='<div class="nas-resultat"><h2>'+(n?(n===9?'Unité 1 validée !':'Leçon terminée !'):'Mes pièces')+'</h2>'+
-      (gain?'<strong>+'+gain+' XP</strong>':'')+pieces()+
-      '<p>'+(plein?'L’âne du père d’Omar':nb()+' / 9 pièces')+'</p><button>'+suite+'</button></div>';
-    f.zone.querySelector('button').onclick=()=>plein?afficher(0):n?afficher(cible):fermer();
+    f.zone.innerHTML='<div class="nas-resultat"><h2>Mes pièces</h2>'+pieces()+
+      '<p>'+(plein?'L’âne du père d’Omar':nb()+' / 9 pièces')+'</p><button>'+(plein?'Écouter l’histoire':'Retour au parcours')+'</button></div>';
+    f.zone.querySelector('button').onclick=()=>plein?afficher(0):fermer();
+  }
+  function corriger(source,reprendre){
+    const f=fenetre;
+    if(!f||!f.n||source!==f.page?.contentWindow||!memeCompte(f)||f.pause)return;
+    const doc=f.page.contentDocument;
+    const etape=f.pause=document.createElement('section');
+    etape.className='player on nas-correction';
+    etape.setAttribute('aria-label','On corrige tes erreurs');
+    // La barre et le pied reprennent les classes du lecteur, sans dupliquer ses identifiants.
+    const barre=document.querySelector('#player .p-top').cloneNode(true);
+    barre.querySelector('.p-close').removeAttribute('onclick');
+    barre.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    barre.querySelector('.p-close').onclick=fermer;
+    barre.querySelector('.pbar i').style.width='100%';
+    barre.querySelector('.hearts span').textContent=doc.querySelector('#drops,#p-hearts').textContent;
+    etape.appendChild(barre);
+    etape.insertAdjacentHTML('beforeend','<div class="p-body p-center">'+window.__alaqLecteur.illustrationCorrection()+'</div>'+
+      '<div class="p-foot"><button type="button" class="p-flag" aria-label="Signaler un problème">⚑</button>'+
+      '<button class="cta" type="button">CORRIGER</button></div>');
+    etape.querySelector('.p-flag').onclick=()=>source.__alaqSignaler();
+    const bouton=etape.querySelector('.cta');
+    bouton.onclick=()=>{
+      if(f!==fenetre||f.pause!==etape||!memeCompte(f))return;
+      bouton.disabled=true;
+      etape.remove();
+      f.pause=null;
+      f.zone.inert=false;
+      f.boite.querySelector('.nas-fermer').hidden=false;
+      reprendre();
+      source.focus();
+    };
+    f.zone.inert=true;
+    f.boite.querySelector('.nas-fermer').hidden=true;
+    f.boite.appendChild(etape);
+    etape.tabIndex=-1;
+    etape.focus({preventScroll:true});
   }
   window.addEventListener('message',e=>{
     const f=fenetre,m=e.data;
     if(!f||!f.page||e.origin!==location.origin||e.source!==f.page.contentWindow||!m||m.type!=='alaq-nas'||m.disque!==f.n)return;
     if(m.action==='fermer'||!memeCompte(f)){fermer();return;}
     const n=f.n;
-    if(!n||m.action!=='fini'||!actif()||n>premier())return;
+    if(!n||m.action!=='fini'||f.pause||!actif()||n>premier())return;
+    const {total,erreurs}=m.resultat||{};
+    if(!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(erreurs)||erreurs<0||erreurs>total)return;
+    const taux=Math.round(100*(total-erreurs)/total);
     fermer();
     const gain=(n===9?20:10)*(acquis(n)?0.5:1);
     S.done[cle(n)]=true;
     S.xp=(S.xp||0)+gain;
     if(typeof compterEtape==='function')compterEtape('lecon');
     validerJour();
+    pendingStreak=feteJourPending; feteJourPending=false;
     bumpConstance('learn');
     save();
     const graines=gagnerGraines(GRAINES.lecon);
     try{SYNC.graines(cle(n),false,false);}catch(_){}
     showTab('home');
-    // Même écran de fin que la Fātiḥa. Les disques autonomes ne transmettent
-    // pas de taux de réussite. Montrer les XP réellement gagnés dans cette case.
-    document.getElementById('fin-title').textContent=n===9?'Unité 1 validée !':'Leçon terminée !';
-    document.getElementById('fin-extra').textContent=nb()+' / 9 pièces';
-    document.getElementById('fin-xp').textContent='+'+gain;
-    document.getElementById('fin-acc').textContent='';
-    fillFinishCases(null,graines);
-    const caseXP=document.querySelector('#fin-cases .c-reus');
-    caseXP.querySelector('.lab').textContent='XP';
-    caseXP.querySelector('.val').textContent='+'+gain;
-    fillFinishConstance();
-    document.getElementById('finish').classList.add('on');
-    confettiBurst();
-    playSfx('fin-lecon');
-    mascotteDanse();
+    window.__alaqLecteur.afficherFinLecon(n===9?'Unité '+toAr(1)+' validée !':'Leçon terminée !',gain,taux,graines);
   });
   function pieces(){return window.LM&&window.LM.piecesNas?window.LM.piecesNas(titres.map((_,i)=>acquis(i+1))):'<span>'+nb()+' / 9</span>';}
   function accueil(h){
@@ -669,7 +803,7 @@ function returnFromPlayer(){
       else (complet?h.querySelector('.nas-livre'):path.querySelector('.current')).scrollIntoView({block:'center'});
     });
   }
-  window.__alaqNas=Object.freeze({actif,finHalte,proposerSuite,disponible,histoireDisponible,couverture,ouvrir:()=>aller(true),fatiha:()=>aller(false),reprendre:n=>{if(Number.isInteger(n)&&n>=1&&n<=9)afficher(n);},histoire:()=>afficher(0),accueil});
+  window.__alaqNas=Object.freeze({actif,corriger,finHalte,proposerSuite,disponible,histoireDisponible,couverture,ouvrir:()=>aller(true),fatiha:()=>aller(false),reprendre:n=>{if(Number.isInteger(n)&&n>=1&&n<=9)afficher(n);},histoire:()=>afficher(0),accueil});
 })();
 
 /* DEBUT REPRISE LEÇON */
