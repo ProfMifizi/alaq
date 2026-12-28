@@ -766,11 +766,12 @@ function reviserDuJour(){
   if(pl&&pl.classList.contains('on'))backTo=null;
 }
 
-function startReview(){
+function startReview(leconAuPuits){
   if(!lecteurPret())return;   // le lecteur est un module : sans lui, #player serait un voile vide (voir lecteurPret)
   const pool=allReviewWords();
   if(!pool.length){ toast('Termine d\u2019abord la leçon « Lire des mots » pour débloquer la révision'); return; }
   const due=reviewSessionWords();
+  if(S.hearts<=0&&window.__alaqPuits?.commencer(pool,due,leconAuPuits))return;
   // session = les mots dus ; s'il n'y en a aucun, entraînement libre sur des mots appris au hasard
   const libre=(due.length===0);
   const bag=shuffle(libre?shuffle(pool).slice(0,REVIEW_CAP):due);

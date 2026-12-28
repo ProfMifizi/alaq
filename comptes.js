@@ -366,6 +366,31 @@ function onbShow(){
   document.getElementById('onbTop').style.visibility=q?'visible':'hidden';
   if(q)document.getElementById('onbFill').style.width=Math.round(ONB.step/6*100)+'%';
   var b=document.querySelector('#onb .obs.on .ob-contenu'); if(b)b.scrollTop=0;
+  // L'application entre directement dans la leçon. La vitrine intégrée
+  // au site conserve son parcours qui transmet les réponses en plein écran.
+  var panneau=document.getElementById('onb'), direct=ONB.step===0&&!window.__alaqVitrine;
+  panneau.classList.toggle('ob-direct',direct);
+  if(onbShow.texte){clearInterval(onbShow.texte);onbShow.texte=0;}
+  var message=document.getElementById('obMessage');
+  if(direct&&message){
+    var texte=message.parentElement.getAttribute('aria-label'), k=0;
+    var mouvement=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    message.textContent=texte;
+    message.classList.remove('obv-curseur');
+    if(mouvement&&!mouvement.matches){
+      message.textContent='';
+      message.classList.add('obv-curseur');
+      onbShow.texte=setInterval(function(){
+        message.textContent=texte.slice(0,++k);
+        if(k>=texte.length||mouvement.matches||!panneau.classList.contains('on')){
+          clearInterval(onbShow.texte);onbShow.texte=0;
+          message.textContent=texte;message.classList.remove('obv-curseur');
+        }
+      },28);
+    }
+    var titre=document.getElementById('obSalut');
+    if(titre&&titre.focus)titre.focus({preventScroll:true});
+  }
 }
 function onbNext(){
   var need={2:'source',3:'intention',4:'niveau',6:'objectif'}[ONB.step]; // écrans-questions : réponse obligatoire
@@ -505,8 +530,10 @@ function obLaterCancel(){ var m=document.getElementById('laterModal'); if(m)m.cl
 function obLaterConfirm(){ compterDiagnosticInscription('diag_plus_tard'); obLaterCancel(); obAccountClose(); }
 function onbLaunchLesson(){
   if(window.__alaqVitrine){ window.__alaqVitrine.lecon(); return; }   // mode vitrine (vitrine.js) : la leçon se joue en plein écran
-  var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
-  S.onb={source:ONB.data.source||'', intention:ONB.data.intention||[], niveau:ONB.data.niveau||'', objectif:ONB.data.objectif||'', ts:Date.now()};
+  if(ONB.step===7){
+    var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
+    S.onb={source:ONB.data.source||'', intention:ONB.data.intention||[], niveau:ONB.data.niveau||'', objectif:ONB.data.objectif||'', ts:Date.now()};
+  }
   S.onboarded=1; S.tutNeuf=1; S.tutHome=0; save();     // le tuto d'accueil au retour de cette 1re leçon (bulles-tutoriels.js)
   if(typeof compterEtape==='function')compterEtape('bienvenue');
   document.getElementById('onb').classList.remove('on');

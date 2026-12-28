@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ALAQ · Vidéo de cours</title>
+  <style>body{margin:0;background:#000}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<script>
+  'use strict';
+  const id=location.hash.slice(1);
+  if(window.parent!==window&&["38e90_2GqrA", "yojEZqrNtng", "IfAzgfYliZo", "KmwhLil23II", "vKp0h2iV8oE", "6BZ3y0JAwo8", "k3WGpQkmcco", "JaalTkFpgnw", "1HMK8UlqKOc", "Z1C4pzPFxic", "rPrI0eEuSJs", "Ke3mkhzl1VM", "-L07oN9OpF4", "_4ipJA6ldak", "6eUlBAxP1m0"].includes(id)){
+    const video=document.createElement('iframe');
+    video.title='Cours ALAQ · YouTube';
+    video.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';
+    video.allowFullscreen=true;
+    video.referrerPolicy='strict-origin-when-cross-origin';
+    video.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&autoplay=1';
+    document.body.appendChild(video);
+  }
+</script>
+</body>
+</html>

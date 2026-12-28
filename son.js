@@ -28,7 +28,7 @@
    jamais une voix enregistrée ni une récitation. */
 let SND=(function(){try{return localStorage.getItem('alaq_snd')!=='off'}catch(e){return true}})();
 function toggleSound(){
-  SND=!SND;try{localStorage.setItem('alaq_snd',SND?'on':'off')}catch(e){}
+  SND=!SND;if(!SND&&typeof window!=='undefined')window.voyageStop?.();try{localStorage.setItem('alaq_snd',SND?'on':'off')}catch(e){}
 }
 
 /* ═══ 2. LA TRANSLITTÉRATION — du son (elle nomme des fichiers), lisible au chargement
@@ -333,6 +333,7 @@ let _curAudio=null,_sndGen=0,_ecranGen=0;
    L'hôte des exercices l'expose (coque.js) : jouerSonPuis ne rappelle pas le `fin` d'un écran mort (journal : son.js · le son qui survivait à CONTINUER). */
 function stopAudio(o){ // un seul son à la fois : coupe le fichier ET le tampon WebAudio, et invalide les replis en attente
   _sndGen++;
+  if(typeof window!=='undefined'){ window.voyageStop?.(); if(o&&o.ecran)window.voyageSilence?.(); }
   try{ if(typeof suivreArret==='function')suivreArret(); }catch(e){}   // et l'illumination du verset s'éteint avec lui
   try{ if(_curSrc){ _curSrc.stop(); _curSrc=null; } }catch(e){}
   try{ if(_sfxEnCours){ _sfxEnCours.pause(); _sfxEnCours=null; } }catch(e){}   // la marque sonore jouée par son lecteur à elle (section 8)
@@ -378,7 +379,7 @@ try{
 /* ⚠️ Un seul lecteur de secours, réutilisé : un new Audio() par appel fuyait et finissait
    par faire refuser les sons (journal : son.js · un seul lecteur de secours). */
 let _secours=null;
-function audioBeni(url){ // un lecteur du pool si béni, le même lecteur de secours sinon (bureau)
+function audioBeni(url,relecture){ // un lecteur du pool si béni, le même lecteur de secours sinon (bureau)
   if(!_POOL.length){
     if(!_secours)_secours=new Audio();
     try{_secours.pause();}catch(e){}
@@ -390,6 +391,12 @@ function audioBeni(url){ // un lecteur du pool si béni, le même lecteur de sec
      WebAudio de playSfx ne passe pas ici : sa superposition au mot est voulue. */
   _POOL.forEach(function(p){try{p.pause();}catch(e){}});
   try{if(_secours)_secours.pause();}catch(e){}
+  // Les trois options ont souvent déjà été lues. Garder la prise chargée
+  // pour la réécoute, même si ce n’était pas la dernière de la série.
+  if(relecture){
+    const lu=_POOL.find(p=>p.ended&&!p.error&&p.readyState>=2&&p.getAttribute('src')===url);
+    if(lu){lu.onended=null;lu.onerror=null;lu.muted=false;return lu;}
+  }
   const a=_POOL[_poolI++%_POOL.length];
   a.onended=null;a.onerror=null;a.muted=false;a.src=url;
   return a;
@@ -433,7 +440,7 @@ function jouerFichier(nom,o){
       // Un lecteur terminé repart à zéro sur play(). Un second seek concurrent peut tronquer la reprise iOS.
       a=precedent;
     }
-    if(!a)a=audioBeni(url);
+    if(!a)a=audioBeni(url,o.relecture&&!!o.el);
     _curAudio=a;
     // Au premier échec avant le départ, réessayer la même prise une seule fois.
     // Les requêtes audio Range peuvent échouer hors ligne malgré le MP3 en cache.
@@ -669,6 +676,10 @@ try{ document.addEventListener('visibilitychange',function(){ if(!document.hidde
 /* iOS suspend un contexte audio resté sans geste : chaque toucher le réveille, pour que la clôture d'une leçon ou d'une révision soit toujours sonore (journal : son.js · le son de fin qui manque parfois, 03/11) */
 try{ document.addEventListener('pointerdown',reveilAudio,{capture:true,passive:true}); }catch(e){}
 function playSfx(name){ // récompense/erreur/clôture : son lecteur <audio> à lui, sinon le tampon WebAudio, sinon le pool, sinon SILENCE
+  if(typeof window!=='undefined'&&window.voyageSon){
+    if(name==='fin-lecon'){ if(!window.voyageBilan?.())window.voyageSon('a3'); return; }
+    if(name==='bonne-reponse'||name==='erreur'){ window.voyageSon(name==='erreur'?'reprendre':'accord'); return; }
+  }
   if(!SND)return; // « Effets sonores » coupe la récompense À L'INSTANT (Myriam 10/08)
   try{
     if(sfxParElement(name))return;
@@ -709,6 +720,7 @@ let comboSerie=0, comboDernier='';
 function comboReset(){ comboSerie=0; }
 function comboBonneReponse(){
   playSfx('bonne-reponse');                       // la signature, toujours
+  if(typeof window!=='undefined'&&window.voyageSon)return; // Diya encourage par son expression.
   if(++comboSerie<COMBO_TOUS)return;
   comboSerie=0;
   // jamais deux fois le même d'affilée : c'est la variété qui empêche la lassitude
@@ -722,7 +734,9 @@ function comboBonneReponse(){
     try{ const a=audioBeni(urlDuSon(nom)); _curAudio=a; const p=a.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){}
   },350);
 }
-function okBeep(kind){ // sons de réussite (WebAudio, aucun fichier nécessaire)
+function okBeep(kind){
+  if(typeof window!=='undefined'&&window.voyageSon)return window.voyageSon('accord');
+   // sons de réussite (WebAudio, aucun fichier nécessaire)
   if(!SND)return;
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return;
@@ -741,6 +755,8 @@ function okBeep(kind){ // sons de réussite (WebAudio, aucun fichier nécessaire
   }catch(e){}
 }
 function errorBeep(){
+  if(typeof window!=='undefined'&&window.voyageSon)return window.voyageSon('reprendre');
+
   if(!SND)return;
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return;
@@ -756,7 +772,9 @@ function errorBeep(){
   }catch(e){}
 }
 let _tocCtx=null;
-function toc(){ // l'erreur : deux frappes du timbre Bayātī, +1,5 puis −1,5 (choix Myriam 07/08) ; l'oscillateur reste en secours
+function toc(){
+  if(typeof window!=='undefined'&&window.voyageSon)return window.voyageSon('reprendre');
+   // l'erreur : deux frappes du timbre Bayātī, +1,5 puis −1,5 (choix Myriam 07/08) ; l'oscillateur reste en secours
   if(!SND)return; // même règle que playSfx : le repli oscillateur doit se taire aussi
   if(_SFXEL['erreur']||_SFXB['erreur']){ playSfx('erreur'); return; }
   try{
@@ -770,7 +788,9 @@ function toc(){ // l'erreur : deux frappes du timbre Bayātī, +1,5 puis −1,5 
     o.connect(g);g.connect(_tocCtx.destination);o.start();o.stop(_tocCtx.currentTime+.17);
   }catch(e){}
 }
-function chime(){ // petit carillon doux (arpège A5·D6·G6) — Web Audio, sans fichier
+function chime(){
+  if(typeof window!=='undefined'&&window.voyageSon)return window.voyageSon('accord');
+   // petit carillon doux (arpège A5·D6·G6) — Web Audio, sans fichier
   if(!SND)return;   // comme tous les générateurs
   try{
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
