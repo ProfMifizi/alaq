@@ -73,7 +73,6 @@ function listeUnites(){
       rosace(1,statut)+'<span class="sc-x1">Unité 1 · <span class="ar" lang="ar" dir="rtl">ف ش ج خ ق</span></span>'+
       '<span class="sc-e">'+nombre+' / 9</span></button>';
   }
-  if(surNas)return ligneNas;
   var h='', phasePrec='', u, U, etat, cls, n, faits, k;
   for(u=0;u<UNITS.length;u++){
     U=UNITS[u];
@@ -94,7 +93,12 @@ function listeUnites(){
            :(U.court?' · <span class="sc-suj">'+arEnveloppe(insecables(U.court),'ar')+'</span>':''))+
        '</span><span class="sc-e">'+etat+'</span></button>';
   }
-  return h;
+  // Le chapitre actuel vient en premier. Depuis An-Nās, ne pas limiter le
+  // choix à l’unique unité publiée. L'autre sourate reste identifiée par son nom.
+  if(!ligneNas)return h;
+  return surNas
+    ? ligneNas+'<h3 class="sc-chap">Sourate Al-Fātiḥa</h3>'+h
+    : h+'<h3 class="sc-chap">Sourate An-Nās</h3>'+ligneNas;
 }
 function prochaineEtape(){
   for(var i=0;i<12;i++){

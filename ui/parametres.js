@@ -225,14 +225,13 @@ function renderProg(){
         var pris=(i===0&&fatihaPct()>=100);
         return '<div class="ecu-cell'+(pris?'':' lk')+'">'+ecussonHTML(SR.ar,58)+'<span>'+escHTML(SR.nom)+'</span></div>';
      }).join('')+'</div>'+
-     (window.voyageSucces ? window.voyageSucces.galerie() :
      '<div class="sgrid">'+
      BADGES.map(function(b,k){var got=!!(S.badges&&S.badges[b[0]]);
        return '<button class="scell'+(got?'':' locked')+'" onclick="showSucces(\''+b[0]+'\')" aria-label="'+b[2].replace(/"/g,'')+'">'+
               '<img src="badges/'+b[0]+'.png" onerror="this.onerror=null;this.src=\'badges/ecusson-vierge.png\'">'+
               (got?'<span class="scell-reflet" style="--d:'+(k%8)*0.15+'s;-webkit-mask-image:url(badges/'+b[0]+'.png);mask-image:url(badges/'+b[0]+'.png)" aria-hidden="true"></span>':'')+
               '</button>';}).join('')+
-     '</div>')+'</div>';
+     '</div></div>';
   /* tout en bas : supprimer son compte (Myriam, 29/11). « Se déconnecter » vit dans le menu Plus. */
   if(SB&&CLOUD.user)h+='<button class="compte-suppr" onclick="supprCompteOuvrir()">Supprimer mon compte</button>';
   // La carte « Ton parcours » (déclaration hissée : appelée plus haut, juste sous l'encadré du rang)
@@ -265,7 +264,6 @@ function showSucces(id){
   var m=document.getElementById('succesModal');
   if(!m){m=document.createElement('div');m.className='finish';m.id='succesModal';document.body.appendChild(m);}
   /* Un badge : son image et son titre. Pas de boîte, pas de corps de texte (règle Myriam 09/08). */
-  if(window.voyageSucces)return window.voyageSucces.fiche(m,b,got,CROIX_SUCCES);
   m.innerHTML=(CROIX_SUCCES)+
     '<div class="succ-big'+(got?' pop':' locked')+'"><img src="badges/'+b[0]+'.png" onerror="this.onerror=null;this.src=\'badges/ecusson-vierge.png\'"></div>'+
     '<h2 style="margin:16px 0 0;font-size:20px">'+b[2]+'</h2>'+
@@ -273,7 +271,7 @@ function showSucces(id){
   m.classList.add('on');
   if(got){try{chime();}catch(e){}}
 }
-function closeSucces(){var m=document.getElementById('succesModal');if(window.voyageSucces)window.voyageSucces.quitterFiche(m);if(m)m.classList.remove('on');}
+function closeSucces(){var m=document.getElementById('succesModal');if(m)m.classList.remove('on');}
 
 /* ═══ L'ONGLET ISLAM et la feuille « Plus » ═══
    Six cases, cinq ouvertes ; le hajj attend son contenu (« bientôt », inerte). En sombre, les cases sont crème (app.css).

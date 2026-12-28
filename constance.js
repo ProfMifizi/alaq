@@ -225,7 +225,6 @@ function badgeSuivant(){
   if(!b){ file.shift(); save(); return; }
   let m=m0;
   if(!m){ m=document.createElement('div'); m.className='finish'; m.id='badgeNeuf'; document.body.appendChild(m); }
-  if(window.voyageSucces && window.voyageSucces.coffre(m,file))return;
   const reste=file.length-1;
   m.innerHTML='<div class="bn-lab">Nouveau badge</div>'+
     '<div class="succ-big bn-img pop"><img src="badges/'+b[0]+'.png" alt=""></div>'+

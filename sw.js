@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v439-2026-12-28';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v442-2026-12-28';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -32,7 +32,7 @@ const CORE=['.','index.html','u8/u8.js','u8/u8.css','app.css','vitrine.js','sque
    à l'exécution : ce que le build ajoute à CORE (le paquet u8) y entre tout seul. */
 const COEUR=new Set(CORE.filter(u=>u!=='.'&&u!=='index.html').map(u=>new URL(u,self.location.href).pathname));
 const RACINE_SW=new URL('.',self.location.href).pathname;   // '/' en prod, '/dist/' ou '/alaq-vercel-static/' en local
-const IMAGES=['images-app-alaq/voyage/voyage.webp','images-app-alaq/voyage/jour.webp','images-app-alaq/voyage/couchant.webp','images-app-alaq/voyage/nuit.webp', // icônes des disques de l'accueil — sans elles les disques sont vides
+const IMAGES=[ // icônes des disques de l'accueil — sans elles les disques sont vides
 /* islam : GÉNÉRÉ par outils/fabriquer-donnees-islam.mjs — début */
 "images-app-alaq/islam/frere-debout.webp?h=b98af1ee",
 "images-app-alaq/islam/frere-takbir.webp?h=dc2a3b35",
@@ -995,7 +995,7 @@ self.addEventListener('install',e=>{
 /* LA MARQUE SONORE (la signature, l'erreur, la clôture de leçon) : au téléphone dès l'installation, dans MEDIA, sans attendre le
    pré-chargement lourd. Elle était jetée à CHAQUE livraison (liste de purge de MEDIA) et ne revenait que par le réseau : la fin de
    leçon sonnait ou non selon la connexion. Hors de CORE (addAll est atomique) ; tout est avalé. (journal : sw.js · la marque sonore, 11/12) */
-const SFX=['audios-app-alaq/voyage/a1.wav','audios-app-alaq/voyage/a2.wav','audios-app-alaq/voyage/a3.wav','audios-app-alaq/voyage/accord.wav','audios-app-alaq/voyage/reprendre.wav','audios-app-alaq/voyage/selection.wav','audios-app-alaq/voyage/choc1.wav','audios-app-alaq/voyage/choc2.wav','audios-app-alaq/voyage/choc3.wav','audios-app-alaq/voyage/prime.wav','audios-app-alaq/voyage/disque.wav','audios-app-alaq/voyage/depot.wav','audios-app-alaq/voyage/collecte.wav','audios-app-alaq/voyage/sec.wav','audios-app-alaq/voyage/eau.wav','audios-app-alaq/voyage/choix.wav','audios-app-alaq/voyage/saut.wav','audios-app-alaq/sfx-bonne-reponse.mp3','audios-app-alaq/sfx-erreur.mp3','audios-app-alaq/sfx-fin-lecon.mp3'];
+const SFX=['audios-app-alaq/sfx-bonne-reponse.mp3','audios-app-alaq/sfx-erreur.mp3','audios-app-alaq/sfx-fin-lecon.mp3'];
 async function garderSfx(){
   try{
     const m=await caches.open(MEDIA);
