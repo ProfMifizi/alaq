@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v443-2026-12-30';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v446-2026-12-30';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -1001,7 +1001,19 @@ async function garderSfx(){
     const m=await caches.open(MEDIA);
     /* une seule fois : la version d'avant le 11/12 a pu garder une ancienne prise sous ce nom (témoin dans MEDIA) */
     if(!(await m.match('temoin-sfx-11dec'))){ await Promise.all(SFX.map(u=>m.delete(u,{ignoreSearch:true}))); await m.put('temoin-sfx-11dec',new Response('1')); }
-    await Promise.all(SFX.map(async u=>{ try{ if(await m.match(u))return; const r=await fetch(u,{cache:'reload'}); if(r&&r.ok)await m.put(u,r); }catch(_){ } }));
+    // Les deux prises de Voyage du 30 décembre sont arrivées sous leurs anciens noms.
+    // Ne remplacer chacune qu'après une réponse complète, sans priver l'élève du son en cas de panne.
+    await Promise.all(SFX.map(async u=>{
+      try{
+        const marque=(u==='audios-app-alaq/voyage/collecte.wav'||u==='audios-app-alaq/voyage/disque.wav')
+          ? 'temoin-sfx-20261230-'+u.split('/').pop() : null;
+        if(await m.match(u)&&(!marque||await m.match(marque)))return;
+        const r=await fetch(u,{cache:'reload'});
+        if(!r||!r.ok||r.status!==200)return;
+        await m.put(u,r);
+        if(marque)await m.put(marque,new Response('1'));
+      }catch(_){}
+    }));
   }catch(_){ }
 }
 /* LA DEUXIÈME CHANCE DU CŒUR (17/11 : deux élèves restées des semaines sur une version d'octobre). addAll est
@@ -1042,6 +1054,7 @@ async function enFile(liste,c,n){
 async function precacheLourd(){
   if(_preFait||_releveAttendue())return; _preFait=true;
   await pecherSupabase();   // deuxième chance si le CDN était injoignable à l'installation
+  if(!_releveAttendue())await garderSfx();   // reprendre une prise manquée à l'installation
   await enFile(IMAGES,await caches.open(IMGCACHE),6); // les images dans LEUR cache versionné
   await enFile(AUDIOS,await caches.open(MEDIA),6);
   if(_releveAttendue())_preFait=false;   // interrompu : si la version neuve échoue, la prochaine demande reprend
