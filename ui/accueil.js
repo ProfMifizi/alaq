@@ -123,10 +123,10 @@ function renderHome(){
   h.insertAdjacentHTML('beforeend',
     '<div class="unit-head" id="unitBanner" data-u="0">'+
       '<div class="uh-main">'+
-        '<button class="uh-top" id="uhTop" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu(1)"></button>'+
+        '<button class="uh-top" id="uhTop" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()"></button>'+
         '<h2><button id="uhTitle" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()"></button></h2>'+
       '</div>'+
-      '<button class="uh-burger" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()" aria-label="Choisir une unité ou une sourate">☰</button>'+
+      '<button class="uh-burger" type="button" aria-haspopup="dialog" aria-controls="sommCiel" onclick="openSurahMenu()" aria-label="Choisir une sourate">☰</button>'+
     '</div>');
   const BANNERS=[]; window._homeBanners=BANNERS;
   UNITS.forEach((U,u)=>{

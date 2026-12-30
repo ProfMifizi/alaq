@@ -1,0 +1,91 @@
+/* Le signe cherché se lit en premier dans la consigne. Dans un verset,
+   seule son encre s'éclaire, pour préserver les liaisons et les voyelles. */
+#player.on #p-body {
+  --or-consigne:#ffc451;
+  --or-lettre:#d68706;
+  --halo-lettre:0 0 .28em #ffbf4799;
+}
+html.clair #player.on #p-body { --or-consigne:#ad6800 }
+#player.on #p-body :is(#chfConsigne .ar,#spot-L),
+#player.u8.on #p-body:has(#vs-box,#suMot) .vg-consigne .ar {
+  color:var(--or-consigne)!important;
+  -webkit-text-fill-color:currentColor!important;
+  text-shadow:var(--halo-lettre);
+  font-family:var(--ar);
+  font-size:1.55em!important;
+  font-weight:600;line-height:.95;vertical-align:-.05em;
+  unicode-bidi:isolate;direction:rtl
+}
+#player.on #p-body #chfVersets .chf-rangee .chf-mot[data-fait="1"],
+#player.u8.on #p-body #vs-box .vrs .vmot.hit {
+  --cle-encre:inherit;--cle-ar:inherit;
+  color:var(--cle-encre)!important;
+  -webkit-text-fill-color:currentColor!important;
+  text-shadow:none!important;background:none!important;
+  box-shadow:none!important;border-color:transparent!important
+}
+#player.on #p-body #chfVersets .chf-mot[data-fait="1"] .mc .hl,
+#player.on #p-body #vs-box .vmot.hit .vart,
+#player.on #p-body #suMot .letb.hit {
+  color:var(--or-lettre)!important;-webkit-text-fill-color:currentColor!important;
+  text-shadow:var(--halo-lettre)!important;background:none!important;box-shadow:none!important
+}
+
+/* À chaque nouvelle consigne, les anciennes trouvailles passent au bleu.
+   La couleur est posée sur l'encre pour conserver les liaisons. */
+#player.on #p-body #verseBox .vl.hit {
+  text-shadow:none!important;color:var(--or-lettre)!important;
+  -webkit-text-fill-color:currentColor!important
+}
+#player.on #p-body #verseBox .vl.hit.deja-trouvee {color:#116e82!important}
+
+/* L'aide s'applique à l'encre uniquement. Le clavier conserve son focus. */
+#player.on #p-body :is(.aide-mot,.vl.pulse,.letb.hlp),
+#player.on #p-body #vs-box .vmot.aide-mot .vart {
+  color:var(--or-lettre)!important;-webkit-text-fill-color:currentColor;
+  background:none!important;box-shadow:none!important;
+  text-shadow:var(--halo-lettre);border-radius:0;
+  animation:lettre-cherchee 1.15s ease-in-out infinite
+}
+@keyframes lettre-cherchee {
+  50% {text-shadow:0 0 .12em #ffd068,0 0 .33em #e78d0b;-webkit-text-fill-color:#ffa812}
+}
+@media (prefers-reduced-motion:reduce) {
+  #player.on #p-body :is(.aide-mot,.vl.pulse,.letb.hlp),
+  #player.on #p-body #vs-box .vmot.aide-mot .vart {animation:none}
+}
+
+/* Garder une vraie séparation entre le jeton et sa première destination
+   même quand le lecteur réduit les marges sur un téléphone court. */
+#player.on #p-body #sigchip.sigchip {
+  flex:none;margin:0 auto!important;
+  width:clamp(72px,min(24vw,14dvh),105px);
+  height:clamp(72px,min(24vw,14dvh),105px);
+  line-height:1;font-size:clamp(42px,min(15vw,9dvh),64px)
+}
+#player.on #p-body #sigchip + #grps {
+  margin-top:clamp(18px,3.8dvh,30px)!important;
+  --or-lettre:#ffc451
+}
+#player.on #p-body #grps .grp:not(.done) .gcib {
+  color:var(--cream)
+}
+#player.on #p-body #grps .grp:not(.done) .gcib.aide-mot{
+  color:var(--or-lettre)!important;-webkit-text-fill-color:currentColor
+}
+#player.on #p-body #grps .grp:not(.done):has(.gcib:is(.vise,.aide-mot)){
+  background:var(--alaq-creux)!important;box-shadow:var(--alaq-ombre-creux)!important;border-color:transparent!important
+}
+
+/* Un même dessin pour l'alphabet libre et la recherche guidée. */
+#player.on #p-body > .tapset.compact .ts-card:not(.seen,.dim) .ar,
+#player.on #p-body > .agrid:not(.agrid-rl) .ag:not(.hit,.miss,.dim) .ag-encre {
+  color:var(--cle-encre);font-family:var(--ar);font-weight:500;
+}
+#player.on #p-body > .agrid:not(.agrid-rl) .ag.dim .ag-encre {color:var(--muted)}
+#player.u8.on #p-body.p-trc #trcBank:has(~ .trc-cols .trc-tete .obj2):has(:not(.gone)) {
+  margin-bottom:clamp(10px,2.1dvh,18px)
+}
+#player.u8.on #p-body.sol-etude #letRow .hl {
+  color:var(--signe-sur-clair,#126083);animation:none
+}

@@ -25,6 +25,14 @@
      un appel tiers de moins (RGPD). Produites par outils/rapatrier-polices.js ; Noto Naskh Arabic et Nunito sous SIL OFL. -->
 <link rel="stylesheet" href="polices/polices.css">
 <link rel="stylesheet" href="app.css">
+
+
+
+
+
+
+
+
 <!-- Le mode vitrine (l’app montrée dans le téléphone de www.alaq.fr) : vitrine.js passe avant tout, y compris le bloc du
      thème, qui lit le stockage de l’appareil. Hors de ce mode, il ne fait rien. -->
 <script src="vitrine.js"></script>
@@ -55,6 +63,7 @@
 </script>
   <script type="module" crossorigin src="./u8/u8.js"></script>
   <link rel="stylesheet" crossorigin href="./u8/u8.css">
+<link rel="stylesheet" href="voyage.css">
 </head>
 <body>
 <!-- ⛔ Scripts CLASSIQUES, ni defer ni module, dans un ORDRE MESURÉ que vite.config.mjs et les bancs gardent. D’abord
@@ -66,6 +75,7 @@
 <script src="trace-lettres.js"></script>
 <script src="donnees.js"></script>
 <script src="generateurs.js"></script>
+<script src="haut-parleur.js"></script>
 <script src="son.js"></script>
 <!-- L’état et le nuage, puis les capteurs d’erreur, le plus tôt possible mais après SUPA_URL.
      (journal : index.html · capteurs d'erreur posés trop tard) -->
@@ -77,6 +87,7 @@
 <script src="ui/accueil.js"></script>
 <script src="ui/navigation.js"></script>
 <script src="ui/parametres.js"></script>
+<script src="oral-integre.js"></script>
 <script src="ui/reviser.js"></script>
 <script src="revision.js"></script>
 <!-- La constance, les comptes, les bulles et tutoriels ; puis coque.js (l’état du joueur, le démarrage), et après lui

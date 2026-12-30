@@ -1,0 +1,1133 @@
+/* ALAQ · Voyage · Exercices du lecteur
+   Ce fichier est inclus après les feuilles historiques. Les modules gardent
+   leurs dimensions, leurs repères de toucher et les couleurs pédagogiques.
+   Les ombres sont peintes hors du bouton, sans modifier la taille qu'il mesure. */
+#player {
+  --voyage-action: #f0a726;
+  --voyage-ombre: #b66c0b;
+}
+#player:where(:not(:has(> .p-d6))) {
+  --voyage-lecteur: 1;
+  --voyage-texte: #f5ebdb;
+  --voyage-doux: #cabbab;
+  --voyage-miel: #ffcb74;
+  --voyage-piste: #594b41;
+  --voyage-ligne: #645449;
+  --voyage-bord: var(--ex-bord-carte,#c3a884);
+  --voyage-lumiere: #fffbef;
+  --voyage-inactif: #423a35;
+  --voyage-bas: #342d29;
+  --voyage-ok: #2c3627;
+  --voyage-ok-texte: #c6eb83;
+  --voyage-ko: #462e27;
+  --voyage-ko-texte: #ffac98;
+  --voyage-son: #b8e4f7;
+  --voyage-son-bord: #6497b0;
+  --voyage-son-texte: #163849;
+  --voyage-relief: 3px;
+  --filet-c: var(--voyage-bord);
+  color: var(--voyage-texte);
+  background: linear-gradient(180deg,#302925,#252120 47%);
+  font-family: var(--ui);
+}
+html.clair #player:where(:not(:has(> .p-d6))) {
+  --voyage-texte: #39291f;
+  --voyage-doux: #705b49;
+  --voyage-miel: #895114;
+  --voyage-piste: #ddccb0;
+  --voyage-ligne: #c7ad88;
+  --voyage-bord: #39240f;
+  --voyage-lumiere: #ffffff19;
+  --voyage-inactif: #ede3d4;
+  --voyage-bas: #d1bfa6;
+  --voyage-ok: #e7f2ce;
+  --voyage-ok-texte: #335218;
+  --voyage-ko: #ffe4d9;
+  --voyage-ko-texte: #8c2f14;
+  --voyage-son: #bce6f6;
+  --voyage-son-bord: #51819b;
+  --cle-fond: #4a321f;
+  --cle-bord: #775735;
+  --cle-encre: #fff3e0;
+  --cle-ar: #ffda92;
+  --cle-icone: #ffda92;
+  --cle-appui: #654624;
+  --cle-sel-fond: #21435a;
+  --cle-sel-encre: #d5f3ff;
+  --cle-sel-bord: #71bbdc;
+  --cle-on-fond: #275976;
+  --cle-on-bord: #82c9ea;
+  --cle-ok-fond: #29421e;
+  --cle-ok-encre: #e1f3b9;
+  --cle-ok-bord: #97c350;
+  --cle-ko-fond: #5a2921;
+  --cle-ko-encre: var(--ex-erreur,#ffdfd4);
+  --cle-ko-bord: #f59078;
+  background: linear-gradient(180deg,#fffdf7,#fbf6eb 47%);
+}
+
+/* Barre. La largeur vient de progress() même au rattrapage. */
+#player:where(:not(:has(> .p-d6))) .p-top .pbar {
+  height: 12px;
+  border-radius: 20px;
+  background: var(--voyage-piste);
+  box-shadow: inset 0 2px 2px #150f0926;
+}
+#player:where(:not(:has(> .p-d6))) #pbar-i {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(#ffcc65,#eca022);
+  transition: width .34s cubic-bezier(.16,.76,.35,1);
+}
+#player:where(:not(:has(> .p-d6))) #pbar-i::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 7px;
+  height: 6px;
+  background: #ffe5a7;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#player:where(:not(:has(> .p-d6))) .p-top .p-close {color: var(--voyage-doux);border-radius: 14px}
+#player:where(:not(:has(> .p-d6))) .p-top .hearts {font-family: var(--ui);font-variant-numeric: tabular-nums}
+#player:where(:not(:has(> .p-d6))) #p-body .q-title {
+  color: var(--voyage-texte);
+  font-family: var(--ui);
+  font-weight: 900;
+  text-wrap: balance;
+}
+#player:where(:not(:has(> .p-d6))) #p-body .q-note {color: var(--voyage-doux)}
+#player:where(:not(:has(> .p-d6))) #p-body .badge-new {color:#35210e;background:#ffca74;letter-spacing:.045em}
+#player:where(:not(:has(> .p-d6))) #p-body .learn .badge-new {color:var(--cle-encre);background:var(--cle-appui)}
+#player:where(:not(:has(> .p-d6))) #p-body .learn {border-radius:21px}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.learn .nm,.m-cell:not(.m-arc),.opt:not(:has(*))) {font-weight:900}
+
+/* Relief de base. Comme dans app.css, la priorité nulle laisse leur place
+   à la lueur d'aide, au déplacement, aux corrections et aux cases sans action. */
+:where(#player:where(:not(:has(> .p-d6)))) :where(.opt:not(.fopt),.fopt .fface,.tile,.htile,.clv-touche,.clv-btn,.ov-t,.wtile,.sttile,.m-cell,.ag,.ts-card,.hz,.acase,.b6,.chipmot,.sigchip,.chk-disque,.fchip,.dm-tile,.da-tile,.asm2-choix,.scb-carte,.scb-cart,.apf-carte,.trc-carte,.qrg-rep,.ext-banque .ext-bloc,.odb-bloc,.scr-candidat,.scr-motile,.tra-prop,.tra-bloc,.cna-tuile,.fa-tuile,.fa-choix-mot,.ga-rep,.ga-bloc.touche,.ga-etq,.ga-lab,.ga-boite,.ga-mot[role=button],.rpi-case,.ae-carte,.chcard,.checrit,.chspk,.qzopt,.scp-choix,.clh-jeton,.asp-jeton,.ov-carte,.tico button,.lvp-row,.learn,.exp-card,.assoc-c,.fcell,.cmp-row,.speak,.scb-tout,.lnc-projectile,.d4-projectile):where(:not(.vide,.off,.pose,.glisse,.ecoute,.locked,.dim,.efface)) {
+  box-shadow: inset 0 1px 0 var(--voyage-lumiere),0 var(--voyage-relief) 0 var(--filet-c);
+}
+:where(#player:where(:not(:has(> .p-d6)))) :where(.clv-touche,.clv-btn,.tile,.htile,.ov-t,.wtile,.chipmot,.sigchip,.ag,.ts-card,.hz,.tra-bloc,.pzm-piece) {
+  --voyage-relief: 2px;
+}
+:where(#player:where(:not(:has(> .p-d6)))) :where(.sel,.choisie,.tenu,.vise,.ok,.juste,.trouve,.hit,.fait,.bad,.faux,.wrong,.miss) {
+  --voyage-relief: 2px;
+}
+:where(#player:where(:not(:has(> .p-d6)))) :where(.opt,.m-cell,.qzopt,.apf-carte,.asm2-choix,.trc-carte,.qrg-rep,.tra-prop,.scr-candidat,.acase,.lvp-row):where(.sel,.choisie,.ok,.bad,.juste,.faux,.hit,.miss) {
+  box-shadow: inset 0 0 0 1.5px var(--filet-c),0 2px 0 var(--filet-c);
+}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.opt:not(.fopt),.fface,.m-cell,.apf-carte,.qzopt,.asm2-choix,.qrg-rep,.chcard,.chspk,.checrit,.lvp-row,.exp-card,.readbox.reveal) {
+  border-radius: 17px;
+}
+#player:where(:not(:has(> .p-d6))) #p-body .opts > .opt:not(.fopt):is(.sel,.ok,.bad,.on) {
+  box-shadow: inset 0 0 0 1.7px var(--filet-c),0 2px 0 var(--filet-c);
+}
+#player:where(:not(:has(> .p-d6))) #p-body .opts > .opt.on:not(.ok,.bad) {
+  box-shadow: inset 0 0 0 1.7px var(--cle-on-bord),0 2px 0 var(--cle-on-bord),0 0 14px var(--cle-on-lueur);
+}
+#player:where(:not(:has(> .p-d6))) #p-body .opts > .opt:not(.fopt):not([disabled]):active {box-shadow:none}
+/* Distinction des deux colonnes du plateau et des choix de sens en français. */
+html:not(.clair) #player:where(:not(:has(> .p-d6))) #p-body :is(.m-cell:not(.m-arc),.opts>.opt:not(.fopt):not(:has(*))):not(.on,.sel,.ok,.bad) {
+  background:#372e29;
+  border-color:#806c5d;
+  --filet-c:#675449;
+  --voyage-lumiere:#ffffff0b;
+  color:#f5ebdb;
+}
+#player:where(:not(:has(> .p-d6))) #p-body .m-cell.m-arc:not(.sel,.bad) {
+  color:var(--cle-ar);background:var(--cle-fond);border-color:var(--cle-bord);
+}
+#player:where(:not(:has(> .p-d6))) #p-body .m-cell.sel {color:var(--cle-sel-encre);background:var(--cle-sel-fond);border-color:var(--cle-sel-bord)}
+#player:where(:not(:has(> .p-d6))) #p-body .m-cell.bad {color:var(--cle-ko-encre);background:var(--cle-ko-fond);border-color:var(--cle-ko-bord)}
+#player:where(:not(:has(> .p-d6))) #p-body .m-row {background:var(--voyage-ok);border-radius:14px}
+#player:where(:not(:has(> .p-d6))) #p-body .m-row :is(.m-fr,.m-link,.m-ar) {color:var(--voyage-ok-texte)}
+#player:where(:not(:has(> .p-d6))).on #p-body :is(.trace,.readbox.reveal,.chf-rangee,.u8mushaf .vrs,.fa-carte,.d9-sens,.d9-bascule,.clv-indice,.sigd) {
+  box-shadow:inset 0 1px 0 var(--voyage-lumiere),0 3px 0 var(--filet-c);
+}
+#player:where(:not(:has(> .p-d6))).on #p-body .trace {box-shadow:0 3px 0 var(--filet-c),inset 0 0 0 6px #b9925621}
+
+/* Écoute. Les barres de son, le guide et les repères tactiles restent ceux
+   de chaque exercice. Leur bouton suit la lecture en cours, y compris en dictée. */
+#player:where(:not(:has(> .p-d6))) #p-body :is(.spkbtn,.bigspeak,.dtm-spk,.vspk,.lnc-spk[role=button],.ov-spk,.speak,.lm-spk,:where(.terminaisons,.scb-relier,.scb-corr) .scb-spk-zone):not([disabled]) {
+  background:var(--voyage-son);
+  color:var(--voyage-son-texte);
+  border-color:var(--voyage-son-bord);
+  border-radius:16px;
+  box-shadow:0 3px 0 var(--voyage-son-bord);
+}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.spkbtn,.bigspeak,.dtm-spk,.vspk,.lnc-spk[role=button],.ov-spk,.speak,.lm-spk,:where(.terminaisons,.scb-relier,.scb-corr) .scb-spk-zone):not([disabled]) .spk {color:inherit}
+#player:where(:not(:has(> .p-d6))) #p-body .spkbtn svg {box-sizing:border-box;padding:clamp(8px,2.7vw,12px)}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.spkbtn,.bigspeak,.dtm-spk,.vspk,.lnc-spk[role=button],.ov-spk,.speak,.lm-spk,:where(.terminaisons,.scb-relier,.scb-corr) .scb-spk-zone):has(.spk.on) {
+  background:#275976;color:#d4f4ff;box-shadow:0 3px 0 #18394a,0 0 0 4px #68bff22a
+}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.spkbtn,.bigspeak,.dtm-spk,.vspk,.lnc-spk[role=button],.ov-spk,.speak,.lm-spk,:where(.terminaisons,.scb-relier,.scb-corr) .scb-spk-zone):active {box-shadow:none}
+#player:where(:not(:has(> .p-d6))) #p-body .mic-btn:not(.listening):not([disabled]) {
+  color:#35210e;background:var(--voyage-action);border-radius:16px;box-shadow:0 4px 0 var(--voyage-ombre)
+}
+
+#player:where(:not(:has(> .p-d6))) #p-body .asm2-tete {column-gap:18px}
+#player:where(:not(:has(> .p-d6))) #p-body .asm2-tete>.spk {
+  color:var(--voyage-son-texte);background:var(--voyage-son);
+  border-radius:9px;box-shadow:0 0 0 3px var(--voyage-son),0 3px 0 3px var(--voyage-son-bord);
+}
+#player:where(:not(:has(> .p-d6))) #p-body .asm2-tete>.spk.on {
+  color:#d4f4ff;background:#275976;
+  box-shadow:0 0 0 3px #275976,0 3px 0 3px #18394a;
+}
+
+/* Quand la question est le seul énoncé, centrer les choix, sans changer
+   la mesure des cartes. Les marges automatiques disparaissent si nécessaire. */
+@media (min-height:665px) {
+  #player:where(:not(:has(> .p-d6))):not(.loupe-on) #p-body:not(.p-center,.p-examfr):has(> .q-title + .opts.grid3:last-child) {
+    display:flex;flex-direction:column;
+  }
+  #player:where(:not(:has(> .p-d6))):not(.loupe-on) #p-body:not(.p-center,.p-examfr) > .q-title + .opts.grid3:last-child {
+    margin-block:auto;flex:none;
+  }
+}
+
+/* Mots mobiles et clavier. Aucune modification du flux, du zoom ou des gestes. */
+#player:where(:not(:has(> .p-d6))) #p-body:is(.p-ov,.p-ext.ext-boites) {
+  --ob-fond:var(--cle-fond);--ob-encre:var(--cle-encre);--ob-bord:var(--cle-bord);
+  --ob-refus-fond:var(--cle-ko-fond);--ob-refus-bord:var(--cle-ko-bord);--ob-refus-encre:var(--cle-ko-encre);
+  --ob-juste-fond:var(--cle-ok-fond);--ob-juste-bord:var(--cle-ok-bord);--ob-juste-encre:var(--cle-ok-encre);
+}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.ov-carte,.ov-t,.wtile,.sttile,.ext-bloc,.tra-bloc,.odb-bloc):not(.pose,.glisse,.fixe) {border-radius:14px}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.clv-touche,.clv-btn):not([disabled]):not(:active) {
+  box-shadow: inset 0 1px 0 var(--voyage-lumiere),0 2px 0 var(--voyage-bord);
+}
+#player:where(:not(:has(> .p-d6))) #p-body :is(.dtm-pm.en,.dtm-pm.fait) {background:var(--voyage-miel)}
+#player:where(:not(:has(> .p-d6))) #p-body .clv-saisie {border-color:var(--voyage-ligne);border-radius:16px}
+#player:where(:not(:has(> .p-d6))) #p-body .dtm-mot.en {background:#ffe5a3;color:#38250b;box-shadow:inset 0 0 0 1.5px #9a5a0b}
+
+/* Le pied reste géré par le lecteur, y compris le signalement, la loupe,
+   l'explication et les cas compacts sur les petits écrans. */
+#player:where(:not(:has(> .p-d6))) #p-foot {border-top-color:transparent}
+#player:where(:not(:has(> .p-d6))) #p-foot.ok {background:var(--voyage-ok);color:var(--voyage-ok-texte);border-radius:18px 18px 0 0}
+#player:where(:not(:has(> .p-d6))) #p-foot.bad {background:var(--voyage-ko);color:var(--voyage-ko-texte);border-radius:18px 18px 0 0}
+#player:where(:not(:has(> .p-d6))) #p-foot .fb.ok {color:var(--voyage-ok-texte)}
+#player:where(:not(:has(> .p-d6))) #p-foot .fb.bad {color:var(--voyage-ko-texte)}
+#player:where(:not(:has(> .p-d6))) #p-foot .why {border-radius:12px}
+#player:where(:not(:has(> .p-d6))) #cta {
+  --bouton-ombre:var(--voyage-ombre);
+  color:#35210e;background:var(--voyage-action);
+  border-radius:16px;
+  box-shadow:0 5px 0 var(--bouton-ombre);
+  font-family:var(--ui);font-size:18px;font-weight:900;
+  letter-spacing:.55px;
+  line-height:1.45;
+}
+/* Hauteur V13. Prendre les quatre pixels sur la marge haute du pied,
+   pour conserver la même place dans le corps et sous les actions. */
+@media (min-height:740px) {
+  #player:where(:not(:has(> .p-d6))) #p-foot {padding-inline:clamp(16px,5vw,22px);padding-top:12px}
+  #player:where(:not(:has(> .p-d6))) #cta {min-height:54px}
+}
+/* Sur les écrans régis par le barème de lecture, la taille du mot
+   de l’exercice illustré suit les paliers autorisés pour l’arabe. */
+#player #p-body.asm2-images[data-echelle="u10"] .asm2-texte {font-size:34px}
+@media (min-width:330px){#player #p-body.asm2-images[data-echelle="u10"] .asm2-texte {font-size:36px}}
+@media (min-width:355px){#player #p-body.asm2-images[data-echelle="u10"] .asm2-texte {font-size:40px}}
+@media (min-width:380px){#player #p-body.asm2-images[data-echelle="u10"] .asm2-texte {font-size:42px}}
+@media (min-width:400px){#player #p-body.asm2-images[data-echelle="u10"] .asm2-texte {font-size:44px}}
+#player:where(:not(:has(> .p-d6))) #cta.ok {--bouton-ombre:#6a8a2a;color:#24300f;background:#a5c954}
+#player:where(:not(:has(> .p-d6))) #cta.bad {--bouton-ombre:#b5412c;color:#431b10;background:#ff9177}
+#player:where(:not(:has(> .p-d6))) #cta:disabled {--bouton-ombre:var(--voyage-bas);color:var(--voyage-doux);background:var(--voyage-inactif)}
+#player:where(:not(:has(> .p-d6))) #cta:enabled:active {box-shadow:0 2px 0 var(--bouton-ombre)}
+#player:where(:not(:has(> .p-d6))) :is(.p-close,#cta):focus-visible {outline:3px solid var(--voyage-miel);outline-offset:3px}
+@media (max-height:640px) {
+  #player:where(:not(:has(> .p-d6))) #cta {font-size:16px}
+  #player:where(:not(:has(> .p-d6))) {--voyage-relief:2px}
+}
+@media (prefers-reduced-motion: reduce) {
+  #player:where(:not(:has(> .p-d6))) #pbar-i {transition:none}
+}
+/* Références de Voyage V13, exercices.css et scenes.css.
+   Cibler le rôle de chaque carte et conserver la mesure faite par le lecteur. */
+html:not(.clair) #player #p-body :is(.opts>.opt:not(.fopt),.qrg-rep,.asm2-choix,.trc-carte,.qzopt,.tra-prop:not([lang=ar])):not(.on,.ok,.bad,.sel,.faux,.oui,.non,.juste,.hit,.miss,.choisie,.bon):not(.vf-oui,.vf-non):not(:has(.ar,.spk,.asm2-vf,.vf-oui,.vf-non,[lang=ar],.sg,.r-ind,.r-pr,.r-conj,.r-nat,.r-mnt,small)) {
+ background:#372e29;border-color:#63534b;color:var(--ex-encre-claire,#f2e9da);box-shadow:0 3px #63534b;
+}
+html:not(.clair) #player #p-body :is(.opts>.opt:not(.fopt),.qrg-rep,.asm2-choix,.qzopt,.tra-prop,.trc-carte):is(.sel,.choisie):not(.ok,.bad,.juste,.faux){
+ background:#21435a;color:#cfefff;border-color:#75badb;box-shadow:0 2px #75badb;
+}
+html:not(.clair) #player #p-body .opt.sel:not(.ok,.bad) .ar{color:inherit}
+html:not(.clair) #player #p-body :is(.opts>.opt:not(.fopt),.qrg-rep,.asm2-choix,.qzopt,.tra-prop,.trc-carte):is(.ok,.juste,.hit,.bon){
+ background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px var(--ex-bord-succes,#99bf51);
+}
+html:not(.clair) #player #p-body :is(.opts>.opt:not(.fopt),.qrg-rep,.asm2-choix,.qzopt,.tra-prop,.trc-carte):is(.bad,.faux,.miss){
+ background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067);
+}
+#player #p-body #matchBox {margin-bottom:5px}
+#player #p-body .m-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3.55vw,18px)}
+#player #p-body .m-col{display:contents}
+#player #p-body .m-col:first-child .m-cell{grid-column:1}
+#player #p-body .m-col:last-child .m-cell{grid-column:2}
+#player #p-body .m-cols .m-cell{position:relative;grid-row:var(--ligne);min-width:0;min-height:clamp(48px,min(var(--part,10vh),23vw),103px);padding:4px 7px;line-height:1.16;border-radius:17px;font-size:clamp(14px,4.2vw,18px);font-weight:900;overflow-wrap:anywhere}
+#player #p-body .m-cols .m-cell.m-arc{font-family:var(--ar);font-size:clamp(24px,8.5vw,39px);line-height:1.42;font-weight:700}
+html:not(.clair) #player.on #p-body #matchBox :is(.m-cell,.apf-carte):not(.sel,.faite,.bad,.faux,.trouve){
+ background:var(--ex-encre-claire,#f2e9da);color:#392411;border-color:var(--ex-bord-carte,#c3a884);box-shadow:0 3px var(--ex-bord-carte,#c3a884)
+}
+html:not(.clair) #player.on #p-body #matchBox :is(.m-cell:not(.m-arc),.apf-carte.fr):not(.sel,.faite,.bad,.faux,.trouve){
+ background:var(--ex-carte-sombre,#392f2a);color:var(--ex-encre-claire,#f2e9da);border-color:#625143;box-shadow:0 3px #625143
+}
+#player.on #p-body #matchBox :is(.m-cell,.apf-carte).sel{background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border-color:var(--ex-bord-ecoute,#70b3d2);box-shadow:0 2px var(--ex-bord-ecoute,#70b3d2);transform:translateY(2px)}
+#player.on #p-body #matchBox :is(.m-cell,.apf-carte):is(.bad,.faux){background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067)}
+#player.on #p-body #matchBox .m-cell.trouve{opacity:1;background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px var(--ex-bord-succes,#99bf51);cursor:default}
+#player.on #p-body #matchBox .m-cell.trouve:before{content:'';position:absolute;right:9px;top:7px;width:9px;height:5px;border:solid #34551e;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+@media(prefers-reduced-motion:no-preference){
+ #player.on #p-body #matchBox .m-cell.trouve{animation:vgPaire .36s ease-out}
+ @keyframes vgPaire{45%{transform:scale(.95)}}
+}
+/* Le puits a sa propre palette, y compris les fonds de correction. */
+html:not(.clair) #noHearts.vp-actif .vp-choix button{background:#3a312c;color:var(--ex-encre-claire,#f2e9da);border-color:#685446;box-shadow:0 3px #685446;border-radius:19px;opacity:1}
+html:not(.clair) #noHearts.vp-actif .vp-choix button.vp-juste{background:#24404d;color:#bfeeff;border-color:#83cfe9;box-shadow:0 3px #83cfe9}
+html:not(.clair) #noHearts.vp-actif .vp-choix button.vp-essaye{background:#3e2e28;color:#ffb5a4;border-color:#915348;box-shadow:0 3px #915348}
+#noHearts.vp-actif .vp-suite:enabled{background:#89daf2;color:#123445;box-shadow:0 5px #40849b}
+html:not(.clair) #noHearts.vp-actif .vp-suite:disabled{background:#423a35;color:#c2b5a7;box-shadow:0 5px #352d28}
+.m-suivi{font:900 15px/1.3 Nunito,sans-serif;margin:20px auto 0;text-align:center;color:var(--voyage-doux)}
+/* La grille tient sa place. L'annonce de fin est réservée au lecteur d’écran. */
+.m-suivi.complet>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#player.on #p-body #matchBox:has(.m-suivi.complet) .m-cell.trouve{animation-name:none;opacity:1}
+.m-detail{display:block;color:var(--voyage-doux);font:800 clamp(12px,3.55vw,16px)/1.35 Nunito,sans-serif;margin-top:6px}
+#player #p-body #matchBox .m-cell{display:flex;align-items:center;justify-content:center;gap:6px}
+#matchBox .m-cell img{width:clamp(23px,10vw,50px);height:clamp(23px,10vw,50px);object-fit:contain;flex-shrink:0}
+#matchBox .m-son{color:#8e5724;position:absolute;left:6%;width:11%;line-height:0}
+#matchBox .m-cell.m-arc{padding-inline:16% 7%}
+#player.on #p-body #matchBox .m-cell.trouve{opacity:.68}
+#noHearts .vp-amie{display:block;position:relative;width:100%;aspect-ratio:1}
+#noHearts .vp-entete{grid-template-columns:22% 1fr 44px}
+#noHearts .vp-choix i img{width:100%;height:42px;object-fit:contain}
+#noHearts .vp-feedback:is(.vp-valide,.vp-revoir){display:grid;place-items:center;width:100%;padding:5px;border-radius:16px;background:#2c3627;color:#c6eb83}
+#noHearts .vp-feedback.vp-revoir{background:#462e27;color:#ffb5a4}
+/* Conserver chaque paire au même emplacement si elle n'a ni badge ni tableau pédagogique. */
+html:not(.clair) #player #p-body.p-apf.apf-francais .apf-carte.fr:not(.sel,.faux,.faite){background:var(--ex-carte-sombre,#392f2a);color:var(--ex-encre-claire,#f2e9da);border-color:#625143;box-shadow:0 3px #625143}
+#player #p-body.p-apf.apf-francais .apf-carte.sel{background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border-color:var(--ex-bord-ecoute,#70b3d2);box-shadow:0 2px var(--ex-bord-ecoute,#70b3d2)}
+#player #p-body.p-apf.apf-francais .apf-carte.faux{background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067)}
+#player #p-body.p-apf.apf-francais:not(.apf-empile):not(:has(.apf-paire .badge)) .apf-carte.faite{display:flex;align-items:center;justify-content:center;background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px var(--ex-bord-succes,#99bf51);opacity:.68;cursor:default}
+#player #p-body.p-apf.apf-francais:not(.apf-empile) .apf-faites:not(:has(.badge)){display:none}
+#player.on #p-body .m-cols .m-cell{border-width:2px;min-height:clamp(48px,min(var(--part,10vh),26vw),110px)}
+#player.on #p-body .m-cols{row-gap:clamp(10px,2.4vh,23px)}
+#player.on #p-body #matchBox{flex:auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}
+#player.on #p-body .m-suivi{margin:0 auto}
+#player.on #p-body #matchBox .m-cell .m-son{pointer-events:none}
+#player.on #p-body #matchBox .m-cell :is(img,svg){pointer-events:none}
+@media(min-height:760px){#player.on #p-body #matchBox .m-cell img{width:clamp(36px,12vw,52px);height:clamp(36px,12vw,52px)}}
+/* Garde les mots proposés visibles dès l'ouverture. La hauteur de la ligne
+   se règle sur les mots déposés, sans déplacer l'aide du verset. */
+#player.on #p-body.p-ext{gap:6px;padding-top:1px}
+#player.on #p-body.p-ext .q-title.vg-consigne{margin-block:0 3px}
+#player.on #p-body.p-ext .ext-b #extZone{min-height:clamp(50px,6.2vh,72px);padding-block:6px 9px}
+#player.on #p-body.p-ext .ext-b{gap:9px}
+/* Réserver la hauteur du verset même après validation. */
+#player.on #p-body.p-ext:has(.ext-b.gele)>:is(.q-title,.ext-tete,.ext-ligne,.ext-b){flex-shrink:0}
+#player.on #p-body.p-ext .ext-b #extZone button.ext-bloc.pose{min-width:44px;min-height:44px}
+/* V13, quatre rangs de 103 px à 390 × 844. Les autres tirages gardent leur contenu. */
+#player.on #p-body:has(>#matchBox){display:flex;flex-direction:column}
+#player.on #p-body #matchBox .m-cols{row-gap:clamp(10px,2.01vh,17px)}
+#player.on #p-body #matchBox .m-cell{min-height:clamp(48px,min(var(--part,10vh),28vw),103px);overflow:hidden}
+#player.on #p-body #matchBox .m-cell:not(.m-arc):has(img){justify-content:flex-start;gap:clamp(6px,2.6vw,11px);padding-inline:3%;font-size:clamp(13px,4.2vw,17px)}
+#player.on #p-body #matchBox .m-cell img[src$="/qalam.png"]{transform:rotate(31deg) scale(1.12)}
+#player.on #p-body #matchBox .m-cell.m-arc{padding-left:17%;padding-right:7%}
+#player.on #p-body .m-suivi{font-size:clamp(13px,4vw,16px);min-height:2em;display:grid;place-items:center}
+#player.on #p-body .m-suivi.a-revoir{color:#ffac98}
+html.clair #player.on #p-body .m-suivi.a-revoir{color:#8e3219}
+@media(prefers-reduced-motion:no-preference){
+ #player.on #p-body #matchBox .m-cell.trouve{animation:vgPaire .37s ease-out,vgApaise .9s both}
+ #player.on #p-body #matchBox .m-cell.trouve:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,#fff8,transparent 70%);animation:vgReflet .55s both;pointer-events:none}
+ @keyframes vgPaire{0%,100%{transform:none}30%{transform:scale(.93)}70%{transform:scale(1)}}
+ @keyframes vgApaise{0%,58%{opacity:1}100%{opacity:.54}}
+ @keyframes vgReflet{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+}
+/* Choix sémantiques des deux lecteurs : le mot arabe garde le fond papier. */
+html:not(.clair) #player.on #p-body.p-asm2 .asm2-choix:not(.vf-non,.vf-oui,.choisie,.sel,.ok,.bad,.faux,.juste,.hit,.miss,.oui,.non,.bon):not(:has(.asm2-mot,.asm2-vf,.ar,[lang=ar],.sg,.r-ind,.r-pr,.r-conj,.r-nat,.r-mnt,small)){background:#372e29;color:var(--ex-encre-claire,#f2e9da);border-color:#63534b;box-shadow:0 3px #63534b}
+html:not(.clair) #player.on #p-body.p-asm2 .asm2-choix:has(.asm2-mot):not(.choisie,.sel,.ok,.bad,.faux){background:var(--ex-carte,#f9edd8);color:var(--ex-encre,#35220d);border-color:var(--ex-bord-carte,#c3a884);box-shadow:0 3px var(--ex-bord-carte,#c3a884)}
+#player.on #p-body.p-asm2 .asm2-choix .asm2-mot{color:inherit}
+html:not(.clair) #player.on #p-body .asm2-choix.choisie:not(.ok,.bad){
+ --cle-sel-fond:#21435a;--cle-sel-encre:#cfefff;--cle-sel-bord:#75badb;
+ background:#21435a!important;color:#cfefff!important;border-color:#75badb!important;box-shadow:0 2px #75badb
+}
+#player.on #p-body .asm2-choix.ok:not(.bad){
+ --cle-sel-encre:var(--ex-encre-succes,#223a17);background:var(--ex-succes,#d2e8a4)!important;color:var(--ex-encre-succes,#223a17)!important;border-color:var(--ex-bord-succes,#99bf51)!important;box-shadow:0 3px var(--ex-bord-succes,#99bf51)
+}
+#player.on #p-body .asm2-choix.bad{
+ --cle-sel-encre:var(--ex-encre-erreur,#9e321b);background:var(--ex-erreur,#ffdfd4)!important;color:var(--ex-encre-erreur,#9e321b)!important;border-color:var(--ex-bord-erreur,#eb8067)!important;box-shadow:0 3px var(--ex-bord-erreur,#eb8067)
+}
+#player #p-body.p-apf.apf-francais .apf-carte.faite{position:relative;pointer-events:none}
+#player #p-body.p-apf.apf-francais .apf-carte.faite:before{content:'';position:absolute;right:9px;top:7px;width:9px;height:5px;border:solid #34551e;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+/* Le rail reste extensible et les liens pédagogiques restent visibles. */
+html:not(.clair) #player.on #p-body.p-ext .ext-ligne .ext-mot:not(.lien,.ouvert){color:#fff3dc}
+html:not(.clair) #player.on #p-body.p-ext #extBanque .ext-bloc:not(.lien,.pose,.fixe,.glisse){
+ background:#45382f;color:var(--ex-encre-claire,#f2e9da);border:1.5px solid #796250;border-radius:13px;box-shadow:0 3px #796250
+}
+#player.on #p-body.p-ext #extZone{gap:7px;justify-content:flex-start;align-items:center;padding:11px 1px 14px;min-height:clamp(66px,13vh,124px);border-inline:0;border-block:1px solid #796250;border-radius:0;background:none}
+#player.on #p-body.p-ext #extZone.faux{border-block-color:var(--ex-bord-erreur,#eb8067)}
+#player.on #p-body.p-ext #extZone .ext-bloc.pose:not(.lien,.fixe,.glisse){background:#ffe4ae;color:#3f2a0a;padding:5px 7px;min-height:40px;border-radius:12px;box-shadow:0 3px #edba67}
+#player.on #p-body.p-ext #extZone .ext-bloc.pose.lien{color:var(--info,#78d0ff)}
+@media(max-height:700px){#player.on #p-body.p-ext #extZone{min-height:56px;padding-block:6px 9px}}
+/* Le mode transformation garde son tableau explicatif et ses marques de grammaire. */
+#player.on #p-body.p-apf:not(.apf-francais) .apf-carte.sel{background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border-color:var(--ex-bord-ecoute,#70b3d2);box-shadow:0 2px var(--ex-bord-ecoute,#70b3d2)}
+#player.on #p-body.p-apf:not(.apf-francais) .apf-carte.faux{background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067)}
+#player.on #p-body.p-ext #extZone{background:transparent!important;border-inline:none!important;border-block:1px solid #796250!important}
+#player.on #p-body.p-ext #extZone.faux{border-block-color:var(--ex-bord-erreur,#eb8067)!important}
+/* Le puits, V13. Le défilement reste disponible pour la loupe et les longs libellés. */
+#noHearts .vp-barre{
+ display:flex;align-items:center;gap:12px;width:100%;padding-left:5px;
+ color:var(--vp-bleu);font:900 clamp(14px,4.4cqw,18px)/1.15 Nunito,sans-serif;
+}
+#noHearts .vp-barre strong{margin-right:auto;font-weight:900}
+#noHearts .vp-barre span{display:flex;align-items:center;gap:4px;color:var(--muted)}
+#noHearts .vp-barre img{height:20px;filter:grayscale(1);opacity:.5}
+#noHearts .vp-barre .vp-abandon{width:44px;height:44px;font-size:20px;color:var(--cream)}
+#noHearts.vp-actif .vp-exercice{
+ box-sizing:border-box;width:calc(100% + 28px);padding:12px 14px 0;gap:6px;
+}
+#noHearts .vp-entete{grid-template-columns:22% minmax(0,1fr);gap:clamp(11px,4cqw,16px)}
+#noHearts .vp-entete h2{font-size:clamp(20px,7cqw,27px);line-height:1.15}
+#noHearts .vp-entete p{font-size:clamp(14px,4.2cqw,17px);font-weight:800;line-height:1.35}
+#noHearts .vp-entete p strong{color:var(--vp-bleu);font-weight:900}
+#noHearts .vp-entete .vp-amie{display:grid;place-items:center;max-width:80px;pointer-events:none}
+#noHearts .vp-amie>:is(img,.diya){grid-area:1/1}
+#noHearts .vp-amie>img{width:94%;height:auto;object-fit:contain}
+#noHearts .vp-amie:not(.vp-reaction)>.diya,#noHearts .vp-amie.vp-reaction>img{visibility:hidden}
+#noHearts .vp-amie .diya{width:94%;height:94%;pointer-events:none}
+#noHearts .vp-amie .diya>svg{overflow:visible;pointer-events:none}
+#noHearts .vp-seuil{gap:min(3.3cqw,14px);align-items:center}
+#noHearts .vp-seuil span{position:relative;width:min(10.3cqw,7.4cqh,42px)}
+#noHearts .vp-seuil span+span:before{
+ content:"";position:absolute;top:calc(50% - 1px);right:calc(100% + 2px);height:2px;
+ width:min(3.3cqw,14px);background:var(--line)
+}
+#noHearts .vp-seuil .vp-courant{box-shadow:0 0 0 5px #8dd3ec16}
+#noHearts .vp-ecoute{min-height:48px}
+#noHearts .vp-ecoute .vp-ar{font-weight:700;font-size:clamp(40px,min(18cqw,11cqh),72px);line-height:1.42}
+#noHearts .vp-ecoute .vp-hp{
+ display:grid;place-items:center;flex:none;width:clamp(44px,14.6cqw,56px);aspect-ratio:1;
+ color:#163849;background:#b8e4f7;box-shadow:0 4px #6497b0;border-radius:36%;
+}
+#noHearts .vp-hp .spk{width:53%;height:auto;color:inherit}
+#noHearts .vp-hp:has(.on){color:#d4f4ff;background:#275976;box-shadow:0 3px #18394a,0 0 0 5px #68bff21a}
+#noHearts .vp-ecoute:active .vp-hp{transform:translateY(3px);box-shadow:none}
+#noHearts .vp-choix{gap:clamp(9px,2.1cqh,18px)}
+#noHearts.vp-actif .vp-choix button{
+ grid-template-columns:min(16cqw,60px) minmax(0,1fr) 22px;gap:min(4cqw,15px);
+ min-height:clamp(48px,10.6cqh,90px);padding:5px min(4cqw,16px);
+ font-size:clamp(17px,5.7cqw,23px);
+}
+#noHearts .vp-choix button b{font-weight:900;line-height:1.16}
+#noHearts .vp-choix button i{display:grid;place-items:center;font-size:clamp(22px,8cqw,34px)}
+#noHearts .vp-choix button i img{width:100%;height:min(8cqh,66px);object-fit:contain}
+#noHearts .vp-choix button:active:enabled{transform:translateY(2px)}
+#noHearts .vp-feedback{display:grid;place-items:center;min-height:clamp(44px,6.6cqh,54px);width:100%;color:var(--muted)}
+html:not(.clair) #noHearts .vp-barre strong{color:#ffcb74}
+html:not(.clair) #noHearts .vp-ecoute .vp-ar{color:#ffe7aa}
+html:not(.clair) #noHearts .vp-seuil span:not(.vp-courant,.vp-trouve){border-color:#69584d;color:#c0aea2;background:#322927}
+html:not(.clair) #noHearts .vp-seuil .vp-courant{color:#a1e2fa;border-color:#8dd3ec;background:#264153}
+html:not(.clair) #noHearts .vp-seuil span+span:before{background:#604f44}
+@container (height < 670px){
+ #noHearts.vp-actif .vp-exercice{padding-top:5px;gap:5px}
+ #noHearts .vp-entete h2{font-size:19px}
+ #noHearts .vp-entete p{font-size:13px}
+ #noHearts .vp-entete .vp-amie{max-width:60px}
+ #noHearts .vp-ecoute .vp-ar{font-size:clamp(34px,7cqh,46px)}
+ #noHearts.vp-actif .vp-choix button{font-size:16px;min-height:46px;padding:4px 8px;grid-template-columns:38px minmax(0,1fr) 18px;gap:8px}
+ #noHearts .vp-choix button i img{height:min(7cqh,41px)}
+ #noHearts .vp-feedback,#noHearts.vp-actif .vp-feedback.vp-revoir{min-height:36px;font-size:14px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #noHearts .vp-barre{position:absolute;right:0;top:0;width:44px;z-index:2;padding:0}
+ #noHearts .vp-barre :is(strong,span){display:none}
+ #noHearts.vp-actif .vp-exercice{padding-right:56px;column-gap:3%}
+ #noHearts .vp-seuil{gap:5px}
+ #noHearts .vp-seuil span+span:before{width:5px}
+ #noHearts .vp-seuil span{width:min(5.3cqw,32px)}
+}
+/* Sans illustrations, garder le texte centré même après une croix ou une coche. */
+#noHearts.vp-actif .vp-choix button:has(i:empty){grid-template-columns:20px minmax(0,1fr) 20px;gap:4px}
+/* Révision et raccourci de reprise sans troisième rangée d'actions. */
+@media (min-height:650px) and (orientation:portrait){
+ #noHearts.vp-actif:not(.vp-fraiche) .vp-halte{padding-top:clamp(16px,5.1cqh,48px);gap:clamp(6px,.8cqh,9px);max-width:90vw}
+ #noHearts.vp-actif:not(.vp-fraiche) .vp-halte .vp-animation{height:min(36cqh,340px)}
+ #noHearts.vp-actif:not(.vp-fraiche) .vp-halte .vp-info h2{color:var(--gold2);font-size:clamp(26px,8.35cqw,38px)}
+ #noHearts.vp-actif:not(.vp-fraiche) .vp-info p{max-width:95%;text-wrap:balance;font-size:clamp(16px,5.15cqw,20px);line-height:1.4;margin:11px auto}
+ #noHearts.vp-actif:not(.vp-fraiche) .vp-gouttes img{height:clamp(22px,7.55cqw,36px)}
+ #noHearts.vp-actif .vp-halte+.vp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:min(390px,90vw);padding:10px 0 5px}
+ #noHearts.vp-actif .vp-halte+.vp-actions .vp-suite{grid-column:1/-1;min-height:54px}
+ #noHearts.vp-actif .vp-halte+.vp-actions .vp-plus:last-child:nth-child(2){grid-column:1/-1}
+ #noHearts.vp-actif .vp-halte+.vp-actions .vp-recommencer{margin:0;min-height:44px;font-size:clamp(12px,3.8cqw,15px)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:650px){
+ #noHearts.vp-actif:not(.vp-fraiche) .vp-info{animation:vp-info-in .4s 1.08s both}
+ @keyframes vp-info-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+/* V13, à appliquer au lecteur. Le relief de l’app est extérieur à la
+   carte. La hauteur de la V13 inclut son bord inférieur de 5 px. */
+#player.on:not(.loupe-on) #p-body:is(.p-asm2,:has(> #opts)){
+  --haut-quiz:calc(100vh - 134px);
+  --haut-quiz:calc(100dvh - 134px);
+  --zoom-quiz:var(--ech,1);
+  --choix-fr:max(56px / var(--zoom-quiz), min(.097 * var(--haut-quiz),73px) / var(--zoom-quiz) - 3px);
+}
+@media (max-height:700px){
+  #player.on:not(.loupe-on) #p-body:is(.p-asm2,:has(> #opts)){--haut-quiz:calc(100dvh - 124px)}
+}
+@media (max-height:600px){
+  #player.on:not(.loupe-on) #p-body:is(.p-asm2,:has(> #opts)){--haut-quiz:calc(100dvh - 117px)}
+}
+
+/* Grilles de réponses françaises. Le contenu long fixe la hauteur commune
+   s’il dépasse deux lignes. Ne pas contraindre les cartes arabes ou audio. */
+#player.on:not(.loupe-on) #p-body > #opts:not(:has(.ar,.spk,.fopt,img,svg,[lang=ar],[style*="var(--ar)"])),
+#player.on:not(.loupe-on) #p-body.p-asm2 > .asm2-grille.choix-auto:not(.ligne):not(:has(.asm2-mot,.asm2-vf,img,svg)){
+  --carte-h:var(--choix-fr);
+  row-gap:calc(clamp(10px,var(--haut-quiz) * .022,16px) / var(--zoom-quiz));
+}
+#player.on:not(.loupe-on) #p-body > #opts:not(:has(.ar,.spk,.fopt,img,svg,[lang=ar],[style*="var(--ar)"])) > .opt,
+#player.on:not(.loupe-on) #p-body.p-asm2 > .asm2-grille.choix-auto:not(.ligne):not(:has(.asm2-mot,.asm2-vf,img,svg)) > .asm2-choix{
+  padding-block:4px;
+  font-weight:900;line-height:1.24;
+}
+/* Quatre illustrations. Réserver la place des légendes les plus longues,
+   y compris quand elles n’apparaissent qu’à la fin de la manche. */
+#player.on:not(.loupe-on) #p-body.asm2-images .asm2-grille.carre{
+  row-gap:clamp(10px,2dvh,16px)
+}
+#player.on:not(.loupe-on) #p-body.asm2-images .asm2-grille.carre > .asm2-choix:has(.asm2-nom){
+  padding-block:5px;gap:clamp(4px,1.3dvh,12px);line-height:1.18
+}
+#player.on:not(.loupe-on) #p-body.asm2-images .asm2-grille.carre .asm2-nom{
+  text-align:center;line-height:1.18;min-height:1.18em
+}
+/* Les trois choix arabes ont 10 px de réserve au-dessus et en dessous.
+   Sur les petits formats resserrer les intervalles et l’illustration. */
+@media(max-height:740px){
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne):has(.asm2-scene){
+    gap:6px
+  }
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne) .asm2-scene img{
+    max-height:clamp(48px,calc(100dvh - 520px),160px)
+  }
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne) .asm2-grille.choix-auto{gap:10px}
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne) .asm2-fr:empty{display:none}
+}
+/* Quatre réponses françaises, réécoute et consigne distinctes.
+   Au format 320 × 568 conserver la place du retour de correction. */
+@media(max-height:640px){
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(> .asm2-q + .asm2-tete.seul):has(> .asm2-grille.choix-auto > :nth-child(4)):not(:has(.asm2-mot,.asm2-vf,img)){
+    gap:6px;padding-top:0;
+  }
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(> .asm2-q + .asm2-tete.seul):has(> .asm2-grille.choix-auto > :nth-child(4)):not(:has(.asm2-mot,.asm2-vf,img)) > .asm2-q.vg-consigne{margin-block:0}
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(> .asm2-q + .asm2-tete.seul):has(> .asm2-grille.choix-auto > :nth-child(4)):not(:has(.asm2-mot,.asm2-vf,img)) > .asm2-tete.seul{margin:0 auto 4px}
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(> .asm2-q + .asm2-tete.seul):has(> .asm2-grille.choix-auto > :nth-child(4)):not(:has(.asm2-mot,.asm2-vf,img)) > .asm2-fr{margin-top:-2px}
+  #player.on:not(.loupe-on) #p-body.p-asm2:has(> .asm2-q + .asm2-tete.seul):has(> .asm2-grille.choix-auto > :nth-child(4)):not(:has(.asm2-mot,.asm2-vf,img)) > .asm2-grille.choix-auto{margin-top:0;row-gap:10px}
+}
+/* Mode Grands caractères.
+   Conserver l’agrandissement et reprendre l’espace sur l’illustration. */
+html.gtexte #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne):has(.asm2-scene){
+  gap:7px
+}
+html.gtexte #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-scene) .asm2-tete.vg-consigne{
+  flex:none
+}
+html.gtexte #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne) .asm2-scene img{
+  max-height:clamp(48px,calc(100dvh - 798px),160px)
+}
+html.gtexte #player.on:not(.loupe-on) #p-body.p-asm2:has(.asm2-tete.vg-consigne) .asm2-grille.choix-auto{gap:10px}
+html.gtexte #player.on:not(.loupe-on) #p-body.p-asm2:has(> .asm2-q + .asm2-tete.seul):has(> .asm2-grille.choix-auto > :nth-child(4)):not(:has(.asm2-mot,.asm2-vf,img)){gap:8px}
+html.gtexte #player.on:not(.loupe-on) #p-body.p-asm2 .asm2-tete.vg-consigne .asm2-texte{text-align:right}
+@media(max-height:640px){
+  #player.on:not(.loupe-on) #p-body > .glyph-big:has(+ #opts):not(:has(+ #opts :is(.ar,.spk,.fopt,img,svg,[lang=ar],[style*="var(--ar)"]))){
+    margin-bottom:2px;padding-top:38px
+  }
+}
+/* V13 · quatre paires entre un son et sa traduction. */
+#player.on #p-body #matchBox.m-ecoute .m-cols{row-gap:clamp(7px,2.1vh,16px)}
+#player.on #p-body #matchBox.m-ecoute .m-cell{height:clamp(58px,11.41vh,102px);min-height:0;padding:4px 6px;overflow-wrap:anywhere;font-size:clamp(14px,4vw,17px)}
+#player.on #p-body #matchBox.m-ecoute .m-arc{font-family:var(--ar);font-size:clamp(20px,min(7.7vw,5.1vh),38px);line-height:1.55}
+#player.on #p-body #matchBox.m-ecoute .m-arc[aria-label]:not(.bad,.sel){
+ background:var(--cle-sel-fond,#bfe4f2);color:var(--cle-sel-encre,#12394f);border-color:#76b4cc;box-shadow:0 3px #76b4cc
+}
+#player.on #p-body #matchBox.m-ecoute .m-cell[aria-label].sel{
+ box-shadow:inset 0 0 0 2px var(--cle-sel-bord,#387c9c),0 3px #4383a0
+}
+#player.on #p-body #matchBox.m-ecoute:has(.m-commandes) .m-cols .m-cell:not(.m-arc){
+ font-size:clamp(16px,min(5.15vw,3dvh),21px);line-height:1.2;padding-inline:5px;text-wrap:balance
+}
+#player.on #p-body #matchBox .m-commandes{
+ flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px
+}
+#player.on #p-body #matchBox .m-commandes .m-suivi{font-size:16px;margin:0;text-align:left}
+#player.on #p-body #matchBox .m-commandes .m-sans{color:var(--gold2);font-size:16px;padding:4px}
+#player.on #p-body #matchBox .m-commandes:has([hidden]) .m-sans{display:none}
+#player.on #p-body #matchBox.m-ecoute .m-cell .spk.m-son{position:static;width:clamp(44px,14vw,62px);height:auto;color:inherit}
+#matchBox.m-ecoute .m-sans{color:inherit;align-self:center;display:block;font:800 clamp(14px,4vw,17px) Nunito,sans-serif;background:none;border:0;box-shadow:none;padding:4px 10px;min-height:44px}
+#matchBox.m-ecoute .m-sans[hidden]{visibility:hidden;pointer-events:none}
+#player.on #p-body #matchBox.m-ecoute .m-cell.trouve{opacity:1}
+@media(max-height:700px){#player.on #p-body #matchBox.m-ecoute{margin-top:0!important;gap:4px}#player.on #p-body #matchBox.m-ecoute .m-cell{font-size:14px;height:clamp(54px,10.2vh,70px)}#player.on #p-body #matchBox.m-ecoute .m-arc{font-size:23px}}
+
+/* Fiches de mots */
+.voyage-mots .bil-lire{background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border:0;box-shadow:0 3px var(--ex-bord-ecoute,#70b3d2);flex:0 0 44px;height:44px;border-radius:15px;display:grid;place-items:center}
+.voyage-mots .bil-lire svg{width:24px}
+.voyage-mots .bil-lire.en-cours{background:#1b5268;color:white}
+.voyage-mots li>span{flex:1;overflow-wrap:anywhere}
+.voyage-mots li bdi{max-width:52%;overflow-wrap:anywhere}
+/* La liste défile entre le titre et la commande, sans passer sous Fermer. */
+dialog.voyage-mots[open]{display:flex;flex-direction:column;overflow:hidden}
+dialog.voyage-mots>h2{flex:none;margin:0 0 12px}
+dialog.voyage-mots>ul{min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
+dialog.voyage-mots>button.cta{position:static;width:100%;flex:none;margin:12px 0 4px}
+dialog.voyage-mots li{padding-inline:3px;column-gap:8px}
+dialog.voyage-mots li bdi{flex-shrink:0;max-width:49%;overflow-wrap:normal}
+@media(max-width:350px){dialog.voyage-mots[open]{padding-inline:13px}dialog.voyage-mots li bdi{font-size:25px}}
+@media(max-height:430px){dialog.voyage-mots[open]{max-height:95dvh;padding-block:10px}dialog.voyage-mots>h2{margin-bottom:5px;font-size:20px}}
+#player.on #p-body #matchBox.m-ecoute .m-arc[aria-label]{direction:ltr}
+#player.on #p-body #matchBox.m-ecoute .m-cell.trouve{animation-name:vgPaire}
+#matchBox.m-ecoute .m-sans:before{content:'×';display:inline-block;margin-right:8px;font-size:19px}
+/* Les marques de grammaire sont conçues pour le fond papier, également en thème sombre. */
+html:not(.clair) #player.on #p-body :is(.opt,.qrg-rep,.asm2-choix,.trc-carte,.qzopt,.tra-prop):has(.sg,.r-ind,.r-pr,.r-conj,.r-nat,.r-mnt,small):not(.on,.ok,.bad,.sel,.faux,.oui,.non,.juste,.hit,.miss,.choisie,.bon,.vf-oui,.vf-non){
+ background:var(--ex-carte,#f9edd8);color:var(--ex-encre,#35220d);border-color:var(--ex-bord-carte,#c3a884);box-shadow:0 3px var(--ex-bord-carte,#c3a884)
+}
+html:not(.clair) #player.on #p-body :is(.opt,.qrg-rep,.asm2-choix,.trc-carte,.qzopt,.tra-prop):is(.choisie,.sel):not(.ok,.bad,.juste,.faux) :is(.sg,.r-ind,.r-pr,.r-conj,.r-nat,.r-mnt,small){color:inherit}
+html:not(.clair) #player #p-foot .fb.bad>span:first-child{color:#2c1a14}
+html:not(.clair) #rqVoile .rq-pop:not(.rq-pop-noms){--accent:#8f5213}
+html:not(.clair) .qrow .qhoro{color:#ffcb74}
+/* En grands caractères agrandir le bloc de consigne avec son texte, sans réduire la zone tactile. */
+@media(min-height:701px) and (min-width:356px){
+ html.gtexte #player.on:not(.loupe-on) #p-body .q-title.vg-consigne{min-height:clamp(54px,min(20vw,10vh),88px)}
+}
+/* Même après apparition de la fiche, conserver deux rangées d’images lisibles. */
+#player.on #p-body.asm2-images .asm2-grille.carre.revelee:has(~ .asm2-revele){
+ min-height:calc(144px + var(--intervalle-img,14px))
+}
+#player.on #p-body.asm2-images .asm2-grille.carre.revelee .asm2-choix:has(>img):not(:has(.asm2-nom)){
+ min-height:70px;padding-block:6px
+}
+/* Le barème s’applique aussi aux légendes des images et aux titres
+   de manche pendant le passage d’une consigne à la suivante. */
+#player #p-body.asm2-images[data-echelle="u10"] .asm2-grille.carre .asm2-nom{font-size:16px}
+#player #p-body.asm2-images[data-echelle="u10"] .asm2-apres.cadre{max-width:390px}
+@media(min-height:701px) and (min-width:356px){
+ #player #p-body[data-echelle="u10"] .q-title:not(.vg-consigne){font-size:clamp(20px,min(6.1vw,3vh),27px)}
+}
+/* La fiche explicative remplace le clavier. Libérer l’espace du haut
+   en conservant la traduction, les signes et les commandes. */
+#player #p-body[data-echelle="u10"].p-clv:has(.clv-apres.cadre) .clv-fr + .clv-apres.cadre{margin-top:17px}
+@media(min-width:440px) and (min-height:701px){
+ #player #p-body[data-echelle="u10"].p-clv:has(.clv-apres.cadre) .q-title.vg-consigne{
+   --vg-taille:60px;margin-block:0;line-height:1.16
+ }
+}
+
+/* Sur les écrans courts, les bandes de tri ne doivent masquer aucun verset.
+   Préserver les caractères, la lecture agrandie et les cibles de la banque. */
+@media(max-height:700px){
+ #player.on:not(.loupe-on) #p-body.trc-avec-versets>.q-title.vg-consigne{margin-block:0;--vg-taille:50px}
+ #player.on:not(.loupe-on) #p-body.trc-avec-versets .trc-vers{line-height:1.48;padding-block:0}
+ #player.on:not(.loupe-on) #p-body.trc-avec-versets .trc-bank.versets{gap:6px}
+ #player.on:not(.loupe-on) #p-body.trc-avec-versets .trc-compte{line-height:1.1;padding-block:1px}
+ #player.on:not(.loupe-on) #p-body.trc-avec-versets{gap:2px}
+ #player.on:not(.loupe-on) #p-body.p-ae{gap:4px;padding-block:0 6px}
+ #player.on:not(.loupe-on) #p-body.p-ae .ae-lignes{gap:6px}
+ #player.on:not(.loupe-on) #p-body.p-ae>.q-title.vg-consigne{margin-block:0 2px}
+}
+/* Un mot rangé appartient au texte de la ligne, sans relief de carte. */
+#player.on #p-body.trc-avec-versets .trc-vers .trc-carte.gone{background:transparent;box-shadow:none;border-color:transparent;color:#4e3210}
+
+/* La marge du titre compense la remontée des cinq cases de la hamza.
+   Les lettres gardent leur ligne de base avec les grands caractères. */
+#player.on #p-body.p-phz:has(>.phz-rang)>.q-title.vg-consigne{margin-bottom:12px}
+html.gtexte #player.on #p-body.p-phz:has(>.phz-rang)>.q-title.vg-consigne{margin-bottom:8px}
+
+/* Garder la séparation sous le relief des cartes, avant que le lecteur
+   égalise leurs hauteurs. Les groupes larges conservent leurs marges. */
+#player.on #p-body :is(.qrg-choix,.ga-choix,.apf-col,.scb-choix.serre,.scb-choix.colonne){
+  row-gap:clamp(10px,1.7dvh,14px)
+}
+#player.on #p-body .ae-lignes{gap:6px}
+#player.on #p-body .apf-col:has(> .apf-carte:nth-child(6)){row-gap:10px}
+@media(max-height:700px){
+ #player.on #p-body :is(.lsr-choix,.sg-choix,.opts.syllabes){row-gap:10px}
+}
+/* QCM Voyage, lecture et écoute. Sur trois réponses, le même gabarit
+   quelle que soit la question. Un libellé long peut élargir toute la grille.
+   La hauteur disponible tient compte des barres du navigateur, puis du zoom
+   déjà appliqué par le lecteur. Chaque rangée suit la plus grande. */
+/* Le son au-dessus des choix ou la lettre à lire ont leur propre espace.
+   Resserrement vertical pour garder les trois réponses visibles, y compris
+   après l'apparition de la barre d'erreur. */
+@media(max-height:795px){
+ #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .glyph-big:not(.linear-ar) {
+  padding-block:15px 7px;
+  margin-block:4px 12px;
+  font-size:clamp(52px,9.5dvh,76px)
+ }
+}
+@media(max-height:700px){
+ #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .q-title.vg-consigne{margin-block:0 6px}
+ #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .spkbtn {margin-block:0 15px}
+ #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .spkbtn svg{width:90px;height:63px}
+}
+@media(max-height:795px){
+ html.gtexte #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .q-title.vg-consigne{margin-block:0 2px}
+ html.gtexte #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .glyph-big:not(.linear-ar){margin-block:0 8px;padding-block:2px 6px}
+}
+/* Le trait du haut-parleur doit suivre l'encre du choix actif, y compris
+   lorsque le son s'achève ou que le verdict remplace la sélection. */
+#player.on #p-body .opts > .opt:not(.fopt).on:not(.ok,.bad,.sel) > .spk {color:var(--cle-sel-encre)}
+#player.on #p-body :is(.opt:not(.fopt),.qzopt,.asm2-choix,.qrg-rep,.tra-prop):is(.sel,.choisie,.ok,.juste,.hit,.bon,.bad,.faux,.miss) .spk {color:inherit}
+
+/* Le plateau se partage la hauteur restante après la consigne et les
+   commandes, même si les barres du navigateur changent de taille. */
+#player.on:not(.loupe-on) #p-body:has(> #matchBox){
+  --place-z:var(--ech,1);
+  display:flex;flex-direction:column;min-height:0;
+  padding-block:clamp(2px,calc(4dvh - 23px),14px) 7px;
+}
+html.gtexte #player.on:not(.loupe-on) #p-body:has(> #matchBox){--place-z:var(--ech-g,1.22)}
+#player.on:not(.loupe-on) #p-body:has(> #matchBox) > .q-title.vg-consigne{
+  flex:none;margin-block:0 clamp(6px,1.45dvh,15px)
+}
+#player.on:not(.loupe-on) #p-body > #matchBox{
+  --m-ecart:clamp(11px,calc(3dvh - 9px),17px);
+  flex:1 1 0;min-height:min-content;margin:0!important;
+  justify-content:center;gap:clamp(5px,1dvh,10px)
+}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-cols{
+  flex:1 1 0;min-height:min-content;grid-auto-rows:1fr;
+  max-height:calc(var(--m-rangs,7) * (102px + var(--m-ecart)) - var(--m-ecart));
+  row-gap:var(--m-ecart)
+}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-cols .m-cell{
+  min-height:calc(44px / var(--place-z));height:auto;
+  padding-block:1px;overflow:visible
+}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-cols .m-cell.trouve{overflow:clip}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-cols .m-arc{
+  line-height:1.32
+}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-suivi{
+  flex:none;min-height:1.85em;padding-block:2px;max-width:100%;
+}
+/* Les cartes audio révèlent de l’arabe après le premier choix. La place
+   des commandes est déjà réservée sous les cartes par le bouton d’écoute. */
+#player.on.lp-couloir:not(.loupe-on) #p-body:has(> #matchBox.m-ecoute){margin-bottom:0}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-sans{flex:none}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-sans[hidden]{visibility:hidden;display:block}
+@media(max-height:700px){
+  #player.on:not(.loupe-on) #p-body > #matchBox .m-cell img{width:clamp(24px,8vw,33px);height:clamp(24px,8vw,33px)}
+  #player.on:not(.loupe-on) #p-body > #matchBox .m-cols .m-arc{font-size:clamp(24px,7vw,32px)}
+  #player.on:not(.loupe-on) #p-body > #matchBox .m-cell:not(.m-arc){font-size:clamp(13px,3.8vw,16px)}
+}
+@media(max-height:600px){
+  #player.on:not(.loupe-on) #p-body > #matchBox{--m-ecart:10px}
+  #player.on:not(.loupe-on) #p-body > #matchBox .m-suivi{font-size:13px;min-height:1.45em}
+}
+/* Même contraste sur le tracé et le haut-parleur lors de l'écoute,
+   de la sélection et de l'erreur. */
+#player.on #p-body #matchBox.m-ecoute .m-arc:is(.sel,.bad) .m-son{color:inherit}
+/* Le compteur vient entre les deux raccourcis sur les longues séries.
+   Le dernier mot reste au-dessus de la loupe et du drapeau. */
+#player.on.lp-couloir:not(.loupe-on) #p-body:has(> #matchBox .m-cell:nth-child(6)){
+  margin-bottom:0;padding-block:0 2px
+}
+#player.on:not(.loupe-on) #p-body > #matchBox:has(.m-cell:nth-child(6)){
+  --m-ecart:clamp(9px,calc(2dvh - 3px),13px);gap:5px
+}
+#player.on:not(.loupe-on) #p-body > #matchBox:has(.m-cell:nth-child(6)) .m-suivi{
+  max-width:calc(100% - 88px / var(--place-z));min-height:calc(38px / var(--place-z));padding-inline:3px;
+  font-size:clamp(13px,3.8vw,15px)
+}
+#player.on:not(.loupe-on) #p-body > #matchBox:has(.m-cell:nth-child(6)) .m-cols .m-arc{
+  font-size:clamp(24px,7vw,32px);line-height:1.28
+}
+#player.on:not(.loupe-on) #p-body > #matchBox:has(.m-cell:nth-child(6)) .m-cell:not(.m-arc){
+  font-size:clamp(13px,3.6vw,16px)
+}
+#player.on:not(.loupe-on) #p-body > #matchBox:has(.m-cell:nth-child(6)) .m-cell img{
+  width:clamp(24px,8vw,33px);height:clamp(24px,8vw,33px)
+}
+@media(max-height:600px){
+  #player.on:not(.loupe-on) #p-body:has(> #matchBox .m-cell:nth-child(6)) > .q-title.vg-consigne{margin-block:0 3px}
+  #player.on:not(.loupe-on) #p-body > #matchBox:has(.m-cell:nth-child(6)){--m-ecart:9px;gap:4px}
+}
+/* Garder la coche dans sa propre marge et la cible tactile à 44 px
+   quand les barres prennent le haut et le bas des plus petits écrans. */
+#player.on:not(.loupe-on) #p-body > #matchBox .m-cols .m-cell:not(.m-arc){padding-right:14px;padding-left:4px}
+#player.on:not(.loupe-on) #p-body > #matchBox .m-cell.trouve:before{right:4px;top:6px;scale:.8}
+/* En grands caractères, les trois choix courts occupent le milieu de
+   l'écran. La loupe et le drapeau restent entièrement dans les marges. */
+@media(max-height:700px) and (min-width:355px) and (orientation:portrait){
+  html.gtexte #player.on.lp-couloir:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child):has(> .spkbtn, > .glyph-big:not(.linear-ar)){
+    margin-bottom:0;padding-bottom:4px
+  }
+  html.gtexte #player.on:not(.loupe-on) #p-body:is(:has(> .spkbtn),:has(> .glyph-big:not(.linear-ar))) > #opts.grid3:has(> .opt:nth-child(3):last-child){
+    min-width:min(70%,245px);max-width:70%;row-gap:10px
+  }
+}
+@media(max-height:595px) and (min-width:355px) and (orientation:portrait){
+  html.gtexte #player.on:not(.loupe-on) #p-body:is(:has(> .spkbtn),:has(> .glyph-big:not(.linear-ar))) > #opts.grid3:has(> .opt:nth-child(3):last-child){
+    --carte-h:60px;grid-auto-rows:minmax(60px,1fr);
+  }
+  html.gtexte #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .spkbtn svg{width:80px;height:53px}
+  html.gtexte #player.on:not(.loupe-on) #p-body:has(> #opts.grid3 > .opt:nth-child(3):last-child) > .glyph-big:not(.linear-ar){margin-block:0 6px;padding-block:0 4px}
+}
+
+/* Sept associations de révision. La loupe agrandit l’arabe en place.
+   Le suivi reste au centre, hors des boutons latéraux du lecteur. */
+#player.on #p-body:has(> #matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child){
+  --place-z:var(--ech,1);
+  margin-bottom:0;padding-block:0 2px;min-height:0;
+}
+html.gtexte #player.on #p-body:has(> #matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child){--place-z:var(--ech-g,1.22)}
+#player.on #p-body:has(> #matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child) > .q-title.vg-consigne{
+  --vg-taille:clamp(46px,calc(8dvh * var(--place-z)),72px);
+  margin-block:0 clamp(3px,calc(4dvh - 21px),12px);flex:none;
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child){
+  --espace-sept:calc(clamp(8px,3dvh - 9px,14px) / var(--place-z));
+  --mini-sept:44px;
+  --hauteur-sept:calc(clamp(45px,7.5dvh,54px) / var(--place-z));
+  flex:1 1 0;min-height:min-content;margin:0!important;
+  justify-content:center;gap:4px;
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols{
+  flex:1 1 0;min-height:calc(7 * var(--mini-sept) / var(--place-z) + 6 * var(--espace-sept));
+  max-height:calc(7 * var(--hauteur-sept) + 6 * var(--espace-sept));
+  row-gap:var(--espace-sept);grid-auto-rows:minmax(0,1fr);
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols .m-cell{
+  /* La hauteur minimale est portée par les sept rangées. La loupe
+     de l’application peut ainsi modifier les lettres indépendamment. */
+  height:auto;min-height:0!important;align-self:stretch;padding-block:1px;
+  font-size:clamp(13px,3.35vw,15px);line-height:1.14;
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols .m-cell:not(.m-arc){
+  padding-inline:5px 13px;
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols .m-cell.m-arc{
+  font-size:min(clamp(22px,min(5.85vw,4dvh),25px),var(--hauteur-sept) * .46);line-height:1.08!important;
+  padding-block:.16em 0!important;
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cell img{
+  width:clamp(24px,8vw,33px);height:clamp(24px,8vw,33px)
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cell.trouve:before{right:4px;top:6px;scale:.8}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-suivi{
+  flex:none;max-width:calc(100% - 88px / var(--place-z));min-height:calc(38px / var(--place-z));
+  padding:2px 3px;font-size:clamp(13px,3.8vw,15px)
+}
+/* Les sept cibles utilisent leur propre hauteur, même sur écran court. */
+@media(max-height:550px){
+ /* Sur un écran très court, garder la consigne principale, la mascotte et
+    les sept lignes. La précision reste accessible au lecteur d’écran. */
+ #player.on #p-body:has(> #matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child) .m-detail{
+   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+ }
+ #player.on #p-body:has(> #matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child) > .q-title.vg-consigne{
+   --vg-taille:calc(30px / var(--place-z))
+ }
+ #player.on:has(#matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child) .p-top{
+   padding-block:calc(9px + env(safe-area-inset-top,0px) + var(--edge,0px)) 9px
+ }
+ #player.on:has(#matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child) #p-foot:not(.ok,.bad):has(> #fb:empty){
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))
+ }
+ #player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child){
+    --mini-sept:44px;--espace-sept:calc(6px / var(--place-z));gap:2px
+ }
+ #player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-suivi{
+   min-height:calc(37px / var(--place-z))
+ }
+ #player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols .m-cell{box-shadow:none;transform:none}
+}
+/* Le mot le plus large reste face au haut-parleur, même agrandi sur 320 px.
+   Le crayon incliné tient à l’intérieur de sa case, rotation comprise. */
+#player.on.loupe-on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cell.m-arc{
+  padding-left:17%;padding-right:3%;
+}
+#player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cell img[src$="/qalam.png"]{
+  width:clamp(22px,6.6vw,27px);height:clamp(22px,6.6vw,27px)
+}
+/* La loupe applique déjà un facteur 1,45. Sur sept lignes, limiter aussi
+   la taille agrandie en fonction des signes les plus hauts et les plus bas. */
+#player.on.loupe-on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols .m-cell.m-arc{
+  font-size:calc(var(--hauteur-sept) * .369);
+  padding-block:.30em 0!important
+}
+/* Les métriques de la police arabe de WebKit mobile laissent davantage de
+   place aux signes, on peut y garder le grossissement intégral. */
+@supports (-webkit-touch-callout:none){
+  #player.on.loupe-on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child) .m-cols .m-cell.m-arc{
+    font-size:min(clamp(22px,min(5.85vw,4dvh),25px),var(--hauteur-sept) * .46);
+    padding-block:.25em 0!important
+  }
+}
+
+/* Six mots, deux colonnes. Chaque rangée garde la même hauteur après
+   appariement. Les modes d’agrandissement conservent le défilement. */
+@media(max-height:780px) {
+  html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:not(.apf-empile):has(.apf-carte:nth-child(6):last-child) {
+    --az:var(--ech,1);
+    --hauteur-paire:calc(clamp(44px,(var(--hauteur-visible,100dvh) - 344px) / 6,76px) / var(--az));
+    gap:2px;padding-block:0;margin-bottom:0
+  }
+  html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre:not(.apf-empile):has(.apf-carte:nth-child(6):last-child) > .apf-reste{
+    order:2;min-height:calc(40px / var(--az));margin:0;align-content:center
+  }
+  html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre .apf-cols:not(.empile) > .apf-col:has(> .apf-carte:nth-child(6):last-child){
+    gap:calc(9px / var(--az))
+  }
+  html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre .apf-cols:not(.empile) > .apf-col:has(> .apf-carte:nth-child(6):last-child) > .apf-carte{
+    height:var(--hauteur-paire);min-height:var(--hauteur-paire)!important;line-height:1.32;
+    font-size:clamp(23px,calc(var(--hauteur-paire) * .51),36px);padding:0 6px
+  }
+  html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-apf.apf-francais.apf-libres.apf-serre .apf-cols:not(.empile) > .apf-col:has(> .apf-carte:nth-child(6):last-child) > .apf-carte.fr{
+    line-height:1.12;font-size:clamp(14px,calc(var(--hauteur-paire) * .28),17px);padding:0 2px
+  }
+}
+#player .apf-carte > .apf-encre{display:inline-block;pointer-events:none;line-height:1.28}
+/* Le signal de lecture automatique anime l’onde. Aucun choix n’est encore fait. */
+#player.on #p-body #opts > .opt.on:not(.fopt,.sel,.ok,.bad){
+  background:var(--cle-fond);border-color:var(--cle-on-bord)
+}
+#player.on #p-body #opts > .opt.on:not(.fopt,.sel,.ok,.bad) > .spk{
+  color:var(--cle-sel-encre)
+}
+
+/* La face révélée d’une carte retournée suit le verdict du QCM. */
+html.clair #player.on #p-body .opt.fopt.sel:not(.ok,.bad) .fdevant{
+  background:var(--cle-sel-fond);color:var(--cle-sel-encre);border-color:var(--cle-sel-bord)
+}
+html.clair #player.on #p-body .opt.fopt.ok .fdevant{
+  background:var(--cle-ok-fond);color:var(--cle-ok-encre);border-color:var(--cle-ok-bord)
+}
+html.clair #player.on #p-body .opt.fopt.bad .fdevant{
+  background:var(--cle-ko-fond);color:var(--cle-ko-encre);border-color:var(--cle-ko-bord)
+}
+html.clair #player.on #p-body .opt.fopt:is(.sel,.ok,.bad) .fdevant :is(.ar,.spk){color:inherit}
+html.clair #player.on #p-body .opt.fopt:is(.ok,.bad){opacity:1}
+
+/* Tri avec verdict immédiat. Un retrait restitue une case neutre. */
+/* Voyage · La couleur indique ce qu’on peut encore modifier.
+   Ne viser que les réponses, jamais les commandes d’écoute, les indices,
+   les couleurs de grammaire ou les lettres d’un verset continu. */
+#player.on #p-body :is(
+  .fa-cartes:not(.fusion) .fa-carte.choisie,
+  .ga-col .ga-boite:not(.ok,.inverse), .ga-place.rempli:not(.pose,.inverse),
+  .ga-place.choisie, .ga-boite.inverse.choisie,
+  .ext-zone:not(.ordre-juste,.ordre-inexact) .ext-bloc.pose,
+  .odb-zone:not(.bon,.ordre-inexact) .odb-bloc.pose,
+  .ae-carte.sel:not(.miss), .trc-carte.sel:not(.faux)
+),html #player.on #p-body.p-cna .cna-slot.plein:not(.ok,.corrige,.cna-shk) {
+  background:var(--cle-sel-fond)!important;color:var(--cle-sel-encre)!important;
+  border-color:var(--cle-sel-bord)!important;--cle-ar:var(--cle-sel-encre);--cle-encre:var(--cle-sel-encre)
+}
+#player.on #p-body :is(
+  .lg-hamza .hz.lit, .sigd.ok, .fa-cartes.fusion .fa-carte,
+  .ga-col .ga-lab, .ga-col .ga-boite.ok, .ga-place.pose,
+  .ext-zone.ordre-juste .ext-bloc.pose, .odb-zone.bon .odb-phrase,
+  .tri9 .slot.plein, .tri9 .tgjet, .trc-col .trc-jeton, .ae-zone .ae-chip,
+  .vfj-card.ok
+),html #player.on #p-body.p-cna .cna-slot.plein.ok {
+  background:var(--cle-ok-fond)!important;color:var(--cle-ok-encre)!important;
+  border-color:var(--cle-ok-bord)!important;--cle-ar:var(--cle-ok-encre);--cle-encre:var(--cle-ok-encre)
+}
+#player.on #p-body :is(
+  .hz.secoue,.hz.sg-miss,.hz.phz-miss,.sigd.bad,
+  .da-tile.refus:not(.placed),.dm-tile.refus:not(.placed),
+  .chipmot.shake:not(.gone),.glc-objet.faux-retour,
+  .ext-zone.ordre-inexact .ext-bloc.pose,.odb-zone.ordre-inexact .odb-bloc.pose,
+  .clh-scene.faux,.chk-trou.faux,.vfj-card.ko,
+  .fa-tuile.fa-shk,.fa-choix-mot.fa-shk,.fa-slot.faux,
+  .tra-prop.bad-shk,.cna-slot.cna-shk,.cna-tuile.cna-shk,
+  .ga-boite.inverse:not(.choisie),.ga-place.inverse:not(.choisie),
+  .ga-rep.ga-shk,.ga-place.ga-shk,.ga-etq.ga-shk,.ga-lab.ga-shk,.ae-carte.miss
+) {
+  background:var(--cle-ko-fond)!important;color:var(--cle-ko-encre)!important;
+  border-color:var(--cle-ko-bord)!important;--cle-ar:var(--cle-ko-encre);--cle-encre:var(--cle-ko-encre)
+}
+#player.on #p-body :is(.fa-carte.choisie,.fa-cartes.fusion .fa-carte,.tra-prop.bad-shk,.hz.lit,.hz.phz-miss,.hz.sg-miss,.hz.secoue,.ga-rep.ga-shk) :is(.ar,.hzl,.spk){
+  color:inherit!important
+}
+/* Les pièces d’une phrase restent à leur place, sans modifier la chasse
+   des lettres jointes. Le verdict s’applique à l’ordre de la phrase. */
+#player.on #p-body :is(.ext-zone .ext-bloc.pose,.odb-zone .odb-bloc.pose,.odb-phrase,.trc-jeton,.tgjet,.ae-chip,.slot.plein) {
+  border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+
+/* Vrai ou faux. Le retour coloré rend la proposition et la réponse donnée lisibles. */
+#player.on #p-body.p-vfj .vfj-card:is(.ok,.ko){transition:none}
+#player.on #p-body.p-vfj .vfj-card.ok {color:var(--cle-ok-encre)!important}
+#player.on #p-body.p-vfj .vfj-card.ko {color:var(--cle-ko-encre)!important}
+#player.on #p-body.p-vfj .vfj-card:is(.ok,.ko) :is(.vfj-ar,.vfj-fr){color:inherit!important}
+#player.on #p-body.p-vfj:has(.vfj-card.ok[data-vg-choix="1"]) .vfj-b.oui,
+#player.on #p-body.p-vfj:has(.vfj-card.ok[data-vg-choix="0"]) .vfj-b.non{
+  color:var(--cle-ok-encre);background:var(--cle-ok-fond);box-shadow:2px 2px 0 var(--cle-ok-bord)
+}
+#player.on #p-body.p-vfj:has(.vfj-card.ko[data-vg-choix="1"]) .vfj-b.oui,
+#player.on #p-body.p-vfj:has(.vfj-card.ko[data-vg-choix="0"]) .vfj-b.non{
+  color:var(--cle-ko-encre);background:var(--cle-ko-fond);box-shadow:2px 2px 0 var(--cle-ko-bord)
+}
+/* La visée se choisit. Une simple écoute et les repères sans visée restent neutres. */
+#player.on #p-body :is(.lnc-slot.vise,.d4-cible.vise){
+ --vg-vis-fond:var(--cle-sel-fond);--vg-vis-bord:var(--cle-sel-bord);--vg-vis-encre:var(--cle-sel-encre)
+}
+#player.on #p-body .lnc-wrap:has(.lnc-projectile.vg-juste) .lnc-slot.vise,
+#player.on #p-body .d4-cible.vg-pose{
+ --vg-vis-fond:var(--cle-ok-fond);--vg-vis-bord:var(--cle-ok-bord);--vg-vis-encre:var(--cle-ok-encre)
+}
+#player.on #p-body .lnc-wrap:has(.lnc-projectile.vg-erreur) .lnc-slot.vise,
+#player.on #p-body .d4-cible.faux{
+ --vg-vis-fond:var(--cle-ko-fond);--vg-vis-bord:var(--cle-ko-bord);--vg-vis-encre:var(--cle-ko-encre)
+}
+#player.on #p-body :is(.lnc-slot.vise,.d4-cible:is(.vise,.faux,.vg-pose)) .a{fill:var(--vg-vis-fond);stroke:var(--vg-vis-bord)}
+#player.on #p-body :is(.lnc-slot.vise,.d4-cible:is(.vise,.faux,.vg-pose)) .p{fill:var(--vg-vis-encre)}
+#player.on #p-body .d4-cible:is(.vise,.faux,.vg-pose) .m{stroke:var(--vg-vis-encre)}
+#player.on #p-body :is(.lnc-projectile.vg-juste,.lnc-mot.vg-pose,.d4-mot.vg-pose:not(.lu,.en)){
+ color:var(--cle-ok-encre);background:var(--cle-ok-fond);border-color:var(--cle-ok-bord)
+}
+#player.on #p-body :is(.lnc-mot.vg-pose,.d4-mot.vg-pose){border-radius:8px}
+#player.on #p-body .lnc-projectile.vg-erreur{
+ color:var(--cle-ko-encre);background:var(--cle-ko-fond);border-color:var(--cle-ko-bord)
+}
+#player.on #p-body .lnc-projectile:is(.vg-juste,.vg-erreur) :is(.ar,.spk){color:inherit}
+/* Le modèle illustré de cible et le modèle SVG portent le même retour. */
+#player.on #p-body .d4-cible:is(.vise,.faux,.vg-pose) .d4-vis::after{
+ opacity:1;border-color:var(--vg-vis-bord);box-shadow:0 0 0 1px var(--vg-vis-fond);transition:none
+}
+#player.on #p-body .d4-cible:is(.vise,.faux,.vg-pose) .d4-vis::before{
+ opacity:.52;background:var(--vg-vis-fond)
+}
+#player.on #p-body .lnc-wrap:has(.lnc-slot.vise) .lnc-projectile:not(.vg-juste,.vg-erreur),
+#player.on #p-body .d4-arene:has(.d4-cible.vise) .d4-projectile{
+ color:var(--cle-sel-encre);background:var(--cle-sel-fond);border-color:var(--cle-sel-bord)
+}
+#player.on #p-body .lnc-wrap:has(.lnc-slot.vise) .lnc-projectile :is(.ar,.spk){color:inherit}
+#player.on #p-body :is(.lnc-projectile,.d4-projectile){transition-property:transform}
+/* Une nouvelle visée annule aussi le relief rouge de la faute précédente. */
+#player.on #p-body .lnc-wrap:has(.lnc-slot.vise) .lnc-projectile:not(.vg-juste,.vg-erreur),
+#player.on #p-body .d4-arene:has(.d4-cible.vise) .d4-projectile{box-shadow:0 3px var(--cle-sel-bord)}
+#player.on #p-body .lnc-projectile.vg-erreur{box-shadow:0 3px var(--cle-ko-bord)}
+#player.on #p-body .lnc-projectile.vg-juste{box-shadow:0 3px var(--cle-ok-bord)}
+/* Écriture et dictée. Les touches restent des commandes. L’état est porté par
+   la zone de réponse, sans modifier la taille mesurée du texte arabe. */
+#player.on #p-body :is(#clvSaisie,#dtmSai):not(.vide),
+#player.on #p-body .d9-cadre.plein{
+  background:var(--cle-sel-fond);
+  border-color:var(--cle-sel-bord);
+  color:var(--cle-sel-encre)
+}
+#player.on #p-body .d9-cadre.plein .d9-zone{color:inherit}
+#player.on #p-body :is(#clvSaisie,#dtmSai):not(.vide) .clv-ed-cur:not(.manque),
+#player.on #p-body .d9-cadre.plein :is(.clv-ed-cur,.d9-curseur){background:currentColor}
+
+/* L’animation de secousse est transitoire, la faute reste repérable jusqu’à la
+   prochaine modification. Garder le calque de la lettre à corriger. */
+#player.on #p-body :is(#clvSaisie,#dtmSai):is(.faux,:has(.clv-ed-faute,.clv-ed-cur.manque)),
+#player.on #p-body .clv-ligne.depart-faux #clvSaisie,
+#player.on #p-body:has(.clv-correction) #clvSaisie{
+  /* Afficher le verdict dès le premier rendu, même si WebKit a reporté
+     la dernière trame de la sélection. La secousse reste indépendante. */
+  transition-property:font-size;
+  background:var(--ex-erreur,#ffdfd4);border-color:#c45339;color:var(--ex-encre,#35220d)
+}
+#player.on #p-body :is(#clvSaisie,#dtmSai) .clv-ed-faute{color:#ae210f}
+#player.on #p-body :is(#clvSaisie,#dtmSai) .clv-ed-cur.manque{background:#ae210f}
+
+/* Correction et réussite. Les zones de grammaire et signes conservent
+   leur contraste, y compris au moment d’une relecture. */
+#player.on #p-body :is(#clvPleine,.clv-correction .bonne,#dtmVif .dtm-mot),
+#player.on #p-body .dtm-zone.attente #dtmSai:not(.vide),
+#player.on #p-body .d9-valid .d9-mot:not(.d9-trou,.faute){
+  --hl:#104b69;
+  background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-radius:9px;text-shadow:none
+}
+#player.on #p-body :is(#clvPleine,.clv-correction .bonne){box-shadow:0 0 0 4px var(--ex-succes,#d2e8a4)}
+#player.on #p-body #clvPleine .clv-mot{color:inherit}
+#player.on #p-body .d9-valid .d9-mot.faute{
+  background:var(--ex-erreur,#ffdfd4);color:#952f1b;border-radius:9px;text-shadow:none
+}
+/* Prendre cinq pixels dans les marges existantes. La largeur totale et les
+   retours à la ligne restent ceux de la composition mesurée du verset. */
+#player.on #p-body .d9-valid .d9-mot{
+  padding-inline:.12em;margin-inline:.05em
+}
+#player.on #p-body :is(#dtmVif .dtm-mot.en,.d9-valid .d9-mot.en){
+  box-shadow:inset 0 0 0 2px currentColor
+}
+
+/* La zone visible d'un navigateur avec ses barres peut être plus basse que
+   l'écran déclaré. Conserver l'échelle de la loupe et des grands caractères. */
+@media(max-height:760px) and (orientation:portrait) {
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body:is(.p-clv,.p-d9,.p-u8,.p-clh,.p-apf,.p-trc,.p-ext,.p-chf,.p-qrg,.p-asm2,.p-fa,.p-cna,.p-scb,.p-lnc,.p-ae,:has(.grps,.rl-sieges,#verseBox,.vspk)){
+   --ech:min(var(--ech-cadre,0.88),1);
+ }
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body:is(.p-clv,.p-fa,.p-ae,.p-qrg,.p-cna,.p-scb,.p-ext,.p-trc,:has(.grps,.rl-sieges)) {
+   row-gap:6px;padding-block:2px 4px;
+ }
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body .lg-hamza.rl-sieges{margin-block:5px 0}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body .rl-sep{margin-top:5px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body .sigchip:has(+.grps){margin-block:6px 16px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-clv .clv-illu img{max-height:clamp(54px,calc(100dvh - 602px),132px)}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-clv .clv-fin:empty{display:none}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-clv:not(.clv-aere) .clv-ligne .clv-saisie:not(.bon){padding-block:6px 2px;line-height:1.55}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-cna:has(.cna-banque :nth-child(4)) .cna-stim img{max-height:clamp(84px,calc(100dvh - 552px),150px)}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-ae .ae-lignes:has(>:nth-child(7)) .ae-zone{min-height:43px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-trc .trc-bank:not(.versets):has(>:nth-child(9)) .trc-carte{font-size:29px;line-height:1.5;padding-block:3px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-qrg .qrg-rappel.cadres .qrg-forme{padding:0 6px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-qrg .qrg-rep{padding-block:6px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-ext .ext-ligne:not(.lien){margin-block:6px;font-size:min(36px,5.3dvh);line-height:1.72}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-ext .ext-mot:not(.lien){line-height:1.65}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-scb .scb-passages.suivi.serres.verset{--pfs:21px;gap:6px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-scb .scb-passages.suivi.serres.verset .scb-mots{line-height:1.72}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-scb:has(.scb-choix.touche) #scbFr:empty{display:none}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-scb .scb-choix.colonne.touche .scb-carte{padding-block:2px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-scb .scb-choix.colonne.touche .scb-carte .ar{line-height:1.4}
+ html:not(.gtexte) #player.u8 #p-body:has(.tri9) .tri9 .colh{height:46px}
+ html:not(.gtexte) #player.u8 #p-body:has(.tri9) .tri9 .r9{height:35px}
+ html:not(.gtexte) #player.on:not(.loupe-on) #p-body.p-scb .scb-note{max-width:100%;font-size:16px;line-height:1.35}
+}
+
+/* Jeux de repérage. La lecture puis le passage puis le nombre de signes
+   trouvés occupent le même ordre quel que soit le signe recherché. */
+#player.on #p-body:has(> .verse.spot) > #spot-c{order:1}
+#player.on #p-body:has(> .verse.spot)::after{order:2}
+#player.on #p-body :is(.vtools,.lm-outils){gap:14px}
+#player.on #p-body:has(> .verse.spot) > .vtools{padding-bottom:14px}
+#player.on #p-body :is(.vtools,.lm-outils) :is(.vspk,.lm-spk){
+  padding:0;align-items:center;justify-content:center;min-height:calc(44px / var(--ech,1));width:76px;
+}
+#player.on #p-body :is(.vtools .qari-nom,.lm-outils .lm-nom){font-size:16px;color:var(--voyage-doux)}
+#player.on #p-body:is(.p-lm,:has(> .verse.spot)) :is(#spot-c,#lmCompte){margin-top:8px}
+#player.on #p-body > .agrid:not(.agrid-rl):has(~ #fs-c) .ag:not(.hit,.miss,.pop) .ag-encre{color:var(--cle-encre)}
+#player.on #p-body .agrid + #fs-c{margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes repere-trouve{0%{transform:scale(.88)}60%{transform:scale(1.09)}}
+ #player.on #p-body .agrid .ag.hit .ag-encre{animation:repere-trouve .23s ease-out}
+}
+
+/* Un même geste de visée dans les scènes et dans les versets. Le repère
+   ne déplace ni le projectile ni le point de départ de sa trajectoire. */
+#player.on #p-body .lnc-boite{min-width:min(100%,170px)}
+@media(min-height:620px){#player.on #p-body .lnc-fr{font-size:20px}}
+@media(max-height:550px){#player.on #p-body .lnc-piste:not(.fin){min-height:77px}}
+/* À l’entrée, éloigner le bouton des cibles même si le français occupe trois lignes. */
+#player.on #p-body .d4-depart{top:16%}
+#player.on #p-body .d4-fr{zoom:calc(1 / var(--ech,1))}
+#player.on #p-body .d4-fr,.p-d4 .d4-fr .prop{font-size:var(--vg-texte,20px)!important;text-wrap:balance}
+#player.on #p-body :is(.d4-projectile,.lnc-projectile){min-width:min(100%,156px)}
+#player.on #p-body .lnc-projectile:not(.tenu,.miss,.vg-juste,.vg-erreur)::before{
+  content:"";position:absolute;left:50%;top:-14px;width:10px;height:10px;pointer-events:none;
+  border-top:3px solid var(--voyage-miel);border-left:3px solid var(--voyage-miel);
+  transform:translateX(-50%) rotate(45deg);border-radius:3px 0 0;
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes vise-vers-le-haut{50%{transform:translate(-50%,-4px) rotate(45deg)}}
+ #player.on #p-body .lnc-projectile::before{animation:vise-vers-le-haut .85s ease-in-out 2}
+}
+#player.on #p-body :is(.d4-depart,.d6-depart) .cta{
+  background:var(--voyage-action);color:#35210e;border-radius:18px;box-shadow:0 5px var(--voyage-ombre)
+}
+#player.on #p-body :is(.d4-depart,.d6-depart) .cta:active{transform:translateY(4px);box-shadow:none}

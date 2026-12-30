@@ -1054,7 +1054,12 @@ html.gtexte .bq #bq-balance{font-size:14px;padding-inline:5px}
 .bq .disque-case.sombre{border-style:dashed;background:var(--soft);color:var(--muted)}
 .disque-case.sombre .bq-masc{filter:grayscale(1);opacity:.58}
 .disque-tenues + .lm7-pied{position:static;background:none}
-@media(min-height:600px){
+#lmPopup .lm7-pied [data-lm="boutique-popup"] {
+  background:#f3a928;color:#35210e;border:0;border-radius:14px;box-shadow:0 3px #a96321;
+  font:900 17px/1.2 var(--ui);min-height:46px
+}
+#lmPopup .lm7-pied [data-lm="boutique-popup"]:active {translate:0 2px;box-shadow:0 1px #a96321}
+@media(min-height:500px){
  .lm7-defile:has(.disque-tenues){display:flex;flex-direction:column;overflow:hidden}
  .lm7-defile:has(.disque-tenues)>.lm12-ong{width:100%;flex:none;box-sizing:border-box}
  .disque-tenues{display:flex;flex-direction:column;min-height:0;width:100%}
@@ -1064,6 +1069,169 @@ html.gtexte .bq #bq-balance{font-size:14px;padding-inline:5px}
 /* Mon disque · Arrière-plan */
 .disque-fonds .disque-liste{padding-top:10px}
 .disque-fonds .disque-fond .scenery{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:9px;z-index:auto}
-.disque-fonds .sombre .scenery{filter:grayscale(1);opacity:.58}
+/* Garder la neige et les autres paysages clairs lisibles même grisés. */
+.disque-fonds .sombre .scenery{filter:grayscale(1);opacity:.76}
 .disque-fonds .lm12-sws{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;justify-items:center}
 .disque-fonds .lm12-st{margin:20px 0 14px;text-transform:none;font-size:16px;letter-spacing:normal;color:var(--cream)}
+
+/* Voyage · début du portrait */
+/* ALAQ · Voyage · Profil et humeurs */
+#brand .lmv-profil,.deskbrand .lmv-profil {
+  display:flex;align-items:center;justify-content:center;flex:none;
+  border:0;background:transparent;padding:4px;min-width:44px;min-height:44px;
+  cursor:pointer;touch-action:manipulation;border-radius:50%;
+}
+#brand .lmv-profil {margin:-7px}
+.deskbrand .lmv-profil {margin-inline:auto}
+#brand #blogo[hidden],.deskbrand .dlg[hidden]{display:none}
+.lmv-avatar {
+  position:relative;display:block;flex:none;width:100%;height:100%;
+  border-radius:50%;overflow:hidden;isolation:isolate;pointer-events:none;background:#f2e9da;
+}
+html.clair .lmv-avatar {background:#2A1A0C}
+.lmv-profil .lmv-avatar {width:36px;height:36px;box-shadow:0 0 0 2px #ffc266,0 3px 4px #25171233}
+.deskbrand .lmv-avatar {width:48px;height:48px}
+.lmv-avatar img.lmv-decor {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.lmv-avatar img.lmv-dessin {
+  position:absolute;top:-5%;left:-1%;width:102%;height:119%;
+  object-fit:contain;pointer-events:none;transform-origin:50% 50%;
+  max-width:none;max-height:none;display:block
+}
+.lmv-avatar[data-ami=zamaan] img.lmv-dessin {top:3%}
+.lmv-avatar[data-ami=houda] img.lmv-dessin {top:-11%}
+.lmv-avatar[data-humeur=reflexion] img.lmv-dessin {rotate:6deg}
+.lmv-avatar[data-humeur=sommeil] img.lmv-dessin {rotate:-9deg}
+.lmv-avatar[data-humeur=clin] img.lmv-dessin {rotate:-5deg}
+.lmv-profil .lmv-avatar img.lmv-dessin {scale:1.26}
+:is(.lmv-profil,.lmv-choix):focus-visible {outline:3px solid var(--gold2);outline-offset:2px}
+:is(.lmv-profil,.lmv-choix):active {translate:0 2px}
+#view-prog .lm-tabs {border-radius:26px}
+#view-prog .lm-tabs button {border-radius:24px;padding-inline:3px;font-weight:900}
+#view-prog .lm-tabs button[aria-current=page],#lmPopup .lm12-ong button.on {background:#f8b134;color:#392108;box-shadow:inset 0 -3px #d58c1b}
+#view-prog .lm7-user {flex-wrap:nowrap;gap:clamp(11px,3.8vw,22px)}
+#view-prog .lm7-avatar {
+  width:clamp(66px,22vw,96px);height:auto;aspect-ratio:1;display:block;
+  border:0;box-shadow:0 0 0 2.5px #efb451,0 0 0 5px #442e1f,0 6px 12px #160c084a
+}
+#view-prog .lm7-avatar .lmv-avatar {position:absolute;inset:0}
+#view-prog .lm7-avatar .lm7-pen {background:#ffb43e;color:#432008;border-color:var(--bg);z-index:1}
+#view-prog .lm7-pen svg {color:inherit}
+#view-prog .lm7-champs {gap:7px;flex:1}
+#view-prog .lm7-champ {min-height:46px;padding:6px 12px;border-radius:14px}
+#view-prog .lm7-lib,#view-prog .dv-box strong {font-weight:900;letter-spacing:.085em;font-size:clamp(10px,2.95vw,13px)}
+#view-prog .lm7-val {font-weight:900;max-width:100%}
+#view-prog .lm7-champ-ro .lm7-val {font-size:.92em;overflow-wrap:anywhere;white-space:normal}
+#view-prog .dv-grid .dv-box {border-radius:17px}
+#view-prog .dv-grid .dv-box,#view-prog .lm7-champ {
+  background:var(--cle-fond);color:var(--cle-encre);border-color:var(--cle-bord);
+  box-shadow:0 2px 0 #120b0626,inset 0 1px 1px #fff3
+}
+#view-prog .dv-grid .dv-box strong {color:var(--cle-doux)}
+#view-prog .dv-grid .dv-box:nth-child(n+3)>span {min-height:42px}
+#view-prog .dv-grid button:active {translate:0 2px}
+#lmPopup .lm12-ong {max-width:380px;box-sizing:border-box}
+#lmPopup .lm12-ong button {font-size:clamp(13px,3.8vw,16px);min-width:0;padding:0 2px;font-weight:900}
+#lmPopup .lm12-ong button:first-child {flex:1.32}
+.lmv-humeurs {margin:12px auto 4px}
+.lmv-grille {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.9vh,18px) clamp(10px,3vw,16px);padding:4px 2px 8px}
+.lmv-choix {
+  position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;
+  gap:clamp(6px,1.1vh,12px);padding:clamp(10px,1.7vh,16px) 0 clamp(8px,1.3vh,14px);
+  border:2px solid #665044;background:linear-gradient(155deg,#524034,#382d27);
+  border-radius:clamp(20px,6.6vw,30px);box-shadow:0 4px #1d1714;
+  font:900 clamp(16px,4.7vw,20px)/1.3 var(--ui);color:#f7e8d5;cursor:pointer
+}
+.lmv-choix[aria-pressed=true] {color:#ffdc91;background:linear-gradient(145deg,#795329,#513519);border-color:#ffbf4a;box-shadow:0 4px #995a1e}
+html.clair .lmv-choix {color:#47311f;background:#fff9ef;border-color:#cdb597;box-shadow:0 4px #b69e81}
+html.clair .lmv-choix[aria-pressed=true] {color:#492e06;background:#ffe4ae;border-color:#bc790a;box-shadow:0 4px #88541a}
+.lmv-medaille {position:relative;width:min(34vw,17vh,126px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #22191780,0 3px 4px #2219175e}
+.lmv-medaille i {
+  display:none;position:absolute;bottom:0;right:0;width:clamp(24px,8vw,34px);aspect-ratio:1;
+  border-radius:50%;background:#ffbf4a;color:#452307;box-shadow:0 2px 3px #10090570;
+  align-items:center;justify-content:center;font-style:normal
+}
+.lmv-choix[aria-pressed=true] i {display:flex}
+.lmv-choix[aria-pressed=true] .lmv-medaille {box-shadow:0 0 0 2px #ffbf4a}
+@media (prefers-reduced-motion:no-preference) {
+ .lmv-avatar[data-humeur=clin] img.lmv-dessin {animation:lmv-salue 3.6s ease infinite}
+ .lmv-avatar[data-humeur=sourire] img.lmv-dessin {animation:lmv-rire 4.1s ease-in-out infinite}
+ .lmv-avatar[data-humeur=reflexion] img.lmv-dessin {animation:lmv-reve 4.1s ease-in-out infinite}
+ .lmv-avatar[data-humeur=sommeil] img.lmv-dessin {animation:lmv-dort 3.8s ease-in-out infinite}
+}
+@keyframes lmv-salue{0%,49%,100%{rotate:-6deg}61%,83%{rotate:0deg}90%{rotate:-8deg}}
+@keyframes lmv-rire{0%,21%,100%{translate:0 0}7%,16%{translate:0 -3%}11%{translate:0 -1%}}
+@keyframes lmv-reve{0%,61%,100%{rotate:6deg}23%,49%{rotate:10deg}76%{rotate:1deg}}
+@keyframes lmv-dort{0%,100%{translate:0 4%;rotate:-11deg}50%{translate:0 1%;rotate:-7deg}}
+#view-prog .lm7-champs {grid-template-columns:minmax(0,1fr)}
+#view-prog .lm7-champ {min-width:0}
+#view-prog .lm7-champ button {min-width:0}
+body:has(#plusVoile.on) .topbar:has(.lmv-profil) {z-index:39;pointer-events:none}
+body:has(#plusVoile.on) .topbar .lmv-profil {pointer-events:auto}
+/* Voyage · fin du portrait */
+
+/* An-Nās · U1. Petits masques du récit d’Omar conservés sur les plans d’origine. */
+.lm-omar-masque{pointer-events:none}
+.lm-omar-masque[data-img="04"]{translate:0 -.74%;clip-path:inset(55.76% 29.8% 43.45% 68.7%)}
+.lm-omar-masque[data-img="05"]{translate:0 -1.3%;clip-path:inset(71.37% 33.1% 27.1% 64.8%)}
+.lm-omar-masque[data-img="06"]{translate:0 -.69%;clip-path:inset(62.49% 64.8% 36.87% 34.2%)}
+.lmz-couv-img.lm-omar-masque{translate:0 -.91%;clip-path:inset(65.81% 28.7% 33.44% 70.34%)}
+/* Le compositeur WebKit peut afficher le titre du verso en miroir, même à livre fermé.
+   La face visible change au passage à 90° de la rotation de 1,1 s. */
+#lmLivre:has([data-lm="livre-lire:11401"]):not(.ouvert) .lmz-rabat-ar,
+#lmLivre:has([data-lm="livre-lire:11401"]).ouvert .lmz-rabat-av{visibility:hidden}
+#lmLivre:has([data-lm="livre-lire:11401"]).ouvert:not(.zoom) :is(.lmz-rabat-ar,.lmz-rabat-av){transition:visibility 0s .418s}
+/* Profil Voyage. Les boutons conservent leurs actions, les quatre valeurs viennent du profil réel. */
+.topbar .stat.lmv-solde {font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.topbar .stat.lmv-solde i {font-size:19px}
+@media (max-width:360px) {
+  .topbar .stats:has(.lmv-solde) {gap:5px;font-size:13px}
+  .topbar .stats:has(.lmv-solde) .stat {gap:3px}
+}
+#view-prog .lm-tabs {
+  background:#1a141342;border-color:#fff1d819;border-radius:16px;
+  margin-bottom:clamp(12px,3.8vw,19px)
+}
+#view-prog .lm-tabs button {font-size:clamp(13px,3.87vw,17px);border-radius:12px;color:#d9c7b5}
+#view-prog .lm-tabs button[aria-current=page] {
+  background:linear-gradient(#ffbd4f,#ee9820);box-shadow:inset 0 1px #ffdb84,0 2px 3px #140b0b51;color:#402008
+}
+#view-prog .lm7-champ,#view-prog .dv-grid .dv-box {
+  background:#f7ecdb;color:#422a19;border:0;box-shadow:0 2px 0 #120b0626,inset 0 1px 1px #fff7
+}
+#view-prog .lm7-champ {min-height:clamp(46px,13vw,61px);line-height:1.17}
+#view-prog .lm7-champ .lm7-val {color:#422a19}
+#view-prog .lm7-champ .lm7-val.vide,#view-prog .lm7-champ .lm7-lib {color:#795c41}
+#view-prog .lm7-champ .lm7-ic {color:#9e4b09}
+#view-prog .lm7-lib,#view-prog .dv-box strong {line-height:1.35;letter-spacing:.105em}
+#view-prog .dv-grid {gap:clamp(9px,2.7vw,14px);margin:14px 0 16px}
+#view-prog .dv-grid .dv-box {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:5px;padding:7px 4px;min-height:clamp(78px,21.5vw,104px)
+}
+#view-prog .dv-grid .dv-box strong {color:#705237}
+#view-prog .dv-grid .dv-box:nth-child(n+3) {min-height:clamp(68px,19.5vw,88px)}
+/* Le filet entoure les silhouettes. La lampe garde la couleur et le halo du rang. */
+#view-prog .dv-grid .dv-box,#view-prog .dv-grid i.dv-graine {--dv-out:url(#dv-lisere-profil)}
+#view-prog .dv-grid i.dv-used {filter:var(--dv-out) grayscale(1) brightness(.66);opacity:.74}
+#view-prog .dv-grid .dv-box > span:has(.dv-epi) {gap:clamp(2px,1vw,6px);flex-wrap:nowrap}
+#view-prog .dv-grid .dv-epi {
+  gap:2px;white-space:nowrap;line-height:1;font-family:var(--ui);font-weight:900;
+  font-size:clamp(18px,5.6vw,24px);font-variant-numeric:tabular-nums
+}
+#view-prog .dv-grid .dv-epi img {
+  flex:none;width:clamp(26px,8.3vw,34px);height:auto;filter:var(--dv-out)
+}
+#view-prog .dv-grid .dv-box:nth-child(n+3)>span {min-height:0}
+#view-prog .dv-grid .dv-box b {font-weight:900;gap:7px}
+#view-prog .lm9-carte-w {width:96%}
+#view-prog .lm9-carte-w .cm {box-shadow:0 4px 12px #1c110b55}
+#view-prog .lm9-partage {background:#fff2de;border-color:#e8a44f;color:#432813;box-shadow:0 3px #a96321;font-size:16px}
+html.clair #view-prog .lm-tabs {background:#422a1910;border-color:#422a1926}
+html.clair #view-prog .lm-tabs button:not([aria-current]) {color:#60432c}
+html.clair #view-prog :is(.lm7-champ,.dv-grid .dv-box) {box-shadow:inset 0 0 0 1px #cbb89c,0 2px #120b061f}
+/* Le contact aimanté est commun à la pose au doigt et au glissement. */
+.lmz-aimant{pointer-events:none;transform-box:view-box}
+@media (prefers-reduced-motion:no-preference){
+ .lmz-aimant{animation:lmzClip .22s cubic-bezier(.15,.83,.3,1) both}
+ @keyframes lmzClip{0%{transform:translateY(-3px) scale(1.055)}32%{transform:scale(.972)}68%{transform:scale(1.013)}100%{transform:none}}
+}

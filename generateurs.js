@@ -176,6 +176,8 @@ function leconSyllabes(U,paires,fabrique,titreFuse){
   U.letters.forEach(L=>q.push({type:'fuse',L,mute:true,title:titreFuse+'\u00A0'+letAr(L),
     jeux:paires.map(p=>({chip:p[0],fus:fabrique(L,p[0])}))}));
   const syls=[];U.letters.forEach(L=>paires.forEach(p=>syls.push(fabrique(L,p[0]))));
+  q.push({type:'taprow',title:'Lis, puis touche pour écouter',colonnes:U.letters.length,
+    lignes:paires.flatMap(p=>U.letters.map(L=>fabrique(L,p[0]))),lecture:shuffle(syls.slice())});
   q.push({type:'bulles',syllabes:syls.slice()});
   const ordre=shuffle(syls.slice()), nEcrit=Math.ceil(ordre.length/2);
   ordre.forEach((s,k)=>{

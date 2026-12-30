@@ -45,47 +45,93 @@ function showStreak(){ // l'épi pousse du tas de terre ; le chiffre reste le ti
   document.getElementById('streak').classList.add('on');
   try{ serieMotsOuvrir(); }catch(e){}   // les mots du verset et la loupe (serie-mots.js)
   streakPrecharger();
-  /* La récitation de 2:261 part toute seule : exception voulue par Myriam, pour que le verset soit
-     entendu chaque jour — aucun autre écran ne doit réciter seul (journal : constance.js · récitation automatique).
-     ⚠️ Après le préchargement et dans un setTimeout : dans le même tour, le son partirait avant la fête.
-     ⚠️ L'autoplay peut être refusé : streakRecite a son propre catch, le refus reste silencieux. */
-  setTimeout(function(){
-    if(!document.getElementById('streak').classList.contains('on'))return; // écran déjà quitté
+  /* La récitation de 2:261 est l'exception quotidienne. Le haut-parleur
+     manuel, une sortie ou la mise en veille annulent le départ différé. */
+  clearTimeout(_streakDepart);
+  const gen=_sndGen;
+  if(!document.hidden)_streakDepart=setTimeout(function(){
+    if(gen!==_sndGen||document.hidden||!document.getElementById('streak').classList.contains('on'))return;
     try{ streakRecite(); }catch(e){}
   },420);
 }
-/* Le verset se précharge à l'ouverture de l'écran, pas au clic (sinon ~30 s de téléchargement devant la fête).
-   ⚠️ Le service worker ne le met pas en cache (requêtes Range) : le préchargement est le seul levier.
-   ⚠️ L'URL est gardée avec l'élément : le récitateur peut changer entre deux écrans. */
-let _streakA=null, _streakUrl='';
+/* Le verset 2:261 porte le numéro continu 268. La copie locale de Ḥuṣarī
+   et le flux de repli correspondent à la même prise. Les autres voix
+   conservent leur propre flux et leurs propres repères. */
+let _streakA=null, _streakUrl='', _streakDepart=0;
 function streakPrecharger(){
   try{
-    const url=qariUrlCdn(qariCur(),268);
-    if(_streakA&&_streakUrl===url)return;
-    _streakA=new Audio(); _streakA.preload='auto'; _streakA.src=url; _streakUrl=url;
+    const v=qariCur(), url=v.id==='ar.husary'?'audios-app-alaq/recit/ar.husary/268.mp3':qariUrlCdn(v,268);
+    if(_streakA&&_streakUrl===url&&!_streakA.error&&
+       (!_streakA.getAttribute||_streakA.getAttribute('src')===url))return;
+    // Au geste « Continuer », réserver le lecteur déjà autorisé sur iOS.
+    // Le même élément jouera après le semis, sans nouveau geste.
+    _streakA=typeof audioBeni==='function'?audioBeni(url):new Audio(url);
+    _streakA.preload='auto'; _streakUrl=url;
     try{_streakA.load();}catch(e){}
   }catch(e){ _streakA=null; _streakUrl=''; }
 }
-/* 2:261 dans la voix choisie : numéro 268 du mushaf continu (la Fātiḥa compte 7 versets).
-   ⚠️ Fichier non hébergé chez nous : il passe par le flux, et hors ligne on le dit. */
+function streakInterrompre(){
+  clearTimeout(_streakDepart);
+  if(_streakA&&_curAudio===_streakA){
+    _streakA.onended=_streakA.onerror=null;
+    stopAudio();
+    try{serieMotsArret();}catch(e){}
+    spkOff(document.getElementById('streakSpk')?.querySelector('.spk'));
+  }
+}
+try{
+  document.addEventListener('visibilitychange',function(){ if(document.hidden)streakInterrompre(); });
+  window.addEventListener('pagehide',streakInterrompre);
+}catch(e){}
 function streakRecite(){
+  clearTimeout(_streakDepart);
+  if(document.hidden)return;
   var b=document.getElementById('streakSpk');
-  if(_curAudio&&!_curAudio.paused){ stopAudio(); try{ serieMotsArret(); }catch(e){} spkOff(b&&b.querySelector('.spk')); return; }
+  if(_curAudio&&_curAudio===_streakA&&!_curAudio.paused){ streakInterrompre(); return; }
   stopAudio();
-  var url=qariUrlCdn(qariCur(),268);
-  /* on reprend l'élément préchargé s'il porte LA MÊME voix, sinon on en fait un */
-  var a=(_streakA&&_streakUrl===url)?_streakA:new Audio(url);
-  try{ a.currentTime=0; }catch(e){}
-  var gen=_sndGen; _curAudio=a;
+  streakPrecharger();
+  var a=_streakA;
+  if(!a){toast('Récitation indisponible sans connexion');return;}
+  var gen=_sndGen, flux=qariUrlCdn(qariCur(),268);
+  _curAudio=a;
   spkOn(b&&b.querySelector('.spk'));
-  var fin=function(){ if(gen===_sndGen)spkOff(b&&b.querySelector('.spk')); };
-  a.addEventListener('ended',fin,{once:true});
-  a.addEventListener('error',function(){ fin(); toast('Récitation indisponible sans connexion'); },{once:true});
-  var p=a.play(); if(p&&p.catch)p.catch(function(){ fin(); toast('Récitation indisponible sans connexion'); });
-  try{ serieMotsSuivre(a); }catch(e){}   // les mots s'allument au fil du son (serie-mots.js)
+  function actif(){return gen===_sndGen&&_curAudio===a;}
+  function fin(){
+    if(!actif())return;
+    a.onended=a.onerror=null;
+    _curAudio=null;
+    spkOff(b&&b.querySelector('.spk'));
+    try{serieMotsArret();}catch(e){}
+  }
+  function lancer(url){
+    // L'événement error et le rejet de play() peuvent viser le même essai.
+    function echec(err){
+      if(!actif()||url!==_streakUrl||document.hidden)return;
+      if(err&&err.name==='AbortError'){fin();return;}
+      if(err&&err.name==='NotAllowedError'){fin();toast('Touche le haut-parleur pour écouter le verset');return;}
+      if(url!==flux){
+        a.onerror=null;
+        a.src=_streakUrl=flux;
+        lancer(flux);
+        return;
+      }
+      fin();toast('Récitation indisponible sans connexion');
+    }
+    globalThis.AlaqEcoute?.lier(a,b);
+    a.onended=fin;a.onerror=echec;
+    try{ a.currentTime=0; }catch(e){}
+    try{
+      var p=a.play(); if(p&&p.catch)p.catch(echec);
+      if(actif()&&url===_streakUrl)try{serieMotsSuivre(a);}catch(e){}
+    }catch(e){echec(e);}
+  }
+  lancer(_streakUrl);
 }
 function streakContinue(){
+  clearTimeout(_streakDepart);
+  if(_streakA&&_streakA===_curAudio)_streakA.onended=_streakA.onerror=null;
   stopAudio();
+  _streakA=null; _streakUrl='';
   try{ serieMotsFermer(); }catch(e){}
   document.getElementById('streak').classList.remove('on');
   if(obAccountPending){ obAccountPending=false; showObAccount(); return; }
@@ -178,6 +224,9 @@ function confettiBurst(){
       sz:4+Math.random()*5, c:cols[i%cols.length], r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3});
     let t0=null;
     function fr(ts){
+      // La clôture Voyage installe ses propres étoiles dans le même tour.
+      // Laisser les autres fêtes utiliser leur effet habituel.
+      if(t0===null && document.querySelector('#finish.on.voyage-bilan')){cv.remove();return}
       if(t0===null)t0=ts;const el=(ts-t0)/1000;
       ctx.clearRect(0,0,innerWidth,innerHeight);
       P.forEach(q=>{
@@ -203,10 +252,22 @@ function award(id){
 /* Le badge ne passe pas par-dessus la fin de leçon, la série ou la création du compte :
    il attend qu'aucun de ces écrans ne soit ouvert, puis se montre, un à la fois. */
 let _badgesMinuteur=null;
+let retourBadges=null;
+function badgesAvantRetour(){
+  if(!S.badgesAVoir?.length || _badgeGene())return false;
+  retourBadges=S;
+  badgesAttendre();
+  badgeSuivant();
+  return true;
+}
+function finirBadges(){
+  clearInterval(_badgesMinuteur);_badgesMinuteur=null;
+  const profil=retourBadges;retourBadges=null;
+  if(profil===S)returnFromPlayer();
+}
 function badgesAttendre(){ if(!_badgesMinuteur)_badgesMinuteur=setInterval(badgeSuivant,400); }
 function _badgeGene(){
   if(document.querySelector('.nas-dialog[open]'))return true;
-  if(document.querySelector('#home[data-retour-inscription]'))return true;
   if(document.querySelector('.finish.on:not(#badgeNeuf)'))return true;
   if(document.getElementById('essaiOral'))return true;   // l'essai du micro n'existe dans la page qu'ouvert
   /* le lecteur du Coran aussi : 3 minutes de lecture valident le jour, et un badge de série ne passe pas par-dessus la lecture */
@@ -218,13 +279,14 @@ function badgeSuivant(){
   const file=S.badgesAVoir||[];
   const m0=document.getElementById('badgeNeuf');
   if(m0&&m0.classList.contains('on'))return;
-  if(!file.length){ clearInterval(_badgesMinuteur); _badgesMinuteur=null; return; }
+  if(!file.length){ finirBadges(); return; }
   if(_badgeGene())return;
   if(file[0].indexOf('fete:')===0){ peindreFete(m0,file[0],file.length-1); return; }
   const b=BADGES.find(x=>x[0]===file[0]);
   if(!b){ file.shift(); save(); return; }
   let m=m0;
   if(!m){ m=document.createElement('div'); m.className='finish'; m.id='badgeNeuf'; document.body.appendChild(m); }
+  if(window.voyageSucces && window.voyageSucces.coffre(m,file))return;
   const reste=file.length-1;
   m.innerHTML='<div class="bn-lab">Nouveau badge</div>'+
     '<div class="succ-big bn-img pop"><img src="badges/'+b[0]+'.png" alt=""></div>'+
@@ -261,7 +323,8 @@ function badgeVu(){
   try{ mascotteStop(); }catch(e){}
   const m=document.getElementById('badgeNeuf'); if(m)m.classList.remove('on');
   (S.badgesAVoir||[]).shift(); save();
-  if((S.badgesAVoir||[]).length){ setTimeout(badgeSuivant,250); badgesAttendre(); }
+  if(S.badgesAVoir?.length)badgeSuivant();
+  else finirBadges();
 }
 function checkBadges(ctx){
   ctx=ctx||{};

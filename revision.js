@@ -3,7 +3,7 @@
      mot à mot HOROV et l'illumination (suivreVerset, suivreArret), playVerse, joueMotVerset,
      lireToutQoran, motBulle, motTap, numAyatHTML, « Lire la sourate » (ouvrirLireSourate),
      les cinq boîtes (BOITES, boiteTap, majParts, partTap), les lanceurs de partie et les
-     écrans Construire (vt*), Réécrire (le pas vwrite, joué par le clavier libre), Ordonner (st*), Réciter (_rec, recToggle…) ;
+     écrans Construire (vt*), Réécrire (le pas vwrite, joué par le clavier libre), Ordonner (st*), Réciter (_rec, recPreparer) ;
    · le vocabulaire : allReviewWords, dueReviewWords, REV_INT…, startReview (match, vf, mcq,
      assemble), le stylo ✏️ (openWrite, closeWrite : le clavier des leçons dans une fenêtre) ;
    · la grammaire : NOTIONS_GRAM, gramEcransU8/U9/U10, gramChoisir et sa rotation (alaq_gramvu),
@@ -196,7 +196,7 @@ function qariHear(id,ev){
   var a=new Audio(u); _curAudio=a;
   var ko=function(){ if(gen!==_sndGen)return; _qariPlay=null; qariRender(); toast('Récitation indisponible sans connexion'); };
   var brancher=function(x){
-    x.addEventListener('playing',function(){ if(gen===_sndGen)qariRender('play'); },{once:true});
+    x.addEventListener('playing',function(){ if(gen===_sndGen){ qariRender('play'); globalThis.AlaqEcoute?.lier(x,document.querySelector('.qhear .spk.on')); } },{once:true});
     x.addEventListener('ended',function(){ if(gen!==_sndGen)return; _qariPlay=null; qariRender(); },{once:true});
   };
   brancher(a);
@@ -390,6 +390,7 @@ function playVerse(i){ // le verset : fichier HÉBERGÉ si la voix l'a, sinon le
     // ⚠️ un haut-parleur par verset : on allume celui de CE verset
     var _ondes=function(x){ var s=document.querySelector('[data-suivre="'+i+'"] .vspk-in .spk')||
                                     document.querySelector('.vspk .spk'); if(!s)return;
+      globalThis.AlaqEcoute?.lier(x,s);
       x.addEventListener('playing',function(){ if(gen===_sndGen)s.classList.add('on'); });
       x.addEventListener('ended',function(){ s.classList.remove('on'); });
       x.addEventListener('pause',function(){ s.classList.remove('on'); });
@@ -766,11 +767,12 @@ function reviserDuJour(){
   if(pl&&pl.classList.contains('on'))backTo=null;
 }
 
-function startReview(){
+function startReview(leconAuPuits){
   if(!lecteurPret())return;   // le lecteur est un module : sans lui, #player serait un voile vide (voir lecteurPret)
   const pool=allReviewWords();
   if(!pool.length){ toast('Termine d\u2019abord la leçon « Lire des mots » pour débloquer la révision'); return; }
   const due=reviewSessionWords();
+  if(S.hearts<=0&&window.__alaqPuits?.commencer(pool,due,leconAuPuits))return;
   // session = les mots dus ; s'il n'y en a aucun, entraînement libre sur des mots appris au hasard
   const libre=(due.length===0);
   const bag=shuffle(libre?shuffle(pool).slice(0,REVIEW_CAP):due);
@@ -781,13 +783,17 @@ function startReview(){
   // vient de découvrir. 1-2 « je le reconnais » · 3 « je sais le retrouver » · ≥4 « je sais le produire ».
   const qs=[];
   // 1) échauffement — association NON notée : elle réveille la mémoire, elle ne juge pas (§2.2)
-  if(bag.length>=2)qs.push({type:'match', graded:false, pairs:bag.map(w=>({ar:w.w,fr:w.fr,w:w.w}))});
+  // Deux sens affichés identiques rendraient la réponse arbitraire.
+  // Seul le tableau d'échauffement est filtré. Le sac noté reste intact.
+  const echauffement=bag.filter((mot,i,tous)=>tous.findIndex(w=>w.fr===mot.fr)===i);
+  if(echauffement.length>=2)qs.push({type:'match', graded:false, pairs:echauffement.map(w=>({ar:w.w,fr:w.fr,w:w.w}))});
   // 2) vrai ou faux 45 s — UN écran qui couvre tous les mots, et c'est lui qui note la reconnaissance
-  qs.push({type:'vf', graded:true, weight:bag.length, words:bag.slice(), pool:pool, secs:45});
+  qs.push(chronoRevision(bag,pool));
   // 3) QCM — palier 3 seulement : le pont entre reconnaître et produire
-  shuffle(bag.slice()).filter(w=>revPalier(w)===3).forEach(w=>qs.push(mcq({prompt:'Que veut dire ce mot ?',glyph:w.w,glyphLinear:true,audio:w.w,graded:true,flip:true,answer:w.fr,revWord:w.w,options:frOptions(pool,w)})));
+  shuffle(bag.slice()).filter(w=>revPalier(w)===3).forEach(w=>qs.push(mcq({prompt:'Que veut dire ce mot ?',glyph:w.w,glyphLinear:true,audio:w.w,graded:true,answer:w.fr,revWord:w.w,options:frOptions(pool,w)})));
   // 4) écriture — palier ≥ 4 seulement : elle GRAVE un mot déjà solide, elle ne sert pas à le découvrir
   shuffle(bag.slice()).filter(w=>revPalier(w)>=REV_ECRIT_DES).forEach(w=>qs.push({type:'assemble', w, graded:true, fromFr:true, revWord:w.w}));
+  window.voyageMots?.(qs);
   QUEUE=qs; // on attaque directement l'exercice (règle Myriam : pas d'écran d'annonce)
   /* ⚠️ startReview ne passe pas par launchQuranReview : il pose le type lui-même, sinon la
      révision de vocabulaire hériterait du type de la session précédente. */
@@ -804,168 +810,175 @@ function startReview(){
   renderStep();
 }
 /* ----- association de mots (paires) ----- */
-function derangedOrder(base){ // renvoie une permutation de base sans aucun élément à sa place
-  const n=base.length; if(n<2)return base.slice();
-  for(let t=0;t<60;t++){ const p=shuffle(base.slice()); if(p.every((v,i)=>v!==base[i]))return p; }
-  return base.slice(1).concat(base.slice(0,1)); // repli : rotation (aucun point fixe)
+function derangedOrder(base){
+  return globalThis.AlaqCartes.sansVisAVis(base,shuffle);
+}
+// Même dessin pour chaque son, sans indice sur la réponse.
+function ondePaire(b,i){
+  b.setAttribute('aria-label','Écouter le son '+(i+1));
+  b.innerHTML=spkSVG('m-son');
 }
 function renderMatch(){
-  const M=window._mt, box=document.getElementById('matchBox'); if(!box)return;
-  let h='';
-  if(M.done.length){
-    h+='<div class="m-done">'+M.done.map(pi=>
-      '<div class="m-row"><span class="m-ar">'+M.pairs[pi].ar+'</span><span class="m-link">✓</span><span class="m-fr">'+M.pairs[pi].fr+'</span></div>').join('')+'</div>';
+  const M=window._mt, box=document.getElementById('matchBox'); if(!box||!M)return;
+  // Un tirage initial, puis les mêmes boutons jusqu’à la fin de la série.
+  if(!box.firstChild){
+    box.classList.add('m-ecoute');
+    const mot={cote:'L',ordre:M.leftPool,classe:'m-cell m-arc'};
+    const sens={cote:'R',ordre:M.rightPool,classe:'m-cell'};
+    M.jeu=globalThis.AlaqCartes.monter('paires',box,{
+      colonnes:[mot,sens],fixe:'L',
+      grille:'m-cols',colonne:'m-col',classes:{ok:'trouve',ko:'bad'},delai:620,
+      immediat:true,actif:()=>window._mt===M&&box.isConnected,
+      garder:({cote})=>M.audioSens&&!M.sansSon&&cote==='L',
+      toucher:(item,oppose)=>ecouterMatch(M,item,oppose),
+      selection(item){
+        M.sel=item?{side:item.cote,pi:item.pi}:null;
+        if(!item){M.voix=null;M.suite=null;stopAudio()}
+        renderMatch();
+      },
+      verdict:info=>verdictMatch(M,info),
+      contenu({b,cote,pi,rang:i}){
+        const mot=M.pairs[pi];
+        b.style.setProperty('--ligne',String(i+1));
+        b.dataset.cote=cote;b.dataset.p=String(i);
+        if(cote==='L'&&M.audioSens)ondePaire(b,i);
+        else b.textContent=cote==='L'?mot.ar:mot.fr;
+      }
+    });
+    M.cartes=M.jeu.cartes;
+    M.jeu.grille.style.setProperty('--part',Math.min(12.2,49/M.pairs.length)+'vh');
+    M.jeu.grille.style.setProperty('--m-rangs',String(M.pairs.length));
+    const suivi=document.createElement('div');
+    suivi.className='m-suivi';suivi.setAttribute('role','status');box.append(suivi);
+    if(M.audioSens){
+      const muet=document.createElement('button');
+      muet.className='m-sans';muet.type='button';muet.textContent='Sans le son';muet.setAttribute('aria-label','Continuer avec les mots écrits, sans le son');
+      muet.onclick=()=>{
+        stopAudio();M.jeu.annuler();M.sansSon=true;M.sel=null;M.voix=null;M.suite=null;
+        const titre=document.querySelector('#p-body .q-title');
+        if(titre){
+          titre.firstChild.textContent='Associe les mots';
+          titre.querySelector('.m-detail').textContent='Touche une carte de chaque côté.';
+        }
+        renderMatch();
+        box.querySelector('.m-arc:not(:disabled)')?.focus();
+      };
+      const outils=document.createElement('div');
+      outils.className='m-commandes';outils.append(suivi,muet);box.append(outils);
+    }
   }
-  if(M.leftPool.length){
-    h+='<div class="m-cols"><div class="m-col">'+
-      M.leftPool.map(pi=>'<button class="m-cell m-arc'+(M.sel&&M.sel.side==='L'&&M.sel.pi===pi?' sel':'')+'" onclick="matchTap(\'L\','+pi+',this)">'+M.pairs[pi].ar+'</button>').join('')+
-      '</div><div class="m-col">'+
-      M.rightPool.map(pi=>'<button class="m-cell'+(M.sel&&M.sel.side==='R'&&M.sel.pi===pi?' sel':'')+'" onclick="matchTap(\'R\','+pi+',this)">'+M.pairs[pi].fr+'</button>').join('')+
-      '</div></div>';
+  for(const {b,pi,cote} of M.cartes){
+    b.disabled=M.done.includes(pi);
+    if(M.audioSens&&cote==='L'&&(b.disabled||M.sansSon)){
+      b.removeAttribute('aria-label');b.lang='ar';b.dir='rtl';b.textContent=M.pairs[pi].ar;
+    }
   }
-  box.innerHTML=h;
+  const suivi=box.querySelector('.m-suivi');
+  if(M.audioSens)box.querySelector('.m-sans').hidden=M.sansSon||!M.leftPool.length;
+  suivi.classList.remove('a-revoir');
+  // Le compteur commun annonce déjà chaque paire au lecteur d’écran.
+  suivi.textContent=M.sel?(M.sel.side==='L'?'Retrouve sa traduction.':M.audioSens&&!M.sansSon?'Retrouve le son.':'Retrouve le mot arabe.'):'';
+  suivi.classList.toggle('complet',!M.leftPool.length);
 }
-function matchTap(side,pi,el){
-  const M=window._mt; if(!M)return;
-  if(side==='L'&&M.pairs[pi]&&M.pairs[pi].ar)speak(M.pairs[pi].ar); // le mot arabe se prononce au toucher (demande Myriam)
-  if(M.sel===null){ M.sel={side,pi}; renderMatch(); return; }
-  if(M.sel.side===side){ M.sel=(M.sel.pi===pi)?null:{side,pi}; renderMatch(); return; }
-  if(M.sel.pi===pi){           // bonne association (même paire des deux côtés)
+function effetMatch(M,son){
+  if(M.voix)M.suite=son;
+  else if(son==='validation')playSfx('bonne-reponse');
+  else if(son==='erreur')playSfx('erreur');
+  else window.voyageSon?.('selection');
+}
+function ecouterMatch(M,item,oppose){
+  const side=item.cote, pi=item.pi, el=item.b;
+  clearTimeout(M.attente);
+  if(side==='L'&&M.pairs[pi]?.ar&&!M.sansSon){
+    const jeton=M.voix={};M.suite=null;
+    const fini=()=>{
+      if(window._mt!==M||M.voix!==jeton||!el.isConnected)return;
+      M.voix=null;
+      if(M.suite){const son=M.suite;M.suite=null;effetMatch(M,son)}
+      if(M.audioSens&&!M.leftPool.length){ctaOn();document.getElementById('cta')?.classList.add('ok')}
+    };
+    if(M.audioSens){
+      jouerFichier(M.pairs[pi].prise,{fin:fini,relecture:true,el:el.querySelector('.spk')});
+    }else jouerMot(M.pairs[pi].ar,fini);
+  }else if(!oppose){
+    if(M.voix){stopAudio();M.voix=null;M.suite=null}
+    effetMatch(M,'selection');
+  }
+}
+function verdictMatch(M,{juste,pi,cartes}){
+  globalThis.window?.voyagePoint?.(juste); /* série ALAQ */
+  document.dispatchEvent(new CustomEvent('alaq:paire',{detail:juste}));
+  if(juste){
     M.done.push(pi);
     M.leftPool=M.leftPool.filter(x=>x!==pi);
     M.rightPool=M.rightPool.filter(x=>x!==pi);
-    M.sel=null; renderMatch();
-    if(M.leftPool.length===0)ctaOn();
-  } else {                     // mauvaise association : flash rouge bref
-    const selBtn=document.querySelector('.m-cell.sel'); if(selBtn)selBtn.classList.add('bad');
-    if(el)el.classList.add('bad');
-    // §2.2 : PLUS AUCUNE sanction cachée ici. L'association est un échauffement (graded:false) :
-    // elle réveille la mémoire, elle ne note pas. Le flash rouge suffit comme retour.
-    M.sel=null;
-    setTimeout(renderMatch,420);
+    M.sel=null;renderMatch();
+    if(!M.leftPool.length){
+      effetMatch(M,'validation');
+      if(!M.audioSens||!M.voix){ctaOn();document.getElementById('cta')?.classList.add('ok')}
+    }else if(!M.voix)effetMatch(M,'selection');
+  }else{
+    const suivi=cartes.L.closest('#matchBox').querySelector('.m-suivi');
+    M.sel=null;renderMatch();
+    effetMatch(M,'erreur');
+    suivi.classList.add('a-revoir');suivi.textContent='Essaie une autre paire.';
+    M.attente=setTimeout(()=>{if(window._mt===M&&cartes.L.isConnected)renderMatch()},620);
   }
 }
-/* ═══ §3.2 · VRAI OU FAUX, 45 SECONDES ═══
-   Un écran, deux couches : JEU (score, record : tous les tours) · MÉMOIRE (paliers : seuls les
-   VF_TOURS premiers tours de chaque mot) (journal : revision.js · vrai ou faux). */
-const VF_SECS=45, VF_TOURS=2;   // chaque mot est jugé sur exactement 2 tours : le vrai + un leurre
-let VFT=null;
-function vfStop(){ if(VFT){clearInterval(VFT);VFT=null;} }
-function vfRounds(st){
-  const r=[];
-  st.words.forEach(function(w){
-    r.push({w:w,fr:w.fr,vrai:true});
-    const autres=shuffle(st.pool.filter(function(x){return !memeSens(x.fr,w.fr);})); // même filtre que frOptions
-    r.push({w:w,fr:(autres[0]||w).fr,vrai:false});
+// Dessins du lexique existant uniquement. Aucun rapprochement approximatif
+// avec un autre mot, une forme inconnue reste en texte.
+function illustrationDuMot(ar,fr){
+  if(typeof U8==='undefined'||!U8.mots||!ar)return null;
+  const cle=Object.keys(U8.mots).find(k=>{
+    const m=U8.mots[k];
+    return [m.nu,m.def].some(t=>t&&t.normalize('NFC')===ar.normalize('NFC')) &&
+      [m.fr,m.un,m.le].includes(fr);
   });
-  return shuffle(r);
+  if(!cle||!/^[a-z0-9_-]+$/i.test(cle))return null;
+  const image=document.createElement('img');image.alt='';image.draggable=false;
+  image.onerror=()=>image.remove();
+  image.src='images-app-alaq/u8/'+cle+'.png';return image;
 }
-function vfStart(st){
-  window._vf={st:st,rounds:vfRounds(st),ri:0,good:0,vus:{},rates:{},left:(st.secs||VF_SECS),locked:false};
-  vfDraw();
-  vfStop();
-  VFT=setInterval(function(){
-    const V=window._vf; if(!V)return vfStop();
-    V.left-=0.25;
-    if(V.left<=0){ vfStop(); vfEnd(); } else vfTick();
-  },250);
-}
-function vfTick(){
-  const V=window._vf, b=document.getElementById('vfBar'); if(!V||!b)return;
-  const tot=V.st.secs||VF_SECS, bas=(V.left<=10);   // les 10 dernières secondes passent en corail
-  b.firstChild.style.width=Math.max(0,V.left/tot*100)+'%';
-  b.className='cbar'+(bas?' low':'');
-  const hd=document.getElementById('vfHd'); if(hd)hd.className='vf-hd'+(bas?' low':'');
-  const s=document.getElementById('vfSecs'); if(s)s.innerHTML=Math.ceil(V.left)+'<small>s</small>';
-}
-function vfMarkRecord(){
-  const V=window._vf; if(!V||V.good<=(S.vfBest||0))return;
-  const s=document.getElementById('vfScore'), r=document.getElementById('vfRec');
-  if(s)s.classList.add('rec'); if(r)r.classList.add('on');
-}
-function vfDraw(){
-  const V=window._vf; if(!V)return;
-  if(V.ri>=V.rounds.length)V.rounds=V.rounds.concat(vfRounds(V.st));  // il reste du temps : on recycle
-  const r=V.rounds[V.ri];
-  document.getElementById('p-body').innerHTML=
-    '<div class="vf-hd" id="vfHd"><span class="secs" id="vfSecs">'+Math.ceil(V.left)+'<small>s</small></span>'+
-      '<span class="score" id="vfScore">✓ '+V.good+'</span></div>'+
-    '<div class="cbar" id="vfBar"><i></i></div>'+
-    '<div class="recflash" id="vfRec">RECORD BATTU</div>'+
-    '<div class="vf-mid"><div class="vfbare" id="vfCard">'+
-      '<div class="ar">'+r.w.w+'</div><div class="fr">'+r.fr+'</div></div></div>'+
-    '<div class="vf-btns"><button class="vfb non" onclick="vfRep(0)">✗ NON</button>'+
-      '<button class="vfb oui" onclick="vfRep(1)">✓ OUI</button></div>';
-  vfTick(); vfMarkRecord();
-  speak(r.w.w);   // le mot se prononce à l'affichage ; le tour suivant coupe le précédent (stopAudio)
-}
-function vfRep(oui){
-  const V=window._vf; if(!V||V.locked)return; V.locked=true;
-  const r=V.rounds[V.ri], juste=(!!oui===r.vrai), k=r.w.w;
-  if(juste)V.good++;
-  // couche MÉMOIRE : au-delà de VF_TOURS, le tour est joué mais n'écrit rien
-  if((V.vus[k]||0)<VF_TOURS){
-    V.vus[k]=(V.vus[k]||0)+1;
-    if(REVSES&&REVSES[k]===undefined)REVSES[k]=true;
-    if(!juste){ if(REVSES)REVSES[k]=false; V.rates[k]=1; }
+
+/* §3.2 · Le vrai/faux est un pas ordinaire du registre. Seules la sélection
+   des mots et les écritures de révision appartiennent à cette session. */
+let suiviChrono;
+function chronoRevision(bag,pool){
+  const mots=bag.map(w=>({ar:w.w,fr:w.fr,son:w.w,choix:frOptions(pool,w).map(x=>x.txt)}));
+  function tours(){
+    const file=[];
+    mots.forEach(({fr},m)=>{
+      file.push({m,fr});
+      const autres=shuffle(pool.filter(x=>!memeSens(x.fr,fr)));
+      if(autres.length)file.push({m,fr:autres[0].fr});
+    });
+    return shuffle(file);
   }
-  const c=document.getElementById('vfCard'); if(c)c.classList.add(juste?'ok':'ko');
-  const s=document.getElementById('vfScore'); if(s)s.textContent='✓ '+V.good;
-  vfMarkRecord();
-  setTimeout(function(){                       // 150 ms de retour visuel, puis on enchaîne SANS confirmation
-    const W=window._vf; if(!W)return;
-    W.ri++; W.locked=false; if(W.left>0)vfDraw();
-  },150);
-}
-function vfEnd(){
-  const V=window._vf; if(!V)return;
-  vfStop(); stopAudio();
-  const st=V.st, rates=Object.keys(V.rates);
-  wrongCount+=rates.length;    // le score de fin de session compte les MOTS ratés, pas les tours
-  // §3.3 — chaque mot raté pousse UN item de rattrapage, et c'est un QCM : rejouer le même
-  // vrai/faux juste après le retour visuel ferait mémoriser l'écran, pas le mot ; et une
-  // reprise binaire se réussit une fois sur deux au hasard.
-  rates.forEach(function(k){
-    if(revMissedHas(k))return;                 // dédoublonnage : un mot raté deux fois = un seul item
-    const w=st.words.filter(function(x){return x.w===k;})[0]; if(!w)return;
-    MISSED.push(mcq({prompt:'Que veut dire ce mot ?',glyph:w.w,glyphLinear:true,audio:w.w,graded:true,
-                     flip:true,answer:w.fr,revWord:w.w,options:frOptions(st.pool,w)}));
+  const pas={type:'vrai-faux',graded:true,weight:mots.length,mots,tours:tours(),secondes:45,consigne:'Vrai ou faux ?'};
+  suiviChrono ??= new WeakMap();
+  suiviChrono.set(pas,{
+    tours, jouer:ar=>speak(ar), record:S.vfBest||0,
+    noter(m,juste){
+      if(!REVSES)return;
+      const k=mots[m].ar;
+      if(REVSES[k]===undefined||!juste)REVSES[k]=juste;
+    },
+    terminer(resultat){
+      const rates=resultat.rates, score=resultat.score;
+      wrongCount+=rates.size;
+      for(const m of rates){
+        const w=bag[m];
+        if(!revMissedHas(w.w))MISSED.push(mcq({prompt:'Que veut dire ce mot ?',glyph:w.w,
+          glyphLinear:true,audio:w.w,graded:true,answer:w.fr,revWord:w.w,options:frOptions(pool,w)}));
+      }
+      window._vfGraines=0; // finishReview est seul à créditer la session.
+      window._vfAncien=this.record;
+      window._vfPct=Math.round(score/Math.max(1,resultat.reponses)*100);
+      window._vfRecord=score>this.record;
+      if(window._vfRecord){ S.vfBest=score;save(); }
+    }
   });
-  const record=(V.good>(S.vfBest||0));
-  V.ancienBest=S.vfBest||0;
-  if(record){ S.vfBest=V.good; save(); }
-  // le taux de réussite du JEU : les tours joués, pas les paliers de mémoire
-  const tours=V.ri||1, pct=Math.round(V.good/Math.max(1,tours)*100);
-  /* Les félicitations ne viennent qu'à la fin de la session (finishReview), après les mots
-     à revoir. ⛔ Le jeu ne crédite pas de graines : finishReview seul verse, lui seul connaît
-     toutes les fautes (journal : revision.js · félicitations et double versement). */
-  window._vfGraines=0;
-  window._vfRecord=record; window._vfAncien=V.ancienBest||0;
-  window._vfPct=pct;
-  window._vf=null;
-  vfBilan(V.good,V.ancienBest,record,V.st.secs||VF_SECS);   // le bilan du chrono, puis CONTINUER → vfSuite
-}
-/* Le bilan, entre la fin des secondes et la suite (Myriam, 03/11) : les mots réussis, le record, et une jauge
-   dont le chiffre se pose au-dessus du bout du vert. Le pied reste caché (vfmode) : CONTINUER est à lui. */
-function vfBilan(good,ancien,record,secs){
-  const max=record?good:Math.max(ancien,1), fill=Math.min(100,Math.round(good/Math.max(1,max)*100));
-  const rec=ancien>0?(record?Math.round(ancien/good*100):100):null;   // où était l'ancien record sur la piste
-  const lib=record?'ancien record '+ancien:'record '+ancien;
-  document.getElementById('p-body').innerHTML=
-    '<div class="vf-bil"><div class="t">Temps écoulé</div><div class="n">'+good+'</div>'+
-      '<div class="u">'+(good>1?'mots réussis':'mot réussi')+' en '+secs+' s</div>'+
-      (record?'<div class="rec">RECORD BATTU</div>':'<div class="rec non">BON TRAVAIL !</div>')+
-      '<div class="jauge"><div class="piste"><div class="plein" style="width:'+fill+'%"></div>'+
-        '<span class="val'+(fill>=88?' fin':'')+'" style="left:'+fill+'%">'+good+'</span>'+
-        (rec!==null?'<div class="marque'+(rec>=88?' fin':'')+'" style="left:'+rec+'%"><span>'+lib+'</span></div>':'')+
-      '</div></div></div>'+
-    '<button class="vf-cta" onclick="vfSuite()">CONTINUER</button>';
-}
-function vfSuite(){
-  document.getElementById('player').classList.remove('vfmode');   // on rend le pied de page
-  /* ⚠️ advance(), SURTOUT PAS finishDisque : le QCM et l'écriture viennent après le vrai/faux.
-     C'est renderStep qui finit quand la file est vide. */
-  advance();
+  return pas;
 }
 function revMissedHas(w){ for(var i=0;i<MISSED.length;i++)if(MISSED[i].revWord===w)return true; return false; }
 
@@ -1077,16 +1090,22 @@ function startNoms(){
   // La leçon en 3 temps (Montessori) : nommer ①-②, reconnaître ③-⑧, restituer ⑨-⑪ (+ bilan = 12ᵉ écran)
   qs.push({type:'lumnoms',noms:T});
   qs.push({type:'match',graded:true,pairs:T.map(n=>({ar:n.ar,fr:n.fr}))});
-  T.forEach(n=>qs.push(mcq({prompt:'Que veut dire ce nom ?',audio:n.ar,graded:true,flip:true,answer:n.fr,
+  T.forEach(n=>qs.push(mcq({prompt:'Que veut dire ce nom ?',audio:n.ar,graded:true,answer:n.fr,
     options:shuffle(T.map(m=>({txt:m.fr,key:m.fr})))})));
-  T.forEach(n=>qs.push(mcq({prompt:'« '+n.fr+' » — quel est ce nom ?',graded:true,flip:true,answer:n.ar,
+  T.forEach(n=>qs.push(mcq({prompt:'« '+n.fr+' » — quel est ce nom ?',graded:true,answer:n.ar,
     options:shuffle(T.map(m=>({ar:m.ar,key:m.ar})))})));
   T.forEach(n=>qs.push({type:'assemble',graded:true,fromFr:true,w:{w:n.ar,fr:n.fr,e:'✨'}}));
   launchQuranReview(qs);
 }
 function lumTap(k){
-  document.querySelectorAll('.lum').forEach((el,i)=>el.classList.toggle('on',i===k)); // un seul nom illuminé
-  const n=window._lum&&window._lum[k]; if(n)speak(n.ar);                              // seul son son joue
+  const cible=document.getElementById('lum'+k);
+  document.querySelectorAll('.lum').forEach(el=>{
+    el.classList.toggle('on',el===cible);
+    el.setAttribute('aria-pressed',String(el===cible));
+  });
+  const n=window._lum&&window._lum[k];
+  if(n?.snd)jouerFichier(n.snd,{el:cible,relecture:true});
+  else if(n)jouerMot(n.ar,null,cible,true);
 }
 let QCTX=null; // exercice mono-verset en cours : {kind:'ordre'|'ecrire'|'reciter', vi}
 function glossOf(SR,vi,k){ return (SR.tr&&SR.tr[vi]&&SR.tr[vi][k])?SR.tr[vi][k]:''; }
@@ -1391,6 +1410,7 @@ function launchQuranReview(queue){
     : queue.every(function(s){return s&&s.type==='trace';}) ? 'lettres'
     : queue.every(function(s){return s&&s.type==='recite';}) ? 'reciter'
     : 'qoran'); }catch(_){}
+  window.voyageMots?.(queue);
   QUEUE=queue;
   REVIEW=true;EXAM=false;backTo='reviser';curU=lastUnlockedIndex();curD=-1;qi=0;wrongCount=0;MISSED=[];inRetry=false;
   document.getElementById('player').classList.add('on');
@@ -1428,37 +1448,23 @@ function startQuranRecite(){
   launchQuranReview(qs);
 }
 /* — enregistrement de la récitation (marche aussi sur iPhone) — */
-let _rec={mr:null,chunks:[],url:null,on:false};
-function recToggle(){
-  const btn=document.getElementById('recBtn'), msg=document.getElementById('recMsg');
-  if(_rec.on){ try{_rec.mr.stop();}catch(e){} return; }
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
-    if(msg)msg.textContent='Enregistrement indisponible ici — récite à voix haute, puis valide.';
-    return;
-  }
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-    _rec.chunks=[];_rec.on=true;
-    const mr=new MediaRecorder(stream);_rec.mr=mr;
-    mr.ondataavailable=function(e){ if(e.data&&e.data.size)_rec.chunks.push(e.data); };
-    mr.onstop=function(){
-      _rec.on=false;
-      stream.getTracks().forEach(function(t){t.stop();});
-      try{
-        if(_rec.url)URL.revokeObjectURL(_rec.url);
-        _rec.url=URL.createObjectURL(new Blob(_rec.chunks,{type:mr.mimeType||'audio/mp4'}));
-      }catch(e){}
-      if(btn)btn.innerHTML=icoImg('tab-micro','ic-inline')+' Me réenregistrer';
-      const pb=document.getElementById('recPlay'); if(pb){pb.disabled=false;pb.style.opacity=1;}
-      if(msg)msg.textContent='Enregistré ! Ré-écoute-toi et compare au modèle.';
-    };
-    mr.start();
-    if(btn)btn.textContent='Terminer';
-    if(msg)msg.textContent='Enregistrement… récite le verset.';
-  }).catch(function(){
-    if(msg)msg.textContent='Micro refusé — récite à voix haute, puis valide.';
+let _rec=null;
+function recPreparer(body,verset,mots){
+  _rec?.nettoyage();
+  const fermer=window.oralLocal({
+    box:body, words:mots, suiviVocal:false, stopModel:stopAudio,
+    libelleFin:'Je valide ma récitation', skip:recValidate,
+    model(b,fin){
+      const a=playVerse(verset);
+      if(!a)return fin(false);
+      a.addEventListener('playing',()=>b.classList.add('playing'),{once:true});
+      a.addEventListener('ended',()=>fin(true),{once:true});
+      a.addEventListener('error',()=>fin(false),{once:true});
+    }
   });
+  const session={nettoyage(){fermer();if(_rec===session)_rec=null;}};
+  return _rec=session;
 }
-function recPlay(){ if(_rec.url){ try{ stopAudio(); _curAudio=new Audio(_rec.url); _curAudio.play(); }catch(e){} } }
 function recValidate(btn){ if(btn){btn.disabled=true;btn.style.opacity=.5;} okBeep('final'); ctaOn(); }
 
 /* CONTINUER s'allume à la fin du verset, ou au plus tard après 9 s (le filet) — mais SEULEMENT sur l'écran
@@ -1470,19 +1476,7 @@ function ctaApresVerset(a,allume){
   setTimeout(fait,9000);
 }
 
-/* ----- « Appuie sur ce que tu entends » (tuiles de mots du verset) ----- */
-function renderVt(){
-  const box=document.getElementById('vtSlots');if(!box)return;
-  const M=window._vt;
-  let k=0;
-  box.innerHTML=M.tpl.map(function(t){
-    if(!t.slot)return '<span class="vw" style="color:var(--lock)">'+t.w+'</span>';
-    const html=(M.ch[k]!==undefined)
-      ?'<span class="vw" style="color:var(--gold)">'+M.ch[k]+'</span>'
-      :'<span class="vw" style="color:var(--lock);opacity:.65">···</span>';
-    k++;return html;
-  }).join(' ');
-}
+/* Ordre des versets entiers. La ligne de mots est dans exercises/ligne-verset.js. */
 function renderSt(){
   const box=document.getElementById('stSlots');if(!box)return;
   const M=window._st;const SR=SOURATES[curSourate]||SOURATES[0];
@@ -1499,6 +1493,7 @@ function stTap(k){        // même écriture guidée : un verset hors d'ordre es
   if(M.ch.length>=M.n)return;
   const t=document.getElementById('stile'+k);if(!t||t.disabled)return;
   const vi=parseInt(t.dataset.vi,10);
+  globalThis.window?.voyagePoint?.(vi===M.ch.length); /* série ALAQ */
   if(vi!==M.ch.length){
     t.classList.remove('miss');void t.offsetWidth;t.classList.add('miss');toc();
     if((M.refus=(M.refus||0)+1)>=2&&window.__alaqLueur)[...document.querySelectorAll('.sttile')].forEach(function(b){
@@ -1523,56 +1518,6 @@ function stUndo(){
     if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;}
     if(window.__alaqLueur)window.__alaqLueur.eteindre(t);});
   renderSt();
-}
-/* Écriture guidée : le mot faux est REFUSÉ, rien ne s'écrit ; indice au 2e refus ; toucher un mot le fait entendre. */
-function vtTap(k){
-  const M=window._vt;if(!M)return;
-  if(M.ch.length>=M.seq.length)return;
-  const t=M.tuiles[k], el=document.getElementById('vtile'+k);
-  if(!t||!el||el.disabled)return;
-  if(t.vi!==undefined&&t.wi!==undefined)joueMotVerset(t.vi,t.wi);   // le mot sonne au toucher
-  if(t.w!==M.seq[M.ch.length]){
-    el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');toc();
-    if(++M.refus>=2&&window.__alaqLueur)M.tuiles.forEach(function(x,j){
-      const b=document.getElementById('vtile'+j);
-      if(b&&!b.disabled&&x.w===M.seq[M.ch.length])window.__alaqLueur.allumer(b); });
-    return;
-  }
-  M.refus=0;
-  if(window.__alaqLueur)document.querySelectorAll('#vtTiles .wtile.aide-lueur').forEach(x=>window.__alaqLueur.eteindre(x));
-  vtGlisser(function(){ M.ch.push(t.w);el.disabled=true;el.dataset.used=M.ch.length;el.classList.add('pose'); });
-  renderVt();
-  if(M.ch.length===M.seq.length)vtFini();
-}
-function vtFini(){        // complet donc juste : éloge, le verset se rejoue, CONTINUER à la fin du son
-  const M=window._vt, foot=document.getElementById('p-foot'), fb=document.getElementById('fb');
-  playSfx('bonne-reponse');
-  fb.className='fb ok';fb.innerHTML=elogeHTML();
-  foot.classList.remove('bad');foot.classList.add('ok');
-  ctaApresVerset(playVerse(M.vi),ctaOn2);
-}
-/* un mot posé QUITTE la banque (Myriam, 11/12, LOT 3) : les tuiles restantes glissent pour se resserrer (FLIP), jamais de défilement au dernier mot */
-function vtGlisser(change){
-  const tuiles=[...document.querySelectorAll('#vtTiles .wtile')];
-  const avant=new Map(tuiles.map(t=>[t,t.getBoundingClientRect()]));
-  change();
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  tuiles.forEach(function(t){
-    if(t.classList.contains('pose'))return;
-    const a=avant.get(t), b=t.getBoundingClientRect(); if(!a||!b.width)return;
-    const dx=a.left-b.left, dy=a.top-b.top; if(!dx&&!dy)return;
-    t.style.transition='none'; t.style.transform='translate('+dx+'px,'+dy+'px)'; void t.offsetWidth;
-    t.style.transition='transform .28s ease'; t.style.transform='';
-    t.addEventListener('transitionend',function f(){ t.style.transition=''; t.removeEventListener('transitionend',f); });
-  });
-}
-function vtUndo(){
-  const M=window._vt;if(!M||!M.ch.length)return;
-  const n=M.ch.length;M.ch.pop();M.refus=0;
-  vtGlisser(function(){ [...document.querySelectorAll('#vtTiles .wtile')].forEach(t=>{
-    if(t.dataset.used==n){t.disabled=false;delete t.dataset.used;t.classList.remove('pose');}
-    if(window.__alaqLueur)window.__alaqLueur.eteindre(t);}); });
-  renderVt();
 }
 function finishReview(){
   if(REVFREE)REVSES=null;
@@ -1637,7 +1582,8 @@ function finishReview(){
      le montant. Expression gardée pour qu'un _vfGraines ressuscité se voie. ⛔ Ne pas déplacer le
      versement vers le jeu : seul finishReview connaît wrongCount. */
   fillFinishCases(acc,(window._vfGraines||0)||_grainesSession);
-  /* le record est dit par le bilan du chrono (vfBilan), juste avant : plus rien ici (Myriam, 03/11) */
+  document.getElementById('fin-cases')?.querySelector?.('.cases')?.setAttribute('data-revision','');
+  /* le record est dit par le bilan du chrono commun, juste avant : plus rien ici (Myriam, 03/11) */
   window._vfGraines=0; window._vfRecord=false;
   fillFinishConstance();
   document.getElementById('finish').classList.add('on');

@@ -1,0 +1,1360 @@
+/* Modules du lecteur intégré. Les règles identiques sont communes, y compris les polices et les couleurs. */
+
+/* registre */
+html:where([data-atelier=registre]):root{--rail-r:0px}
+:where([data-atelier=registre]) body.lecon{overflow:hidden}
+:where([data-atelier=registre]) body.lecon #accueil{visibility:hidden}
+:where([data-atelier=registre]) .theme,:where([data-atelier=registre]) #banc button{width:44px;height:40px;border:0;background:none;color:var(--cream);display:grid;place-items:center;cursor:pointer}
+:where([data-atelier=registre]) #banc{position:fixed;left:0;right:0;top:0;height:44px;z-index:90;background:var(--panel2);color:var(--cream);font:700 13px var(--ui)}
+:where([data-atelier=registre]) #banc[hidden]{display:none}
+:where([data-atelier=registre]) #banc>div{max-width:640px;height:100%;margin:0 auto;display:flex;align-items:center;gap:2px;padding:0 4px}
+:where([data-atelier=registre]) #dit{flex:1;min-width:0;text-align:center;line-height:1.2}
+:where([data-atelier=registre]) #dit .ar{font-family:var(--ar);font-size:20px;font-weight:400}
+:where([data-atelier=registre]) #micro-l[hidden]{display:none}
+:where([data-atelier=registre]) #micro{font:700 13px var(--ui);height:32px;max-width:132px;border-radius:8px;background:var(--panel);color:var(--cream);border:1px solid var(--line)}
+:where([data-atelier=registre]) #player{top:44px;left:0;right:0;bottom:0;height:auto}
+:where([data-atelier=registre]) .avenir{font:700 15px/1.3 var(--ui);color:var(--muted);text-align:center;padding:10px}
+:where([data-atelier=registre]) .bs-mot{font-size:64px;line-height:1.7;font-family:var(--ar)}
+:where([data-atelier=registre]) .bs-opts .opt{min-height:84px;display:grid;place-items:center}
+:where([data-atelier=registre]) #fin{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--cream);display:none;place-content:center;justify-items:center;gap:22px;font:900 26px var(--ui)}
+:where([data-atelier=registre]) #fin.on{display:grid}
+:where([data-atelier=registre]) #attente{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center;background:rgba(20,16,12,.86);color:var(--ex-encre-claire,#f2e9da);font:900 24px/1.35 var(--ui)}
+:where([data-atelier=registre]) #attente p{margin:0;max-width:320px;font:700 17px/1.45 var(--ui);opacity:0;animation:att 0s 8s forwards}
+@keyframes att{to{opacity:1}}
+:where([data-atelier=registre]) body.pret #attente{display:none}
+:where([data-atelier=registre]) #fin button{min-height:56px;padding:0 34px;border:0;border-radius:14px;background:var(--ex-or,#d0870d);color:#241D14;font:900 19px var(--ui);cursor:pointer}
+:where([data-atelier=registre]) #banc > div{gap:4px;padding-inline:6px;max-width:560px}
+:where([data-atelier=registre]) #banc #num{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:40px;text-align:center}
+:where([data-atelier=registre]) #banc nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+:where([data-atelier=registre]) #banc nav button{width:37px;height:34px;border-radius:10px;font-size:15px;font-weight:900;background:var(--bg);color:var(--cream)}
+:where([data-atelier=registre]) #banc nav button[aria-current=true]{background:#E9A92E;color:#302009}
+:where([data-atelier=registre]) #banc .version{color:var(--muted);padding:0 6px}
+:where([data-atelier=registre]) #banc button:disabled{opacity:.42}
+:where([data-atelier=registre]) #banc #dit{display:none}
+:where([data-atelier=registre]) #player #p-body :is(.orl-actions,.orl-choix,.orl-ondes,.orl-sans,.orl-etat,.orl-source)[hidden]{display:none}
+:where([data-atelier=registre]) #player #p-body.p-orl,:where([data-atelier=registre]) #player #p-body.p-ett{display:flex;flex-direction:column;align-items:center;gap:14px;padding-block:6px 20px}
+:where([data-atelier=registre]) #player #p-body:is(.p-orl,.p-ett) > *{flex-shrink:0}
+:where([data-atelier=registre]) #player #p-body:is(.p-orl,.p-ett) .q-title{margin:8px 0 10px;line-height:1.35}
+:where([data-atelier=registre]) .orl-phrase{direction:rtl;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;gap:8px 4px;min-height:74px;padding:2px 0;margin:6px auto 4px}
+:where([data-atelier=registre]) .orl-mot{min-width:36px;min-height:66px;padding:6px 5px 0;display:grid;place-items:center;border-bottom:3px solid transparent;
+  border-radius:11px;font:400 clamp(29px,8.5vw,39px)/1.6 var(--ar);color:var(--cream)}
+:where([data-atelier=registre]) .orl-mot.grand{font-size:48px;min-height:90px;padding:6px 15px}
+:where([data-atelier=registre]) .orl-mot.cache{border-bottom-color:var(--muted);border-radius:0}
+:where([data-atelier=registre]) .orl-mot.vu{color:#3A2410;background:var(--ex-encre-claire,#f2e9da);border-bottom-color:var(--ex-or,#d0870d)}
+html:where([data-atelier=registre]).clair .orl-mot.vu{background:#F3E4CB}
+:where([data-atelier=registre]) .orl-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;width:100%;max-width:385px}
+:where([data-atelier=registre]) .orl-b{border:2px solid var(--line);border-bottom-width:4px;border-radius:17px;padding:0 18px;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font:900 17px/1.3 var(--ui);background:var(--panel);color:var(--cream);touch-action:manipulation}
+:where([data-atelier=registre]) .orl-b:not(:disabled):active{transform:translateY(2px);border-bottom-width:2px}
+:where([data-atelier=registre]) .orl-b svg{height:23px;width:23px;flex-shrink:0}
+:where([data-atelier=registre]) .orl-b .spk{width:28px;height:24px;color:var(--gold2)}
+:where([data-atelier=registre]) .orl-b.orl-or{background:#E9A92E;color:#2B1B0A;border-color:#BB7817;border-bottom-color:#93580A}
+:where([data-atelier=registre]) .orl-b.orl-texte{font-size:15px;padding-inline:10px;min-height:44px;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px}
+:where([data-atelier=registre]) .orl-etat,:where([data-atelier=registre]) .ett-etat,:where([data-atelier=registre]) .orl-source{font:800 16px/1.42 var(--ui);color:var(--cream);text-wrap:balance;text-align:center}
+:where([data-atelier=registre]) .orl-etat:empty,:where([data-atelier=registre]) .orl-source:empty,:where([data-atelier=registre]) .ett-repli:empty{display:none}
+:where([data-atelier=registre]) .orl-source,:where([data-atelier=registre]) .ett-etat{color:var(--muted);font:700 14px/1.4 var(--ui)}
+:where([data-atelier=registre]) .orl-lien{background:none;border:0;min-height:44px;font:800 15px/1.35 var(--ui);color:var(--gold2);text-decoration:underline;text-underline-offset:4px;padding:0 7px;align-self:center}
+:where([data-atelier=registre]) .orl-choix{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:390px;gap:10px;padding:18px 20px 10px;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+:where([data-atelier=registre]) .orl-choix h3{font-weight:900;font-size:20px}
+:where([data-atelier=registre]) .orl-choix p{font-size:16px;line-height:1.4;font-weight:700}
+:where([data-atelier=registre]) .orl-choix .orl-b{font-size:16px;min-height:46px;padding:6px 12px}
+:where([data-atelier=registre]) .orl-ondes{display:flex;gap:14px;border:1px solid var(--line);background:var(--panel);border-radius:18px;height:68px;align-items:center;justify-content:center;padding:0 14px;width:min(100%,328px)}
+:where([data-atelier=registre]) .niveau{display:flex;align-items:center;justify-content:space-between;gap:2px;max-width:218px;flex:1}
+:where([data-atelier=registre]) .niveau i{display:block;width:4px;height:2px;border-radius:4px;background:var(--gold2)}
+:where([data-atelier=registre]) .chrono{color:var(--cream);font:900 15px var(--ui);font-variant-numeric:tabular-nums}
+:where([data-atelier=registre]) .ett-centre{display:flex;gap:10px;flex-direction:column;align-items:center}
+:where([data-atelier=registre]) .ett-spk{min-width:165px}
+:where([data-atelier=registre]) .ett-etat{min-height:20px}
+:where([data-atelier=registre]) .ett-cartes{width:100%;max-width:394px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;direction:rtl}
+:where([data-atelier=registre]) .ett-cartes.colonne{grid-template-columns:1fr}
+:where([data-atelier=registre]) .ett-carte{padding:9px 5px 3px;border-radius:14px;border:2px solid var(--cle-bord,#BFAE92);border-bottom-width:4px;background:var(--cle-fond,#F2E9DA);color:var(--cle-ar,#3A2410);font:400 30px/1.5 var(--ar)}
+:where([data-atelier=registre]) .ett-carte:disabled{cursor:default}
+:where([data-atelier=registre]) .ett-cartes[aria-busy=true] .ett-carte:not(.juste):not(.fausse){opacity:.5}
+:where([data-atelier=registre]) .ett-carte.juste{background:#DCEFE3;border-color:#3F8F66;color:#1F3B2C}
+:where([data-atelier=registre]) .ett-carte.fausse{opacity:.35}
+:where([data-atelier=registre]) #player #p-body .apf-paire{--hl:#0A52E8}
+:where([data-atelier=registre]) #p-body .alerte-son{font:700 14px/1.4 var(--ui);text-align:center;max-width:330px;color:var(--muted);margin:4px auto;flex-shrink:0}
+:where([data-atelier=registre]) #p-body .rpi-case.sans-son{border-style:dashed;cursor:default}
+:where([data-atelier=registre]) #p-body .rpi-case .rpi-lbl{white-space:normal;text-wrap:balance}
+@media (max-width:380px) {
+  :where([data-atelier=registre]) #banc .version{display:none}
+  :where([data-atelier=registre]) #banc button{width:38px}
+  :where([data-atelier=registre]) .orl-b{padding-inline:13px;font-size:16px;gap:6px}
+  :where([data-atelier=registre]) .orl-mot{font-size:28px;padding-inline:3px}
+  :where([data-atelier=registre]) .orl-choix{padding:12px}
+  :where([data-atelier=registre]) .orl-choix p{font-size:15px}
+}
+@media (max-height:740px) {
+  :where([data-atelier=registre]) #player #p-body.p-orl,:where([data-atelier=registre]) #player #p-body.p-ett{gap:8px}
+  :where([data-atelier=registre]) #player #p-body:is(.p-orl,.p-ett) .q-title{margin:2px 0 4px}
+  :where([data-atelier=registre]) .orl-phrase{margin:0 auto}
+  :where([data-atelier=registre]) .orl-choix{gap:6px;padding-block:10px 6px}
+  :where([data-atelier=registre]) .orl-choix p{font-size:15px}
+  :where([data-atelier=registre]) .ett-centre{gap:5px}
+  :where([data-atelier=registre]) .ett-carte{padding-block:5px 0}
+}
+@media(max-height:740px) {
+  :where([data-atelier=registre]) #player #p-body.p-orl:has(.orl-choix:not([hidden])){gap:4px;padding-block:0 6px}
+  :where([data-atelier=registre]) .p-orl:has(.orl-choix:not([hidden])) .orl-phrase{min-height:44px;padding:0}
+  :where([data-atelier=registre]) .p-orl:has(.orl-choix:not([hidden])) .orl-mot.cache{min-height:32px}
+  :where([data-atelier=registre]) .orl-choix{padding-block:8px 4px;gap:5px}
+  :where([data-atelier=registre]) .orl-choix .orl-b{min-height:44px;padding-block:4px}
+  :where([data-atelier=registre]) #player #p-body.p-rpi .q-title{font-size:19px;line-height:1.28}
+  :where([data-atelier=registre]) #player #p-body.p-rpi .rpi-grille .rpi-case{padding-block:2px 3px}
+  :where([data-atelier=registre]) #player #p-body.p-rpi .rpi-grille .rpi-lbl{font-size:17px;line-height:1.26}
+  :where([data-atelier=registre]) #player #p-body.p-rpi .alerte-son{margin-block:0}
+}
+:where([data-atelier=registre]) #player #p-body .orl-b,:where([data-atelier=registre]) .ett-carte,:where([data-atelier=registre]) .rpi-case {touch-action:manipulation}
+:where([data-atelier=registre]) #player #p-body .rpi-case:focus-visible {outline:3px solid var(--gold2);outline-offset:3px}
+@media(max-width:445px){:where([data-atelier=registre]) #banc .version{display:none}}
+@media(max-width:350px){:where([data-atelier=registre]) #banc nav button{width:30px}:where([data-atelier=registre]) #banc > div{gap:1px}}
+:where([data-atelier=registre]) #p-body .alerte-modele{font:700 14px/1.35 var(--ui);color:var(--cream);text-align:center;text-wrap:balance}
+:where([data-atelier=registre]) .orl-source{max-width:320px}
+@media (prefers-reduced-motion:no-preference) {
+ :where([data-atelier=registre]) .orl-mot.vu{animation:mot-entendu 180ms ease-out}
+ @keyframes mot-entendu{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+}
+:where([data-atelier=registre]) #player #p-body :is(.rpi-grille.colonne, .asm2-grille.choix-auto, .asm2-grille.mixte,
+                    .bs-opts, .ett-cartes, .apf-cols:not(.empile) > .apf-col) {
+  display: grid;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  min-height: max-content;
+}
+:where([data-atelier=registre]) #player #p-body :is(.rpi-grille.colonne, .asm2-grille.choix-auto, .apf-col) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:where([data-atelier=registre]) #player #p-body :is(.rpi-grille.colonne, .asm2-grille, .ett-cartes, .apf-cols) {
+  flex: none;
+}
+:where([data-atelier=registre]) #player #p-body .rpi-grille.colonne > .rpi-case {
+  justify-content: center;
+  min-width: 0;
+  box-sizing: border-box;
+}
+:where([data-atelier=registre]) #player #p-body :is(.rpi-lbl, .asm2-grille.choix-auto > .asm2-choix, .apf-carte.fr) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 740px) {
+  :where([data-atelier=registre]) #player #p-body.p-rpi { gap: 8px; padding-block: 4px 10px; }
+  :where([data-atelier=registre]) #player #p-body.p-rpi .q-title { margin-block: 0; }
+  :where([data-atelier=registre]) #player #p-body .rpi-grille.colonne { gap: 8px; }
+  :where([data-atelier=registre]) #player #p-body .rpi-grille.colonne > .rpi-case { padding-block: 4px 6px; gap: 0; }
+  :where([data-atelier=registre]) #player #p-body .rpi-grille.colonne .rpi-glyphe { line-height: 1.4; }
+}
+:where([data-atelier=registre]) #player #p-body .apf-cols:not(.empile) { align-items: stretch; }
+:where([data-atelier=registre]) #player #p-body .apf-col > .apf-carte:not(.faite) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+:where([data-atelier=registre]) #player #p-body .asm2-grille.mixte {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --hauteur-image: var(--choix-px, 150px);
+}
+@media (max-height: 700px) {
+  :where([data-atelier=registre]) #player #p-body .asm2-grille.mixte { --hauteur-image: 118px; }
+}
+:where([data-atelier=registre]) #player #p-body .asm2-grille.mixte > .asm2-choix {
+  height: auto;
+  min-height: var(--hauteur-image);
+  min-width: 0;
+}
+:where([data-atelier=registre]) #player #p-body .asm2-grille.mixte > .asm2-choix > img {
+  max-height: calc(var(--hauteur-image) - 20px);
+  object-fit: contain;
+}
+:where([data-atelier=registre]) #player #p-body .ett-cartes > .ett-carte {
+  height: auto;
+  min-height: 62px;
+  box-sizing: border-box;
+}
+:where([data-atelier=registre]) #player #p-body.p-orl .q-title[hidden], :where([data-atelier=registre]) .p-orl .orl-compte:empty {display:none}
+:where([data-atelier=registre]) .p-orl .orl-compte {
+  max-width:24em;text-align:center;text-wrap:balance;
+  color:var(--cream);font:800 17px/1.35 var(--ui);
+}
+:where([data-atelier=registre]) .p-orl .orl-actions {width:100%;max-width:412px}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b {
+  min-width:0;min-height:54px;gap:8px;
+  padding:10px 12px;border-radius:16px;border-width:2px;
+  line-height:1.24;text-align:center;text-wrap:balance;
+  -webkit-tap-highlight-color:transparent;
+}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b > span {min-width:0;max-width:100%;overflow-wrap:anywhere}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b svg {pointer-events:none}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b:not(.orl-or) svg {color:var(--gold2)}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b:disabled {color:var(--muted);cursor:default;border-style:dashed;background:none}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b:disabled svg {color:currentColor}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b:focus-visible {outline:3px solid var(--gold2);outline-offset:3px}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b.en-lecture {background:var(--panel2);border-color:var(--gold2)}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-b:not(:disabled):active {transform:none;background:var(--panel2)}
+:where([data-atelier=registre]) .p-orl .orl-actions .orl-or:not(:disabled):active {background:#E8A94F}
+:where([data-atelier=registre]) .p-orl .orl-depart, :where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;
+}
+:where([data-atelier=registre]) .p-orl .orl-depart {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+:where([data-atelier=registre]) .p-orl .orl-depart .orl-b {padding-inline:7px;gap:5px}
+:where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions .orl-b:is(.orl-modele,.orl-prise) {
+  flex-direction:column;gap:5px;min-height:86px;padding:12px 8px;
+}
+:where([data-atelier=registre]) .p-orl.orl-bilan .orl-b .spk {width:32px;height:24px}
+:where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions .orl-b:is(.orl-modele,.orl-prise) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:24px 1fr;
+  justify-items:center;align-items:center;
+}
+@media (max-width:435px) {
+  :where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions .orl-b:is(.orl-modele,.orl-prise) > span {max-width:6.25em}
+}
+:where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions .orl-reprise:last-child {grid-column:1/-1}
+:where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions:has(.orl-revoir) :is(.orl-reprise,.orl-revoir) {
+  flex-direction:column;gap:5px;padding-inline:5px;
+}
+:where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan .orl-phrase {margin-bottom:clamp(4px,1.7vh,18px)}
+:where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan::before,
+:where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan::after {content:"";flex:1 1 0;min-height:0}
+:where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan .orl-etat {display:block;min-height:1.42em}
+@media (max-width:400px) {
+  :where([data-atelier=registre]) .p-orl .orl-depart {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  :where([data-atelier=registre]) .p-orl .orl-actions .orl-b {font-size:16px}
+}
+@media (max-height:740px) {
+  :where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan {gap:8px;padding-block:4px 8px}
+  :where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan .orl-phrase {margin:0}
+  :where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions .orl-b:is(.orl-modele,.orl-prise,.orl-reprise,.orl-revoir) {
+    min-height:48px;gap:3px;padding-block:6px;
+  }
+  :where([data-atelier=registre]) .p-orl.orl-bilan .orl-actions {gap:8px}
+  :where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan .orl-etat:empty {display:none}
+  :where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan::before,
+  :where([data-atelier=registre]) #player #p-body.p-orl.orl-bilan::after {display:none}
+}
+@media (hover:hover) {
+  :where([data-atelier=registre]) .p-orl .orl-actions .orl-b:not(.orl-or):not(:disabled):hover {border-color:var(--gold2)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :where([data-atelier=registre]) .p-orl .orl-actions .orl-b {transition:background-color .15s, border-color .15s}
+}
+:where([data-atelier=registre]) #player #p-body .asm2-grille.mixte .asm2-choix > img.illustration{height:calc(var(--hauteur-image) - 20px);width:auto;align-self:center;justify-self:center;max-width:100%;object-fit:contain}
+:where([data-atelier=registre]) #player #p-body .asm2-grille.mixte .asm2-choix > img.enfant{height:calc((var(--hauteur-image) - 20px) * .70)}
+:where([data-atelier=registre]) #p-body .asm2-grille.mixte img.illustration{filter:drop-shadow(.8px 0 #fffef8) drop-shadow(-.8px 0 #fffef8) drop-shadow(0 .8px #fffef8) drop-shadow(0 -.8px #fffef8)}
+:where([data-atelier=registre]) #player #p-body .asm2-grille.mixte .asm2-choix>img.groupe{display:block;max-width:100%;width:100%;height:calc(var(--hauteur-image) - 16px);object-fit:contain}
+:where([data-atelier=registre]) #banc > div{max-width:650px;justify-content:center}
+:where([data-atelier=registre]) #banc nav{min-width:0;gap:3px}
+:where([data-atelier=registre]) #banc nav button{width:32px;min-width:26px}
+:where([data-atelier=registre]) #banc select{padding:3px 4px;min-height:34px;background:var(--bg);color:var(--cream);border:1px solid var(--line);border-radius:8px;font:800 14px var(--ui)}
+@media(max-width:540px){:where([data-atelier=registre]) #banc .version{display:none}:where([data-atelier=registre]) #banc nav button{width:29px}}
+@media(max-width:423px){:where([data-atelier=registre]) #banc nav{display:none}:where([data-atelier=registre]) #banc .version{display:inline;font-size:12px;padding:0 2px}:where([data-atelier=registre]) #banc select{margin-left:auto}}
+@media(max-width:345px){:where([data-atelier=registre]) #banc .version{display:none}}
+:where([data-atelier=registre]) #banc #num{display:none}
+:where([data-atelier=registre]) #banc #saut{min-width:66px}
+@media(min-width:424px) and (max-width:535px){:where([data-atelier=registre]) #banc nav button[data-pas="4"],:where([data-atelier=registre]) #banc nav button[data-pas="11"]{display:none}}
+@media(max-height:980px){
+  :where([data-atelier=registre]) #player #p-body.p-chf{gap:6px;padding-block:4px 8px}
+  :where([data-atelier=registre]) #player #p-body.p-chf .chf-haut .q-title{margin-block:3px}
+  :where([data-atelier=registre]) #player #p-body.p-chf .chf-versets{gap:6px}
+  :where([data-atelier=registre]) #player #p-body.p-chf .chf-note:empty{display:none}
+}
+:where([data-atelier=registre]) #player #p-body :where(.orl-b:not(.orl-or), .orl-lien, .dtm-spk) {
+  --fond-bouton:#f4dfbb;
+  --encre-bouton:#38251a;
+  --bord-bouton:#976326;
+  --appui-bouton:#edc783;
+  background:var(--fond-bouton);
+  color:var(--encre-bouton);
+  border:2px solid var(--bord-bouton);
+  border-bottom-width:4px;
+  border-radius:16px;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+:where([data-atelier=registre]) #player #p-body :is(.orl-modele,.orl-prise,.ett-spk,.dtm-spk) {
+  --fond-bouton:#98d3ea;
+  --encre-bouton:#123b4e;
+  --bord-bouton:#21637f;
+  --appui-bouton:#76c2e0;
+
+  transition-property:border-color;
+}
+:where([data-atelier=registre]) #player #p-body :is(.orl-b:not(.orl-or),.dtm-spk) svg {
+  color:inherit;
+}
+:where([data-atelier=registre]) #player #p-body :is(.orl-lien,.orl-texte) {
+  max-width:100%;
+  min-height:44px;
+  padding:6px 14px;
+  border-radius:14px;
+  border-bottom-width:3px;
+  text-wrap:balance;
+}
+:where([data-atelier=registre]) #player #p-body .dtm-spk {
+  min-height:44px;
+  padding:3px 14px;
+  align-items:center;
+  justify-content:center;
+}
+:where([data-atelier=registre]) #player #p-body .dtm-spk::after {inset:0}
+:where([data-atelier=registre]) #player #p-body :is(.orl-b:not(.orl-or), .orl-lien, .dtm-spk):not(:disabled):active {
+  background:var(--appui-bouton);
+  border-bottom-width:2px;
+  transform:translateY(1px);
+}
+:where([data-atelier=registre]) #player #p-body :is(.orl-b:not(.orl-or), .orl-lien, .dtm-spk):focus-visible {
+  outline:3px solid var(--gold2);
+  outline-offset:3px;
+}
+:where([data-atelier=registre]) #player #p-body :is(.orl-b:not(.orl-or),.orl-lien,.dtm-spk):disabled {
+  color:#52493f;
+  background:#e2d9ce;
+  border:2px dashed #807364;
+  cursor:default;
+  opacity:1;
+}
+:where([data-atelier=registre]) #player #p-body :is(.orl-b:not(.orl-or),.dtm-spk):is(.en-lecture,.joue,:has(.spk.on)) {
+  background:#1e5873;
+  color:#fff;
+  border-color:#79ccec;
+  border-style:solid;
+  opacity:1;
+}
+
+/* decouverte, positions, lecture, voyelles, prolongations, vocabulaire, ecriture, revision */
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) *{box-sizing:border-box}
+:root:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]){--ar:'Noto Naskh Arabic',serif;--gold:#9A5A0B;--gold2:#7E4808;--gold-d:#653A06;--bg:#F7F1E4;--ink:#241D14;--line:#e4d7bf;--info:#21637f;--red:#a02f26;--w:390px;--h:844px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]).dark{--gold:var(--ex-or,#d0870d);--gold2:#E8A94F;--gold-d:#B5751F;--bg:#252120;--ink:var(--ex-encre-claire,#f2e9da);--line:#4a403a;--info:#98d3ea;--red:#ffaaa0}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) body{margin:0;background:#191615;font:800 16px Nunito,sans-serif;color:var(--ink);height:100dvh;display:flex;flex-direction:column;align-items:center}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) button,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) nav{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 0;color:var(--ex-encre-claire,#f2e9da);font-size:14px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) nav>*{border-radius:11px;padding:8px 12px;background:#3c342f}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) nav [aria-current=true]{background:#f4dfbb;color:#38251a}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) main{width:var(--w);height:var(--h);background:var(--bg);border-radius:26px;margin:auto;display:flex;flex-direction:column;padding:14px 18px 22px;container-type:size;flex:none}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) header,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .pair,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .row,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .dots,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) header span,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .listen{display:flex;align-items:center;justify-content:center;gap:12px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) header{height:42px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) header span{gap:4px;color:var(--info);font-size:18px;font-weight:900}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #reset{font-size:26px;width:38px;height:42px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .track{flex:1;background:var(--line);height:16px;border-radius:20px;overflow:hidden}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #fill{height:100%;background:var(--ex-or,#d0870d);border-radius:inherit;transition:width .25s}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) h1{font-size:21px;font-weight:900;line-height:1.35;margin:16px 0;text-wrap:balance}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) section{display:flex;flex:1;min-height:0;flex-direction:column}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #meet{justify-content:center;gap:5cqh;padding-bottom:7cqh}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .letter{font:500 min(46cqh,65cqw)/1.2 var(--ar);text-align:center;color:#3a2410;background:var(--ex-encre-claire,#f2e9da);border:2px solid #d5c09f;border-radius:26px;box-shadow:0 4px #c4ab80;width:79%;height:min(38cqh,74cqw);display:grid;place-items:center;align-self:center}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .pair{gap:6cqw}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .pair>div{width:43%}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .listen{position:relative;background:#98d3ea;color:#123b4e;border:2px solid #21637f;border-bottom-width:4px;border-radius:16px;font-weight:900;font-size:18px;width:100%;height:62px;gap:8px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .listen svg{width:31px;height:31px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .listen.playing{background:#1e5873;color:white;border-color:#79ccec}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .listen:active,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #next:enabled:active{transform:translateY(2px)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .dots{margin-top:16px;gap:10px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .dots i{width:16px;height:16px;border:2px solid var(--gold2);border-radius:50%}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .dots .full{background:#e8a94f}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .row{position:relative}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #replay{width:84px;height:56px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .row #bul-c{position:static;margin:0}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .row{gap:24px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #zone{flex:1;margin:12px 0 0}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #msg{text-align:center;color:var(--red);font-size:17px;min-height:30px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #next{width:100%;border-radius:14px;padding:12px;font-size:24px;font-weight:900;letter-spacing:.04em;color:#241d14;background:var(--ex-or,#d0870d);box-shadow:0 5px #b5751f}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #next:disabled{background:var(--line);color:var(--ink);opacity:.57;box-shadow:none;cursor:default}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) [hidden]{display:none!important}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) :is(.hint,[data-indice]):after{content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;animation:light 1s infinite alternate;box-shadow:0 0 0 3px var(--ex-or,#d0870d),0 0 10px 4px #ffcf69}
+@keyframes light{to{box-shadow:0 0 0 2px #ffc55a,0 0 4px #e8a94f}}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .hand:before{content:'👆';position:absolute;left:50%;bottom:-17px;font-size:32px;pointer-events:none;z-index:5;animation:tap .75s infinite alternate}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #zone.hand:before{bottom:15px;left:45%}
+@keyframes tap{to{transform:translateY(7px)}}
+@media(max-width:550px){:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) nav{padding:calc(5px + env(safe-area-inset-top)) 0 5px;font-size:13px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) nav>*{padding:8px 10px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) select,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #zoom{display:none}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) main{width:100%;height:auto;flex:1;margin:0;border-radius:0;padding:5px 16px calc(15px + env(safe-area-inset-bottom))}}
+@container(height < 640px){:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) h1{margin:6px 0;font-size:19px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .listen{font-size:16px;height:52px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #meet{gap:4cqh;padding-bottom:2cqh}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .letter{font-size:min(39cqh,60cqw)}}
+
+/* decouverte, positions, voyelles, prolongations, vocabulaire, ecriture, revision */
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #jump{display:block;max-width:44vw}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #prev,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #forward{font:700 23px/19px Nunito}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #step{font-size:13px;font-weight:900;color:var(--gold2);text-align:center;margin-top:3px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #work{align-items:center;justify-content:center;gap:min(4cqh,28px);position:relative}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #work>.listen{width:96px;min-height:54px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #work>.listen svg{width:38px;height:38px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) [lang=ar]:not(#zone){font-family:var(--ar)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) h1 [lang=ar],:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #msg [lang=ar]{font-size:1.55em;line-height:1}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #msg{padding:3px 0 7px;line-height:1.3}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #msg.good{color:#226647}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]).dark #msg.good{color:#91d8ae}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #next,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .pad,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .input{position:relative}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices{display:flex;gap:4cqw;width:100%;justify-content:center}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices.col{flex-direction:column;gap:1.7cqh}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .card,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .aux,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .key,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .box{position:relative;display:grid;place-items:center;background:var(--ex-encre-claire,#f2e9da);color:#3a2410;border:2px solid #d5c09f;border-radius:20px;box-shadow:0 3px #c4ab80;font:500 min(16cqh,28cqw)/1 var(--ar);width:46%;height:min(25cqh,49cqw)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .col .card{width:100%;height:min(14cqh,116px);font-size:min(10cqh,86px)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices .listen{width:27%;height:min(13cqh,87px)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices .listen svg{width:38px;height:38px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices .chosen{outline:3px solid var(--gold2);outline-offset:3px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .chosen.card{background:#f8dfae}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices .right{background:#bceacb;color:#153a25;border-color:#368359;box-shadow:0 3px #368359}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .choices .bad,:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .box.bad{background:#ffe0db;color:#972d25;border-color:#b94738;box-shadow:0 3px #b94738}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #work .letter{font-size:min(34cqh,55cqw);height:min(33cqh,68cqw)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .aux{font:900 15px Nunito;min-height:44px;width:auto;padding:6px 12px;border-radius:14px;background:#f4dfbb;border-color:#976326;box-shadow:0 2px #976326}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) .aux:disabled{opacity:.6}
+
+/* decouverte, positions, voyelles, prolongations, ecriture, revision */
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #finger{position:absolute;font-size:34px;pointer-events:none;transform:translate(-45%,-10%);z-index:3}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 7px;width:100%;direction:rtl}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .key{width:100%;height:min(10cqh,75px);font-size:min(6.5cqh,44px);border-radius:13px}
+
+/* decouverte */
+:where([data-atelier=decouverte]) .input{display:flex;align-items:center;gap:min(3cqw,12px)}
+
+/* positions, voyelles, prolongations, ecriture, revision */
+:where([data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .input{display:flex;align-items:center;gap:10px}
+
+/* decouverte, positions, voyelles, prolongations, ecriture, revision */
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .box{width:min(22cqw,90px);height:min(14cqh,94px);font-size:min(10cqh,65px);background:#fffaf0}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .box.gold{color:#985800;border-color:var(--ex-or,#d0870d);background:#ffedc7}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work .dots{margin:0}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work.dict{gap:min(3cqh,25px)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work.end{text-align:center}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work.end h2{margin:0;font-size:27px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work.end p{margin:0;max-width:28ch}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work.end .letters{display:flex;gap:12px;direction:rtl}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .letters span{font-size:15cqw;line-height:1.6;color:var(--gold2)}
+@container(height < 570px){:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work{gap:2cqh}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .aux{padding-inline:8px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #msg{font-size:15px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work.dict{gap:2cqh}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #next{font-size:20px;padding:10px}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #step{margin:0}}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .aux{height:auto}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work .row{gap:10px}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .letter{display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* decouverte */
+:where([data-atelier=decouverte]) .letter,:where([data-atelier=decouverte]) .card{position:relative;min-height:0}
+:where([data-atelier=decouverte]) .letter .glyph,:where([data-atelier=decouverte]) .card .glyph{position:absolute;inset:0;margin:auto;display:block;max-height:76%;max-width:76%;pointer-events:none;fill:currentColor;overflow:visible}
+
+/* positions, voyelles, prolongations, ecriture, revision */
+:where([data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) .letter span{display:block;line-height:1;transform:translateY(var(--shift,0))}
+
+/* decouverte, positions, voyelles, prolongations, ecriture, revision */
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #work .letter{font-size:min(32cqh,53cqw)}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=ecriture],[data-atelier=revision]) #retry{align-self:center}
+
+/* decouverte */
+:where([data-atelier=decouverte]) #pied{--green:#1F6B45;--green-d:#145233;--green-bg:#DCEFE3;--coral:#B3411F;--coral-d:#8C3117;--coral-bg:#FAE2DA;flex:none;margin:0 -18px -22px;padding:15px 22px 22px;border-top:1px solid var(--line)}
+:where([data-atelier=decouverte]).dark #pied{--green:#8FB339;--green-d:#6F8F2B;--green-bg:#2A3317;--coral:#E36A52;--coral-d:#B4402D;--coral-bg:#3A1F1A}
+:where([data-atelier=decouverte]) #pied.ok{background:var(--green-bg);border-color:var(--green-d)}
+:where([data-atelier=decouverte]) #pied.bad{background:var(--coral-bg);border-color:var(--coral-d)}
+:where([data-atelier=decouverte]) #pied #msg{min-height:0;padding:0;text-align:left;position:relative;font-size:16px;line-height:1.4;font-weight:900;color:var(--coral)}
+:where([data-atelier=decouverte]) #work:has(.choices,.input) ~ #pied #msg,:where([data-atelier=decouverte]) #pied #msg:not(:empty){min-height:31px;padding:3px 24px 0 38px;margin-bottom:9px}
+:where([data-atelier=decouverte]) #pied #msg.good{color:var(--green)}
+:where([data-atelier=decouverte]) #pied #msg .ar{font:500 20px/1 var(--ar);direction:rtl;unicode-bidi:isolate}
+:where([data-atelier=decouverte]) #pied #msg .elfr{margin-inline-start:6px}
+:where([data-atelier=decouverte]) #pied #msg>span:first-child{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--coral);color:white}
+:where([data-atelier=decouverte]) #pied #msg.good>span:first-child{background:var(--green)}
+:where([data-atelier=decouverte]).dark #pied #msg>span:first-child{color:#3A2723}
+:where([data-atelier=decouverte]).dark #pied #msg.good>span:first-child{color:#22332B}
+:where([data-atelier=decouverte]) #pied.ok #next:enabled{background:var(--green);box-shadow:0 5px var(--green-d);color:var(--bg)}
+
+/* decouverte, positions, voyelles, prolongations, ecriture, revision */
+
+/* decouverte */
+:where([data-atelier=decouverte]) #work:has(.choices,.input){justify-content:safe center;overflow:auto;padding:6px 0}
+:where([data-atelier=decouverte]) main.loupe-on #work:has(.choices,.input) ~ #pied #msg{min-height:33px;margin-bottom:7px}
+:where([data-atelier=decouverte]) #work .input .aux{width:clamp(50px,17cqw,64px)}
+:where([data-atelier=decouverte]) #work .choices.col{flex-shrink:1;min-height:0}
+:where([data-atelier=decouverte]) main.loupe-on :is(.letter,.card):has(>.glyph){padding:0!important;min-height:44px!important}
+@container(height < 670px){
+ :where([data-atelier=decouverte]) #work:has(.choices.col){gap:14px}
+ :where([data-atelier=decouverte]) main.loupe-on #work.dict{gap:9px}
+ :where([data-atelier=decouverte]) main.loupe-on #work.dict .box{height:12cqh}
+ :where([data-atelier=decouverte]) #work:has(.choices.col,.input)>.listen{height:48px;min-height:48px}
+}
+@container(height < 585px){
+ :where([data-atelier=decouverte]) #work.dict{gap:7px}
+ :where([data-atelier=decouverte]) #work.dict .box{height:11cqh;font-size:9cqh}
+ :where([data-atelier=decouverte]) #work.dict .key{height:max(44px,9cqh)}
+ :where([data-atelier=decouverte]) #work.dict .dots i{width:13px;height:13px}
+ :where([data-atelier=decouverte]) main.loupe-on #work.dict{gap:6px}
+ :where([data-atelier=decouverte]) main.loupe-on #work.dict .box{height:11cqh}
+ :where([data-atelier=decouverte]) main.loupe-on #work.dict .key{font-size:8cqh!important}
+ :where([data-atelier=decouverte]) main.loupe-on #work.dict .pad{row-gap:6px}
+}
+@container(width < 340px){
+ :where([data-atelier=decouverte]) #pied #msg .elfr{font-size:13px;margin-inline-start:2px}
+ :where([data-atelier=decouverte]) main.loupe-on #pied #msg .ar{font-size:20px!important}
+ :where([data-atelier=decouverte]) #pied #msg .ar{font-size:18px}
+}
+:where([data-atelier=decouverte]) #work.dict .input{flex:none}
+:where([data-atelier=decouverte]) #work.dict .input .aux{min-height:clamp(48px,8cqh,56px);padding:4px;color:#3a2410}
+:where([data-atelier=decouverte]) #work.dict .input .aux svg{display:block;width:32px;height:32px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* positions */
+:where([data-atelier=positions]) .tile{position:relative;display:grid;place-items:center;border:2px solid #d5c09f;background:var(--ex-encre-claire,#f2e9da);color:#3a2410;border-radius:16px;font:500 min(14cqw,10cqh)/1 var(--ar);user-select:none;touch-action:none}
+:where([data-atelier=positions]) .tile{box-shadow:0 4px #c4ab80;cursor:grab}
+:where([data-atelier=positions]) .tile{height:min(11cqh,78px)}
+:where([data-atelier=positions]) .tile:disabled{visibility:hidden}
+:where([data-atelier=positions]) .tile.chosen{outline:3px solid var(--gold2)}
+
+/* prolongations */
+:where([data-atelier=prolongations]) #note{text-align:center;color:var(--info);font-size:13px;font-weight:800}
+:where([data-atelier=prolongations]) #work{gap:2.5cqh}
+:where([data-atelier=prolongations]) #work .row{font:500 min(10cqh,72px)/1.2 var(--ar)}
+:where([data-atelier=prolongations]) #work .row:empty{display:none}
+:where([data-atelier=prolongations]) #work .listen{width:100%;height:min(12cqh,84px);font:500 min(8cqh,56px)/1 var(--ar)}
+:where([data-atelier=prolongations]) #work .model{width:34cqw}
+:where([data-atelier=prolongations]) #work .col .card{font-size:min(8.7cqh,68px);height:min(13cqh,106px)}
+:where([data-atelier=prolongations]) #work .col{gap:2cqh}
+:where([data-atelier=prolongations]) #msg{font-size:16px;text-wrap:pretty}
+:where([data-atelier=prolongations]) #msg bdi{white-space:nowrap}
+:where([data-atelier=prolongations]) .merge{display:flex;width:94%;justify-content:space-between;align-items:center;height:min(19cqh,135px);color:var(--gold2);font-size:29px}
+:where([data-atelier=prolongations]) .merge .card{width:37%;height:100%;font-size:min(12cqh,22cqw);touch-action:none;user-select:none}
+:where([data-atelier=prolongations]) .merge .dest{background:transparent;color:var(--ink);box-shadow:none;border:2px dashed var(--gold2)}
+:where([data-atelier=prolongations]) .merged{justify-content:center}
+:where([data-atelier=prolongations]) .joined{font:500 min(13cqh,24cqw)/1.35 var(--ar);position:relative;text-align:center;color:var(--ink);min-width:36cqw;animation:join .3s}
+:where([data-atelier=prolongations]) .joined i{position:absolute;bottom:-3px;right:0;height:5px;border-radius:4px;background:var(--gold);transition:width .8s;animation:grow .48s}
+@keyframes grow{from{width:0}}
+@keyframes join{from{opacity:.3;transform:scale(.85)}}
+:where([data-atelier=prolongations]) em{font-style:normal;color:var(--gold2)}
+:where([data-atelier=prolongations]) .merge .hand:before{animation:move 1.6s infinite;content:'👆';position:absolute;bottom:0;left:45%;font-size:30px;pointer-events:none}
+@keyframes move{75%,100%{transform:translateX(var(--dx))}}
+
+/* revision */
+:where([data-atelier=revision]) #work{gap:min(2.6cqh,20px)}
+:where([data-atelier=revision]) #work .glyph{font:500 min(14cqh,100px)/1.22 var(--ar)}
+:where([data-atelier=revision]) #work .col .card{font-size:min(8cqh,58px);height:min(12cqh,98px)}
+:where([data-atelier=revision]) #work .col .fr{font:900 min(4cqh,24px) Nunito}
+:where([data-atelier=revision]) #work .col .listen{width:100%;height:min(10cqh,80px)}
+:where([data-atelier=revision]) .listen.used{background:#21637f;color:white}
+:where([data-atelier=revision]) .note,:where([data-atelier=revision]) .skip{font:800 14px Nunito;text-align:center;color:var(--info)}
+:where([data-atelier=revision]) .skip{text-decoration:underline;padding:8px}
+:where([data-atelier=revision]) #work .verse,:where([data-atelier=revision]) .grid,:where([data-atelier=revision]) .slots{display:flex;flex-wrap:wrap;width:100%;justify-content:center;align-items:center;gap:9px;direction:rtl}
+:where([data-atelier=revision]) #work .verse{gap:4px;font:500 min(10cqw,6cqh)/1.9 var(--ar)}
+:where([data-atelier=revision]) .verse button,:where([data-atelier=revision]) .slots span{position:relative;padding:0 6px;border-radius:10px}
+:where([data-atelier=revision]) #work .gold{color:#744000;background:#ffe0a1;border-color:#cc8b27}
+:where([data-atelier=revision]) .grid .card{font-size:min(9cqw,6cqh);height:min(10cqh,78px);border-radius:14px}
+
+/* positions */
+:where([data-atelier=positions]) .word{position:relative;font:500 min(30cqw,20cqh)/1.8 var(--ar);user-select:none}
+:where([data-atelier=positions]) .bare{position:absolute;inset:0;color:transparent}
+:where([data-atelier=positions]) .bare span{cursor:pointer;position:relative}
+:where([data-atelier=positions]) .bare .yes,:where([data-atelier=positions]) .bare .hint{color:var(--info)}
+:where([data-atelier=positions]) .bare .no{color:var(--red)}
+:where([data-atelier=positions]) .bare .hint:after{inset:27% 0 15%;border-radius:12px}
+:where([data-atelier=positions]) #rem{height:44px;font-size:min(5cqw,17px);color:var(--info)}
+:where([data-atelier=positions]) .ar{font-size:30px;line-height:1}
+:where([data-atelier=positions]) #work .listen:disabled{opacity:.55;cursor:default}
+:where([data-atelier=positions]) small{margin-top:-1cqh;color:var(--info)}
+@container(height < 580px){:where([data-atelier=positions]) .col .card{height:12cqh}:where([data-atelier=positions]) #trace{width:min(43cqh,90cqw)}}
+:where([data-atelier=positions]) .bare span{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* lecture */
+:where([data-atelier=lecture]) main{min-height:0}
+:where([data-atelier=lecture]) #work{overflow:auto;text-align:center;gap:1.2cqh;padding:2px;position:relative}
+:where([data-atelier=lecture]) #work>*{flex:none}
+:where([data-atelier=lecture]) h1{margin:1cqh 0;font-size:clamp(17px,3cqh,21px)}
+:where([data-atelier=lecture]) h1 b{font:36px var(--ar);color:var(--gold2)}
+:where([data-atelier=lecture]) .listen{width:78px;height:50px;margin:auto}
+:where([data-atelier=lecture]) .credit{font-size:14px;color:var(--info);margin-top:4px}
+:where([data-atelier=lecture]) [lang=ar]{direction:rtl;font:500 min(10cqw,38px)/1.8 var(--ar)}
+:where([data-atelier=lecture]) #verse{margin:auto 0;font-size:min(12.9cqw,44px);text-wrap:balance;padding:8px 0}
+:where([data-atelier=lecture]) .word,:where([data-atelier=lecture]) .line button{white-space:nowrap;display:inline-block;margin:0 .09em}
+:where([data-atelier=lecture]) i{font-style:normal;cursor:pointer;touch-action:none}
+:where([data-atelier=lecture]) .gold,:where([data-atelier=lecture]) .gold button,:where([data-atelier=lecture]) .gold i{color:var(--gold2)}
+:where([data-atelier=lecture]) .dim{opacity:.34}
+:where([data-atelier=lecture]) .lit{background:#e8ab393d;border-radius:14px}
+:where([data-atelier=lecture]) #slots{font-size:min(9cqw,33px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:auto 0}
+:where([data-atelier=lecture]) #slots span{min-width:15%;border-bottom:2px solid var(--line);line-height:1.65}
+:where([data-atelier=lecture]) #grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:auto 2px;font-size:min(10cqw,4.9cqh,35px)}
+:where([data-atelier=lecture]) .tile,:where([data-atelier=lecture]) .aux{border-radius:15px;background:#fff9ed;border:1px solid #d5c09f;box-shadow:0 3px #c4ab80;color:#38251a;min-height:44px}
+:where([data-atelier=lecture]).dark .tile,:where([data-atelier=lecture]).dark .aux{background:var(--ex-carte-sombre,#392f2a);color:#fff4dc;border-color:#665646;box-shadow:0 3px #191615}
+:where([data-atelier=lecture]) .tile:disabled{opacity:.27}
+:where([data-atelier=lecture]) .gone{visibility:hidden}
+:where([data-atelier=lecture]) .aux{padding:9px 18px;margin:6px auto}
+:where([data-atelier=lecture]) #book{margin:auto 0;font-size:min(10.2cqw,5.25cqh);line-height:1.95}
+:where([data-atelier=lecture]) .line{border-bottom:1px solid var(--line);text-wrap:balance}
+:where([data-atelier=lecture]) .line:last-child{border:0}
+:where([data-atelier=lecture]) .bad{color:var(--red)!important;animation:shake .34s}
+:where([data-atelier=lecture]) .hint{animation:glow .85s infinite alternate;border-radius:12px}
+:where([data-atelier=lecture]) i.hint{animation:shine .85s infinite alternate}
+@keyframes shine{to{text-shadow:0 0 7px var(--ex-or,#d0870d);color:var(--gold2)}}
+@keyframes glow{to{outline:2px solid var(--ex-or,#d0870d);outline-offset:1px}}
+@keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+:where([data-atelier=lecture]) #hand{position:absolute;left:45%;top:3%;font-size:28px;pointer-events:none;animation:tap .75s infinite}
+@keyframes tap{50%{transform:scale(.7)}}
+:where([data-atelier=lecture]) #lens{position:fixed;z-index:5;pointer-events:none;font-size:56px;padding:0 15px;border-radius:20px;background:var(--bg);border:2px solid var(--gold)}
+:where([data-atelier=lecture]) #msg{font-size:15px;min-height:27px}
+:where([data-atelier=lecture]) .ok{color:var(--gold2)!important}
+
+/* vocabulaire */
+:where([data-atelier=vocabulaire]) #work{gap:2cqh;text-align:center}
+:where([data-atelier=vocabulaire]) #work>*{flex-shrink:0}
+:where([data-atelier=vocabulaire]) #status{color:var(--info);text-align:center;font-size:14px}
+:where([data-atelier=vocabulaire]) #msg{min-height:3.8cqh;font-size:16px}
+:where([data-atelier=vocabulaire]) h1{text-align:center;margin:1.6cqh 0}
+:where([data-atelier=vocabulaire]) #next{font-size:21px;padding:10px}
+:where([data-atelier=vocabulaire]) #work .listen{width:auto;padding:0 16px;height:7.8cqh;min-height:44px}
+:where([data-atelier=vocabulaire]) #work .sounds .listen{width:29%;height:12cqh;flex-direction:column;gap:0}
+:where([data-atelier=vocabulaire]) #work .listen.playing{background:#1e5873;color:white}
+:where([data-atelier=vocabulaire]) .word{font:500 min(12cqh,20cqw)/1.45 var(--ar);color:var(--gold2)}
+:where([data-atelier=vocabulaire]) .big{font-size:31px}
+:where([data-atelier=vocabulaire]) .grid{display:grid;width:100%;gap:1.5cqh 3cqw;grid-template-columns:repeat(2,1fr)}
+:where([data-atelier=vocabulaire]) .tile,:where([data-atelier=vocabulaire]) .chip,:where([data-atelier=vocabulaire]) .pill{position:relative;background:#f8efde;color:#38251a;border:2px solid #d5c09f;border-radius:16px;box-shadow:0 3px #c4ab80;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:17px;line-height:1.16;padding:3px;min-height:7.5cqh}
+:where([data-atelier=vocabulaire]) .tile[lang],:where([data-atelier=vocabulaire]) .tile span[lang],:where([data-atelier=vocabulaire]) .chip,:where([data-atelier=vocabulaire]) .verse{font:500 min(5.5cqh,10cqw)/1.45 var(--ar)}
+:where([data-atelier=vocabulaire]) .tile[lang]{font-size:min(6.7cqh,12cqw);height:12cqh}
+:where([data-atelier=vocabulaire]) .grid .tile[lang]{height:9cqh;font-size:min(5.4cqh,10cqw)}
+:where([data-atelier=vocabulaire]) .tile img,:where([data-atelier=vocabulaire]) .tile svg{height:10cqh;border-radius:10px}
+:where([data-atelier=vocabulaire]) .grid img,:where([data-atelier=vocabulaire]) .grid svg{height:6cqh}
+:where([data-atelier=vocabulaire]) .tile b{font-size:16px;direction:ltr}
+:where([data-atelier=vocabulaire]) .learn .tile{min-height:14cqh}
+:where([data-atelier=vocabulaire]) .tile.chosen,:where([data-atelier=vocabulaire]) .gold{background:#ffe5a7;border-color:#bc7614;box-shadow:0 3px #bc7614}
+:where([data-atelier=vocabulaire]) .tile.right,:where([data-atelier=vocabulaire]) .right{background:#dcefe3;color:#193e29;border-color:#3f8f66;box-shadow:0 3px #3f8f66}
+:where([data-atelier=vocabulaire]) .verse{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5cqh 6px;direction:rtl}
+:where([data-atelier=vocabulaire]) .chip{padding:3px 7px;min-width:12cqw}
+:where([data-atelier=vocabulaire]) .pill{padding:10px 15px;font-size:16px}
+@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+:where([data-atelier=vocabulaire]) .shake{animation:shake .28s}
+:where([data-atelier=vocabulaire]) .dim{opacity:.4}
+:where([data-atelier=vocabulaire]) #work .counter{border-radius:24px;padding:5px 20px;background:#ffe5a7;color:#583505;font-size:21px}
+:where([data-atelier=vocabulaire]) .matches{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1cqh 3cqw;align-items:center}
+:where([data-atelier=vocabulaire]) .matches .tile{height:9cqh}
+:where([data-atelier=vocabulaire]) .matches .right{height:7cqh;min-height:0;box-shadow:none;border-radius:10px}
+:where([data-atelier=vocabulaire]) .matches .tile[lang]{font-size:min(4.9cqh,9cqw)}
+:where([data-atelier=vocabulaire]) .note{font-size:16px;line-height:1.4;text-wrap:balance}
+:where([data-atelier=vocabulaire]) small{font-size:12px;color:var(--info)}
+@container(height < 590px){:where([data-atelier=vocabulaire]) h1{font-size:18px;margin:4px 0}:where([data-atelier=vocabulaire]) #work{gap:1.4cqh}:where([data-atelier=vocabulaire]) .tile,:where([data-atelier=vocabulaire]) .tile b,:where([data-atelier=vocabulaire]) .note,:where([data-atelier=vocabulaire]) #msg{font-size:14px}:where([data-atelier=vocabulaire]) #msg{padding:2px}:where([data-atelier=vocabulaire]) #next{padding:8px}:where([data-atelier=vocabulaire]) .pill{padding:7px}:where([data-atelier=vocabulaire]) .chip{padding:1px 5px}}
+:where([data-atelier=vocabulaire]) #work.touch{gap:1cqh}
+:where([data-atelier=vocabulaire]) #work.touch .grid{gap:1cqh 3cqw}
+:where([data-atelier=vocabulaire]) #work.touch .grid .tile{height:8cqh;min-height:44px;font-size:min(5cqh,9cqw)}
+:where([data-atelier=vocabulaire]) #work.touch .verse{gap:5px}
+:where([data-atelier=vocabulaire]) #work.touch .chip{min-height:0;padding:2px 4px;font-size:min(4.7cqh,8.4cqw)}
+:where([data-atelier=vocabulaire]) #work.touch .pill{box-shadow:none;background:none;border:0;color:var(--info);min-height:40px;padding:4px;text-decoration:underline}
+:where([data-atelier=vocabulaire]) #work.touch .note{line-height:1}
+:where([data-atelier=vocabulaire]) #work.touch .chip:not(.right) span{position:relative;color:transparent}
+:where([data-atelier=vocabulaire]) #work.touch .chip:not(.right) span:after{content:'';position:absolute;bottom:22%;left:0;right:0;border-bottom:2px solid #926829}
+:where([data-atelier=vocabulaire]) #work.touch.offline .chip span{color:inherit}
+:where([data-atelier=vocabulaire]) #work.touch.offline .chip span:after{display:none}
+:where([data-atelier=vocabulaire]) #work .note [lang]{font-size:30px}
+:root:where([data-atelier=vocabulaire]){--ui:Nunito,sans-serif}
+:where([data-atelier=vocabulaire]) #work .retour-liste{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqh 3cqw}
+:where([data-atelier=vocabulaire]) #work .retour-carte{min-height:0;height:min(17cqh,130px);position:relative}
+:where([data-atelier=vocabulaire]) #work .retour-recto{font-size:min(7cqh,12cqw);padding:2px}
+:where([data-atelier=vocabulaire]) #work .retour-verso{display:flex;flex-direction:column;justify-content:center;direction:ltr;gap:4px;padding:3px;font-size:min(3cqh,5.4cqw)}
+:where([data-atelier=vocabulaire]) .retour-verso img,:where([data-atelier=vocabulaire]) .retour-verso svg{height:min(9cqh,72px);max-width:90%}
+:where([data-atelier=vocabulaire]) #work .bulzone{width:100%;flex:1;height:auto;margin:0}
+:where([data-atelier=vocabulaire]) #work.p-bulles{gap:4px}
+:where([data-atelier=vocabulaire]) #work .controls{width:90%;margin:0}
+:where([data-atelier=vocabulaire]) #work .controls button{display:flex;align-items:center;justify-content:center;gap:8px}
+:where([data-atelier=vocabulaire]) #work .controls svg{width:32px;height:26px}
+:where([data-atelier=vocabulaire]) #work #hear.playing{background:#1e5873;color:white}
+:where([data-atelier=vocabulaire]) #work #verse{font:500 min(6cqh,10cqw)/1.65 var(--ar);text-wrap:balance}
+:where([data-atelier=vocabulaire]) #work #verse.single{font-size:min(12cqh,21cqw)}
+:where([data-atelier=vocabulaire]) #work .credit{font-size:14px;color:var(--info)}
+:where([data-atelier=vocabulaire]) #work #skip{padding:8px}
+:where([data-atelier=vocabulaire]) #work:has(#record){gap:1.4cqh}
+:where([data-atelier=vocabulaire]) #work .listen svg.spk{width:42px}
+:where([data-atelier=vocabulaire]) .spk{overflow:visible}
+/* lecture, vocabulaire */
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) #skip{text-decoration:underline;padding:12px;color:var(--info)}
+
+/* lecture */
+@container(height < 610px){:where([data-atelier=lecture]) #work{gap:4px}:where([data-atelier=lecture]) #next{font-size:19px;padding:9px}:where([data-atelier=lecture]) header{height:32px}:where([data-atelier=lecture]) .listen{height:43px}:where([data-atelier=lecture]) #grid{gap:7px}:where([data-atelier=lecture]) #slots{font-size:26px}}
+:where([data-atelier=lecture]) #book{font-size:min(8.35cqw,4.65cqh);line-height:1.75}
+:where([data-atelier=lecture]) .line button{min-height:42px}
+:where([data-atelier=lecture]) #verse{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:where([data-atelier=lecture]) #slots .found{background:#dcefe3;border:1px solid #3f8f66;border-radius:10px;color:#21392c;padding:0 3px}
+:where([data-atelier=lecture]) #slots{min-height:3.65em;align-content:center}
+:where([data-atelier=lecture]) #slots span{align-self:center}
+:where([data-atelier=lecture]) #step{text-align:center;color:var(--info);font-size:14px}
+:where([data-atelier=lecture]) #msg button{text-decoration:underline;color:var(--info)}
+:where([data-atelier=lecture]) #work:has(#grid){gap:4px}
+:where([data-atelier=lecture]) #grid{margin: auto 2px}
+:where([data-atelier=lecture]) #grid .tile{line-height:1.65}
+:where([data-atelier=lecture]) #hand{left:10%;top:12%}
+:where([data-atelier=lecture]) h1 b[lang]{font-size:35px}
+:where([data-atelier=lecture]) .word{position:relative;cursor:pointer;touch-action:none}
+:where([data-atelier=lecture]) #lens .word{margin:0}
+:where([data-atelier=lecture]) #grid .tile,:where([data-atelier=lecture]) #book .line button{position:relative}
+:where([data-atelier=lecture]) .word i{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 var(--droite) 0 var(--gauche))}
+:where([data-atelier=lecture]) .word i:is(.gold,.hint,.bad)::before{content:attr(data-mot)}
+:where([data-atelier=lecture]) .word i.hint{border-radius:0}
+:where([data-atelier=lecture]) .word i.hint::after{content:none}
+:where([data-atelier=lecture]) .word i.bad{animation:none}
+:where([data-atelier=lecture]) #slots:has(span:nth-child(5)){display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1.75em);font-size:min(8.35cqw,4.5cqh)}
+
+/* lecture, vocabulaire */
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls{display:grid;gap:9px;margin:auto 4%}
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls button{border-radius:14px;min-height:45px;padding:8px 12px;color:#123b4e;background:#98d3ea;border:2px solid #21637f;box-shadow:0 2px #21637f}
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls #record{background:#ffcb6b;border-color:#a66a14;box-shadow:0 2px #a66a14;color:#39250d;font-size:19px}
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls #record:before{content:"●";color:#972a1d;margin-right:8px}
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls #record.recording:before{content:"■"}
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls #look{color:var(--ink);background:var(--bg);border-color:var(--line);box-shadow:0 2px var(--line)}
+:where([data-atelier=lecture],[data-atelier=vocabulaire]) .controls button:disabled{opacity:.52}
+
+/* lecture */
+:where([data-atelier=lecture]) #work:has(#record) #verse{font-size:min(11.6cqw,6.6cqh);line-height:1.75;margin:auto 0}
+:where([data-atelier=lecture]) #work:has(#record) #skip{padding:7px}
+@container(height < 640px){:where([data-atelier=lecture]) #work:has(#record){gap:5px}:where([data-atelier=lecture]) #work:has(#record) #verse{font-size:30px;line-height:1.65;padding:0}:where([data-atelier=lecture]) .controls{gap:6px}:where([data-atelier=lecture]) .controls button{min-height:40px;padding:5px}}
+:where([data-atelier=lecture]) #work:has(#record) #verse{font-size:min(12cqw,6.6cqh,44px);line-height:1.75;white-space:nowrap;direction:rtl}
+:where([data-atelier=lecture]) .unit{display:inline-block;position:relative;padding:0 .045em}
+:where([data-atelier=lecture]) .blank span{visibility:hidden}
+:where([data-atelier=lecture]) .blank:after{content:"";position:absolute;inset:auto 6% 34%;border-bottom:.08em dotted var(--gold2)}
+:where([data-atelier=lecture]) .known span{background:#fff7e6;color:#38251a;box-shadow:0 2px var(--ex-or,#d0870d);border-radius:8px}
+:where([data-atelier=lecture]) .controls{width:100%;margin:auto 0;display:grid;place-items:center;position:relative}
+:where([data-atelier=lecture]) #work:has(#record) .listen,:where([data-atelier=lecture]) #work #record{width:158px;height:50px;min-height:44px;font-size:18px}
+:where([data-atelier=lecture]) #work #record{padding:3px}
+:where([data-atelier=lecture]) #record.signal{box-shadow:0 0 0 4px #d0870d66}
+:where([data-atelier=lecture]) .actions{position:absolute;top:calc(100% + 7px);display:flex;justify-content:center;gap:8px;width:100%}
+:where([data-atelier=lecture]) .actions button{font-size:15px;min-height:38px;padding:4px 10px}
+:where([data-atelier=lecture]) #work:has(#record) .controls+.credit{margin-top:42px}
+@container(height < 650px){:where([data-atelier=lecture]) #work:has(#record) #verse{font-size:min(11cqw,6cqh);line-height:1.53}:where([data-atelier=lecture]) #work:has(#record) .listen,:where([data-atelier=lecture]) #work #record{height:44px}}
+
+/* voyelles */
+:where([data-atelier=voyelles]) button{position:relative;user-select:none;-webkit-user-select:none}
+:where([data-atelier=voyelles]) h1{padding-right:40px}
+:where([data-atelier=voyelles]) .glass{position:absolute;right:0;top:-46px;width:40px;height:40px;border-radius:50%;background:var(--line);color:var(--gold2)}
+:where([data-atelier=voyelles]) .line,:where([data-atelier=voyelles]) .duo,:where([data-atelier=voyelles]) .answers,:where([data-atelier=voyelles]) .controls{display:flex;align-items:center;justify-content:center;gap:6cqw;width:100%}
+:where([data-atelier=voyelles]) .line>span{font-size:30px;color:var(--gold)}
+:where([data-atelier=voyelles]) .line button,:where([data-atelier=voyelles]) .cell,:where([data-atelier=voyelles]) .answers button,:where([data-atelier=voyelles]) .options button:not(.listen),:where([data-atelier=voyelles]) .entry{background:var(--ex-encre-claire,#f2e9da);color:#3a2410;border:2px solid #d5c09f;box-shadow:0 3px #c4ab80;border-radius:17px}
+:where([data-atelier=voyelles]) .line button{width:min(17cqh,31cqw);aspect-ratio:1;font:500 min(10cqh,18cqw)/1 var(--ar);display:grid;place-items:center}
+:where([data-atelier=voyelles]) .line .disc{border-radius:100%;width:min(13cqh,23cqw);color:#00348C;background:#d6eff9;border-color:#76adc6;box-shadow:0 3px #52859c;touch-action:none}
+:where([data-atelier=voyelles]) .disc:disabled{visibility:hidden}
+:where([data-atelier=voyelles]) .disc.hand:before{animation:move 1.65s infinite}
+@keyframes move{80%,100%{transform:translateX(var(--dx))}}
+:where([data-atelier=voyelles]) .sy{position:relative;color:#00348C;display:inline-grid;place-items:center}
+:where([data-atelier=voyelles]) .sy:after{content:attr(data-base);position:absolute;color:#3a2410}
+:where([data-atelier=voyelles]) .board{display:grid;direction:rtl;grid-template-columns:repeat(4,1fr);gap:13px 9px;width:100%;max-width:370px}
+:where([data-atelier=voyelles]) .cell{height:min(14cqh,24cqw);font:500 min(7cqh,12cqw)/1 var(--ar);display:grid;place-items:center}
+:where([data-atelier=voyelles]) .big .cell{font-size:min(9cqh,15cqw)}
+:where([data-atelier=voyelles]) .cell.lit,:where([data-atelier=voyelles]) .target.playing,:where([data-atelier=voyelles]) .solution{background:#ffdf91;border-color:#a0600f;box-shadow:0 3px #a0600f,0 0 0 3px #f7bd4c}
+:where([data-atelier=voyelles]) .cell.soft,:where([data-atelier=voyelles]) .target:disabled:not(.playing){background:#f6ebc9;border-color:#dbb369}
+:where([data-atelier=voyelles]) .cell.playing{background:#c9e8f4}
+:where([data-atelier=voyelles]) .duo{flex-direction:row-reverse}
+:where([data-atelier=voyelles]) .duo>div,:where([data-atelier=voyelles]) .answers button{width:45%}
+:where([data-atelier=voyelles]) .reveal,:where([data-atelier=voyelles]) .model{font:500 min(12cqh,22cqw)/1.45 var(--ar);text-align:center;height:17cqh}
+:where([data-atelier=voyelles]) .answers button{height:80px;font-size:19px}
+:where([data-atelier=voyelles]) .options{display:grid;gap:2cqh;width:92%}
+:where([data-atelier=voyelles]) .options button{height:min(13cqh,108px);font:500 min(7.5cqh,50px)/1 var(--ar)}
+:where([data-atelier=voyelles]) .big .options button{font-size:min(9cqh,65px)}
+:where([data-atelier=voyelles]) .big .model{font-size:14cqh}
+:where([data-atelier=voyelles]) .options svg{height:38px;width:38px}
+:where([data-atelier=voyelles]) .options .selected{outline:4px solid var(--ex-or,#d0870d);outline-offset:1px}
+:where([data-atelier=voyelles]) #work .yes{background:#d3f0da;border-color:#348454;color:#175432;box-shadow:0 3px #348454}
+:where([data-atelier=voyelles]) #work .no{background:#ffe0db;border-color:#b94738;color:#972d25;box-shadow:0 3px #b94738}
+:where([data-atelier=voyelles]) #work .yes.playing{background:#1e5873;color:white}
+:where([data-atelier=voyelles]) .entry{width:90%;height:min(16cqh,120px);font:500 min(9cqh,65px)/1.55 var(--ar);overflow:auto;white-space:nowrap;text-align:center;padding:0 10px}
+:where([data-atelier=voyelles]) .entry i{display:inline-block;height:.8em;width:2px;background:#986209;vertical-align:middle}
+:where([data-atelier=voyelles]) .big .entry{font-size:min(10cqh,74px);line-height:1.4}
+:where([data-atelier=voyelles]) .controls{gap:min(3cqw,12px)}
+:where([data-atelier=voyelles]) .controls button{width:min(20cqw,64px)}
+:where([data-atelier=voyelles]) .keys{display:grid;width:100%;grid-template-columns:repeat(5,1fr);gap:12px 7px;direction:rtl}
+:where([data-atelier=voyelles]) .key{min-height:44px}
+:where([data-atelier=voyelles]) .key:disabled{opacity:.62}
+:where([data-atelier=voyelles]) #retry{align-self:center}
+@container(height < 590px){:where([data-atelier=voyelles]) #work{gap:2cqh}:where([data-atelier=voyelles]) .glass{top:-39px}:where([data-atelier=voyelles]) .options button{height:12cqh}}
+:where([data-atelier=voyelles]) #work.pair>div{width:100%}
+:where([data-atelier=voyelles]) .options button:not(.listen){padding-top:.22em}
+:where([data-atelier=voyelles]) .big .options button:not(.listen){padding-top:.16em;font-size:min(8.7cqh,64px)}
+:where([data-atelier=voyelles]) .line:has(.disc:disabled)>span{visibility:hidden}
+:where([data-atelier=voyelles]) #work .entry.solution{background:#ffedc7;border-color:#985800}
+:where([data-atelier=voyelles]) #work:is(.read,.sound,.dict) ~ #msg{min-height:36px;padding:3px 0 7px}
+:where([data-atelier=voyelles]) #work.dict{overflow:auto;justify-content:safe center;padding-block:5px;gap:min(2cqh,16px)}
+:where([data-atelier=voyelles]) #work.dict .entry{flex:none;min-height:1.62em}
+@container(height < 680px){
+ :where([data-atelier=voyelles]) #work.dict{gap:9px}
+ :where([data-atelier=voyelles]) #work.dict .key{height:max(44px,8cqh)}
+ :where([data-atelier=voyelles]) #work.dict .keys{gap:7px}
+ :where([data-atelier=voyelles]) #work.dict>.listen{min-height:46px;height:46px}
+}
+:where([data-atelier=voyelles]) #work.dict .controls{flex:none}
+:where([data-atelier=voyelles]) #work.dict .controls .aux{min-height:clamp(48px,8cqh,56px);padding:4px;color:#3a2410}
+:where([data-atelier=voyelles]) #work.dict .controls .aux svg{display:block;width:32px;height:32px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* prolongations */
+@container(height < 610px){:where([data-atelier=prolongations]) #msg{font-size:14px;min-height:20px}:where([data-atelier=prolongations]) #next{padding:8px;font-size:21px}:where([data-atelier=prolongations]) #step,:where([data-atelier=prolongations]) #note{font-size:12px}}
+:where([data-atelier=prolongations]) #work:not(.visual) .listen bdi{display:none}
+:where([data-atelier=prolongations]) .toggle{color:var(--info);text-decoration:underline;text-underline-offset:3px;padding:3px 6px}
+:where([data-atelier=prolongations]) #work .choices .card.playing{background:#1e5873;color:white;border-color:#79ccec;box-shadow:0 3px #21637f}
+:where([data-atelier=prolongations]) #work .model{width:39cqw}
+:where([data-atelier=prolongations]) #work .model bdi{font-size:min(7cqh,13cqw)}
+:where([data-atelier=prolongations]) #note{line-height:1.35}
+:where([data-atelier=prolongations]) .puzzle.merge{width:100%;height:auto}
+:where([data-atelier=prolongations]) .puzzle.merge .card{width:46%;height:auto;font-size:min(19cqw,12cqh)}
+:where([data-atelier=prolongations]) .puzzle bdi{position:relative;pointer-events:none}
+@keyframes golden{from{stroke:#bc7915;stroke-width:2}to{stroke:#ffb831;stroke-width:3}}
+@media(max-width:550px){:where([data-atelier=prolongations]) nav{gap:4px}:where([data-atelier=prolongations]) nav>*{padding:7px}:where([data-atelier=prolongations]) #jump{max-width:37vw}}
+:where([data-atelier=prolongations]) #prompt{font:500 66px/1.6 var(--ar)}
+:where([data-atelier=prolongations]) #status{color:var(--info);margin:8px 0}
+:where([data-atelier=prolongations]) .joined.assembled{animation:none}
+:where([data-atelier=prolongations]) #work .choices.col,:where([data-atelier=prolongations]) #work .options{
+ width:min(52cqw,190px);
+ margin-inline:auto;
+ align-self:center;
+}
+:where([data-atelier=prolongations]) #work .choices.col:has(.tile,.fr),:where([data-atelier=prolongations]) #work .choices.col.mots{
+ width:min(72cqw,258px)
+}
+:where([data-atelier=prolongations]) #work .choices.col button{min-height:44px}
+:where([data-atelier=prolongations]) #work .merge:not(.puzzle){width:min(78cqw,285px);height:min(17cqh,29cqw,112px)}
+:where([data-atelier=prolongations]) #work .merge:not(.puzzle) .card{width:36%}
+:where([data-atelier=prolongations]) #work .puzzle.merge{width:min(86cqw,320px);margin-left:3cqw}
+:where([data-atelier=prolongations]) #work .choices.col.mots{width:min(63cqw,225px)}
+
+/* ecriture */
+:where([data-atelier=ecriture]) main{overflow:auto}
+:where([data-atelier=ecriture]) main>*{flex-shrink:0}
+:where([data-atelier=ecriture]) #work{flex:1 0 auto;gap:clamp(10px,2.4cqh,20px);padding:9px 0 12px;text-align:center}
+:where([data-atelier=ecriture]) #jump{max-width:38vw}
+:where([data-atelier=ecriture]) h1{text-align:center;margin:8px 0}
+:where([data-atelier=ecriture]) .dots{margin:0}
+:where([data-atelier=ecriture]) .dots .now{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold)}
+:where([data-atelier=ecriture]) .pad{max-width:320px}
+:where([data-atelier=ecriture]) .key{height:clamp(48px,8cqh,62px);font-size:35px}
+:where([data-atelier=ecriture]) #field{border:2px solid var(--line);border-radius:18px;width:100%;padding:5px 12px;background:#fff9ed;color:#352310;line-height:1.55;font-size:39px;min-height:76px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative;cursor:text;max-height:160px;overflow:auto}
+:where([data-atelier=ecriture]) #field.verse{font-size:min(10cqw,35px);min-height:116px}
+:where([data-atelier=ecriture]) #field.ok,:where([data-atelier=ecriture]) .gold{color:var(--gold2)}
+:where([data-atelier=ecriture]).dark #field.ok{color:#925309}
+:where([data-atelier=ecriture]) #field b{color:#a12722;font-weight:inherit}
+:where([data-atelier=ecriture]) #cursor{position:absolute;background:#a5650d;width:2px;height:1.1em;pointer-events:none}
+:where([data-atelier=ecriture]) #field span{white-space:nowrap}
+:where([data-atelier=ecriture]) #field em{font-style:normal;color:#77654e}
+:where([data-atelier=ecriture]) .row{gap:7px}
+:where([data-atelier=ecriture]) .row button{min-width:0;padding:4px}
+:where([data-atelier=ecriture]) #hint{font-size:14px}
+:where([data-atelier=ecriture]) .gold{font-size:26px;font-weight:900}
+:where([data-atelier=ecriture]) #work .listen{width:98px;height:58px}
+:where([data-atelier=ecriture]) .listen:disabled{opacity:.55}
+:where([data-atelier=ecriture]) #work img,:where([data-atelier=ecriture]) #work>svg{width:clamp(96px,19cqh,160px);height:clamp(96px,19cqh,160px);object-fit:contain}
+:where([data-atelier=ecriture]) #sound{display:grid;justify-items:center;gap:6px;font-size:14px}
+:where([data-atelier=ecriture]) small{font-size:13px}
+:where([data-atelier=ecriture]) #msg{min-height:34px}
+:where([data-atelier=ecriture]) #pair{display:flex;align-items:baseline;justify-content:center;direction:rtl;font-size:79px;width:100%;gap:10px}
+:where([data-atelier=ecriture]) #ham,:where([data-atelier=ecriture]) #place{position:relative;font-size:inherit;line-height:1.4;border-radius:20px;min-width:72px}
+:where([data-atelier=ecriture]) #ham{touch-action:none;background:var(--ex-encre-claire,#f2e9da);color:#372713;border:2px solid #caac74;box-shadow:0 4px #b78740}
+:where([data-atelier=ecriture]) #place{border-bottom:3px dashed var(--gold)}
+:where([data-atelier=ecriture]) #place:before{content:' '}
+:where([data-atelier=ecriture]) #next{margin-bottom:5px}
+@media(max-width:550px){:where([data-atelier=ecriture]) main{container-type:inline-size;min-height:0}:where([data-atelier=ecriture]) #work{gap:13px}:where([data-atelier=ecriture]) #work img,:where([data-atelier=ecriture]) #work>svg{width:17dvh;height:17dvh}:where([data-atelier=ecriture]) .key{height:clamp(48px,7dvh,60px)}:where([data-atelier=ecriture]) h1{font-size:19px;margin:6px 0}:where([data-atelier=ecriture]) #next{font-size:21px}:where([data-atelier=ecriture]) nav{gap:4px}}
+@media(max-height:700px){:where([data-atelier=ecriture]) #work{gap:10px}:where([data-atelier=ecriture]) #work .listen{height:49px}:where([data-atelier=ecriture]) #work img,:where([data-atelier=ecriture]) #work>svg{width:90px;height:90px}:where([data-atelier=ecriture]) #field.verse{min-height:102px;font-size:29px}:where([data-atelier=ecriture]) #msg{min-height:29px;font-size:15px}:where([data-atelier=ecriture]) #next{padding:9px}}
+:where([data-atelier=ecriture]) #field.verse{font-size:clamp(32px,11cqw,38px);min-height:3.1em;line-height:1.36;white-space:normal;overflow-wrap:normal}
+:where([data-atelier=ecriture]) #field.verse span{white-space:pre}
+:where([data-atelier=ecriture]) #space{font-size:12px;padding:2px}
+:where([data-atelier=ecriture]) #work .row{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;width:min(100%,340px);gap:min(2cqw,8px)}
+:where([data-atelier=ecriture]) #field.joined{font-size:72px;background:none;border:0}
+:where([data-atelier=ecriture]) #notice:empty{display:none}
+:where([data-atelier=ecriture]) #work #notice{display:flex;flex-direction:column;align-items:center;gap:4px}
+:where([data-atelier=ecriture]) #work #notice .aux{margin-top:3px}
+:where([data-atelier=ecriture]) #work .pad button:active,:where([data-atelier=ecriture]) .row button:active{transform:translateY(2px);background:#f8dfae}
+@media(max-height:700px){:where([data-atelier=ecriture]) #work{gap:9px}:where([data-atelier=ecriture]) #work #sound{gap:3px}}
+:where([data-atelier=ecriture]) #work:has(#field) ~ #msg{min-height:34px;padding:3px 0 7px}
+:where([data-atelier=ecriture]) #work:has(#field){flex:1 1 0;overflow:auto;justify-content:safe center;padding-block:4px}
+:where([data-atelier=ecriture]) #field.verse span{display:inline-block}
+:where([data-atelier=ecriture]) main.loupe-on #field.verse :is(span,em){font-size:1.45em!important}
+:where([data-atelier=ecriture]) main.loupe-on #field.verse b{font-size:inherit!important}
+@media(max-height:700px){
+ :where([data-atelier=ecriture]) #work:has(#field){gap:7px}
+ :where([data-atelier=ecriture]) #work:has(#field) .listen{min-height:44px;height:44px}
+ :where([data-atelier=ecriture]) #work:has(#field) .key{height:44px}
+ :where([data-atelier=ecriture]) #work:has(#field) .pad{row-gap:7px}
+}
+:where([data-atelier=ecriture]) #work .row #hint{width:100%;font-size:15px}
+:where([data-atelier=ecriture]) #work .row{flex:none}
+:where([data-atelier=ecriture]) #work .row .aux{min-height:clamp(48px,8cqh,56px);padding:4px;color:#3a2410}
+:where([data-atelier=ecriture]) #work .row .aux svg{display:block;width:32px;height:32px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* revision */
+:where([data-atelier=revision]) .slots span{min-width:14%;border-bottom:2px solid var(--gold2);font:500 min(7.5cqw,5cqh)/1.7 var(--ar);min-height:40px}
+:where([data-atelier=revision]) .slots .found{background:#dcefe3;border:2px solid #3f8f66;color:#183522}
+:where([data-atelier=revision]) .center{text-align:center}
+:where([data-atelier=revision]) .compare{font:500 min(8cqw,5cqh)/1.8 var(--ar);color:var(--gold2)}
+:where([data-atelier=revision]) #entry{width:100%;height:13cqh;font:500 min(9cqh,54px)/1.4 var(--ar);border-radius:16px;border:2px solid #cbb489;background:#fff9ed;color:#392310;text-align:center;overflow:auto;white-space:pre}
+:where([data-atelier=revision]) #entry span{color:#b02020;background:#ffd9d1}
+:where([data-atelier=revision]) #entry i{display:inline-block;height:1em;border-left:2px solid #9a5a0b;vertical-align:middle}
+:where([data-atelier=revision]) .pad{grid-template-columns:repeat(4,1fr)}
+:where([data-atelier=revision]) .shake{animation:no .3s}
+@keyframes no{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+:where([data-atelier=revision]) #work .faded{opacity:.42}
+:where([data-atelier=revision]) #work .mic{background:var(--line);border-radius:20px;padding:12px}
+:where([data-atelier=revision]) #work .row .aux{min-width:56px}
+:where([data-atelier=revision]) #work .row .listen{width:auto;padding:0 14px}
+:where([data-atelier=revision]) #work .big{font-size:26px}
+@container(height < 615px){:where([data-atelier=revision]) #work{gap:1.6cqh}:where([data-atelier=revision]) #work>.listen{height:46px;min-height:46px}:where([data-atelier=revision]) #msg{font-size:14px}:where([data-atelier=revision]) #work .skip{padding:3px}:where([data-atelier=revision]) h1{font-size:18px;margin:6px 0}}
+:where([data-atelier=revision]) #work.dict{gap:min(1.7cqh,14px)}
+:where([data-atelier=revision]) #work.dict .skip{padding:3px}
+:where([data-atelier=revision]) #entry{flex:none;height:13cqh;line-height:12cqh;font-size:min(7.7cqh,54px);overflow-y:hidden}
+:where([data-atelier=revision]) #work.dict .key{height:min(9cqh,66px)}
+:where([data-atelier=revision]) #work.dict>.listen{height:9cqh;min-height:40px}
+@container(height < 620px){
+:where([data-atelier=revision]) #work.dict{gap:1.2cqh}
+:where([data-atelier=revision]) #work.dict .key{height:8.4cqh}
+:where([data-atelier=revision]) #work.dict .dots i{height:12px;width:12px}
+:where([data-atelier=revision]) #work.dict .note,:where([data-atelier=revision]) #work.dict .skip{font-size:13px}
+}
+:where([data-atelier=revision]) #work .grid,:where([data-atelier=revision]) .verse{position:relative}
+:where([data-atelier=revision]) .question,:where([data-atelier=revision]) #work .single{font:500 min(20cqw,11cqh,78px)/1.55 var(--ar);color:var(--gold2);text-align:center}
+:where([data-atelier=revision]) .controls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:where([data-atelier=revision]) .controls .listen{height:60px;font-size:min(4.65cqw,18px);gap:5px}
+:where([data-atelier=revision]) .controls svg{width:7.3cqw;height:7.3cqw}
+:where([data-atelier=revision]) .record{background:#ffdfaa;border-color:#976326;color:#542e0a}
+:where([data-atelier=revision]) .record.recording{background:#922a27;color:white;border-color:#c45748}
+:where([data-atelier=revision]) #work .verse{text-align:center}
+:where([data-atelier=revision]) .playing svg{animation:sound .55s infinite alternate}
+@keyframes sound{to{transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){:where([data-atelier=revision]) .playing svg{animation:none}}
+:where([data-atelier=revision]) #work:is(.dict,:has(.choices)) ~ #msg{min-height:34px;padding:3px 0 7px}
+:where([data-atelier=revision]) #work.dict{overflow:auto;justify-content:safe center;padding-block:4px}
+:where([data-atelier=revision]) #work.dict .row .aux{width:min(21cqw,66px)}
+:where([data-atelier=revision]) main.loupe-on #entry{min-height:1.65em;line-height:1.6!important}
+@container(height < 620px){
+ :where([data-atelier=revision]) #work.dict .key{min-height:44px}
+}
+:where([data-atelier=revision]) #work.dict .row{flex:none}
+:where([data-atelier=revision]) #work.dict .row .aux{min-height:clamp(48px,8cqh,56px);padding:4px;color:#3a2410}
+:where([data-atelier=revision]) #work.dict .row .aux svg{display:block;width:32px;height:32px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* registre, decouverte, positions, lecture, voyelles, prolongations, vocabulaire, ecriture, revision */
+.spk{overflow:visible}
+#work .choices.col,#work .options{width:min(52cqw,190px);align-self:center;margin-inline:auto}
+#work .choices.col:has(.tile[lang],.card[lang]){width:min(56cqw,202px)}
+#work .choices.col:has(.fr){width:min(60cqw,218px)}
+
+/* registre, positions, lecture, voyelles, prolongations, vocabulaire, ecriture, revision */
+:where([data-atelier=registre],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #work .choices.col:has(img,svg:not(.spk)){width:min(43cqw,152px)}
+
+/* decouverte */
+:where([data-atelier=decouverte]) #work .choices.col:has(img,svg:not(.spk,.glyph)){width:min(43cqw,152px)}
+
+/* registre, decouverte, positions, lecture, voyelles, prolongations, vocabulaire, ecriture, revision */
+#work .choices.col:has(.listen){width:min(44cqw,160px)}
+#work .choices.col button,#work .options button{min-height:44px}
+#work .choices.col .tile:not([lang]){font-size:min(3.2cqh,20px)}
+#work .choices.col .fr{font-size:min(3.6cqh,22px)}
+#work .choices.col .tile[lang]{font-size:min(6.6cqh,12cqw)}
+#work .matches{width:min(96cqw,335px);gap:1cqh 2.5cqw}
+#work .matches .tile{height:clamp(44px,8.4cqh,67px)}
+#work .matches .tile:not([lang]){font-size:min(4.5cqw,16px)}
+#work .matches .tile.right{height:clamp(40px,7cqh,55px)}
+#work .retour-liste{width:min(96cqw,342px)}
+#work .retour-verso .rappel{height:min(10cqh,78px);object-fit:contain}
+.rappel.soleil,html.clair .rappel.nuit{display:none}
+html.clair .rappel.soleil{display:block}
+#player #p-body .asm2-grille.choix-auto:not(.mixte):not(:has(img)),#player #p-body .bs-opts{max-width:min(76vw,276px);margin-inline:auto}
+#player #p-body .retour-liste{max-width:min(76vw,280px);margin-inline:auto}
+#work .matches .tile[lang]{font-size:min(4.5cqh,8.5cqw);padding-top:7px}
+#work .matches .right[lang]{font-size:min(4.1cqh,8cqw)}
+
+/* registre */
+html:where([data-atelier=registre]) body.lecon #player.on{top:0!important;height:100dvh!important}
+:where([data-atelier=registre]) #player .p-top{min-height:46px}
+:where([data-atelier=registre]) #player #p-body .asm2-texte{font-size:min(15.6vw,8.5vh,65px)!important;line-height:1.55}
+@media(max-height:710px){:where([data-atelier=registre]) #player #p-body.p-dtm{gap:3px;padding-top:1px}:where([data-atelier=registre]) #player .p-dtm .clv-clavier{gap:5px}}
+
+/* lecture, vocabulaire, revision */
+:where([data-atelier=lecture],[data-atelier=vocabulaire],[data-atelier=revision]) .commun .masque span.known{color:#472b0b!important;background:#fff2d6;border-radius:10px;box-shadow:inset 0 -3px var(--ex-or,#d0870d)}
+:where([data-atelier=lecture],[data-atelier=vocabulaire],[data-atelier=revision]) .commun .masque span.known:after{display:none}
+:where([data-atelier=lecture],[data-atelier=vocabulaire],[data-atelier=revision]) .commun .phrase span{display:inline-block}
+:where([data-atelier=lecture],[data-atelier=vocabulaire],[data-atelier=revision]) .commun .phrase.seul{font-size:min(18cqw,65px)}
+:where([data-atelier=lecture],[data-atelier=vocabulaire],[data-atelier=revision]) .commun .duo button{min-height:44px}
+
+/* prolongations */
+:where([data-atelier=prolongations]) .puzzle[data-phase] .card{opacity:1;pointer-events:none}
+:where([data-atelier=prolongations]) .puzzle[data-phase] .card bdi{display:inline-block;transform-origin:center}
+:where([data-atelier=prolongations]) #work .assembled{position:absolute;inset:auto;display:grid;place-items:center;min-width:0;width:max-content;padding:0 7cqw;height:min(38cqw,20cqh);border:2px solid #d5b579;border-radius:22px;background:var(--ex-encre-claire,#f2e9da);color:#39240e;font-size:min(21cqw,11cqh);line-height:1.35;box-shadow:0 3px #c4ab80;pointer-events:none}
+:where([data-atelier=prolongations]) #work .assembled em{color:#995207}
+:where([data-atelier=prolongations]) #work:has(.puzzle[data-phase=fusion]) .assembled{z-index:0}
+:where([data-atelier=prolongations]) .puzzle[data-phase] .card{z-index:1}
+:where([data-atelier=prolongations]) .puzzleActions{position:absolute;top:calc(50% + min(19cqw,10cqh) + 22px);display:flex;gap:14px;align-items:center}
+:where([data-atelier=prolongations]) .puzzleActions button:first-child{background:var(--ex-encre-claire,#f2e9da);color:#39240e;border:2px solid #d5c09f;height:48px;min-width:108px;border-radius:14px}
+:where([data-atelier=prolongations]) #work .puzzleActions .listen{width:72px;height:48px}
+
+/* decouverte, positions, lecture, voyelles, prolongations, vocabulaire, ecriture, revision */
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) body{background:var(--bg);overflow:hidden}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) main{width:min(100%,480px);height:100%;margin:auto;border-radius:0;min-height:0;overflow:auto;flex:none}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) header{padding-left:38px;flex-shrink:0}
+:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) #reset{width:44px}
+@media(min-width:551px){:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) main{max-height:930px}}
+@media(max-height:550px){:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) main{min-height:0;overflow:auto}:where([data-atelier=decouverte],[data-atelier=positions],[data-atelier=lecture],[data-atelier=voyelles],[data-atelier=prolongations],[data-atelier=vocabulaire],[data-atelier=ecriture],[data-atelier=revision]) main>section{min-height:320px}}
+
+/* Voyage. Dans cette sous-page uniquement. La géométrie des exercices,
+   leur police arabe et leurs zones tactiles restent celles du disque. */
+html[data-voyage-disque] {
+  --vg-ui:Nunito,system-ui,sans-serif;
+  --vg-fond:linear-gradient(180deg,#302925,#252120 47%);
+  --vg-texte:var(--ex-encre-claire,#f2e9da);
+  --vg-doux:#d6c6b6;
+  --vg-rail:#4a3e36;
+  --vg-inactif:#423a35;
+  --vg-inactif-texte:#c2b5a7;
+  --vg-inactif-bord:#352d28;
+  --vg-ecran:var(--ex-carte-sombre,#392f2a);
+  --vg-ecran-bord:#695445;
+  --vg-ambre:#f9b74d;
+  --vg-juste:#cbe592;
+  --vg-erreur:#ff9e86;
+  --vg-bon-fond:#303821;
+  --vg-mal-fond:#462820;
+  --vg-filet:#ffffff12;
+  --vg-papier:var(--ex-encre-claire,#f2e9da);
+  --vg-encre:#392411;
+  --vg-dore:var(--ex-bord-carte,#c3a884);
+  --vg-bleu:var(--ex-choix,#bfe4f2);
+  --vg-mer:var(--ex-encre-choix,#12394f);
+  --vg-ombre-bleue:var(--ex-bord-ecoute,#70b3d2);
+  --vg-choix:inset 0 1px 0 #fff8,0 3px 0 var(--vg-dore);
+}
+html[data-voyage-disque].clair {
+  --vg-fond:linear-gradient(180deg,#fffdf7,#f7f1e4 47%);
+  --vg-texte:#342311;
+  --vg-doux:#644832;
+  --vg-rail:#e7dbc8;
+  --vg-inactif:#e9dfd0;
+  --vg-inactif-texte:#756049;
+  --vg-inactif-bord:#c8b697;
+  --vg-ecran:#fffaf0;
+  --vg-ecran-bord:#c8ac85;
+  --vg-ambre:#925009;
+  --vg-juste:#41631b;
+  --vg-erreur:#9b301d;
+  --vg-bon-fond:#ecf5de;
+  --vg-mal-fond:#fae3d9;
+  --vg-filet:#623c151a;
+  --vg-papier:#fffbf3;
+}
+html[data-voyage-disque] body,
+html[data-voyage-disque] #player { background:var(--vg-fond);color:var(--vg-texte);font-family:var(--vg-ui) }
+html[data-voyage-disque] :is(main > h1,#player .q-title) { color:var(--vg-texte);font-weight:900 }
+html[data-voyage-disque] :is(#step,#player .q-note) { color:var(--vg-ambre) }
+html[data-voyage-disque] :is(main > header,#player .p-top) { box-shadow:0 1px var(--vg-filet) }
+html[data-voyage-disque] :is(.track,#player .pbar) {
+  background:var(--vg-rail);border-radius:1em;box-shadow:inset 0 2px 3px #44200020
+}
+html[data-voyage-disque] :is(#fill,#pbar-i) {
+  background:linear-gradient(180deg,#ffcf66 0%,#f9b74d 28%,#eda222 80%,#de8718 100%);
+  border-radius:inherit;box-shadow:inset 0 2px 0 #fff5,inset 0 -2px 0 #a3691266
+}
+html[data-voyage-disque] #reset {color:var(--vg-doux)}
+html[data-voyage-disque] :is(main > header span,#player .hearts) {font-variant-numeric:tabular-nums}
+html[data-voyage-disque] :is(#cta,#next) {
+  --vg-face:#f0a726;--vg-cote:#b66c0b;--vg-lib:#35210e;
+  background:var(--vg-face);color:var(--vg-lib);border-radius:16px;
+  font-family:var(--vg-ui);font-weight:900;letter-spacing:.55px;
+  box-shadow:0 5px 0 var(--vg-cote),inset 0 1px #ffffff42
+}
+html[data-voyage-disque] :is(#cta,#next):disabled {
+  --vg-face:var(--vg-inactif);--vg-cote:var(--vg-inactif-bord);--vg-lib:var(--vg-inactif-texte);
+  opacity:1
+}
+html[data-voyage-disque] :is(#p-foot,#pied) {border-top-color:var(--vg-filet)}
+html[data-voyage-disque] :is(#p-foot,#pied).ok {background:var(--vg-bon-fond);border-top-color:#92ae5c}
+html[data-voyage-disque] :is(#p-foot,#pied).bad {background:var(--vg-mal-fond);border-top-color:#ce775f}
+html[data-voyage-disque] :is(#p-foot,#pied).ok :is(#fb,#msg),
+html[data-voyage-disque] #msg:is(.ok,.good) {color:var(--vg-juste)!important}
+html[data-voyage-disque] :is(#p-foot,#pied).bad :is(#fb,#msg),
+html[data-voyage-disque][data-vg-reponse=erreur] #msg {color:var(--vg-erreur)}
+html[data-voyage-disque] :is(#p-foot,#pied).ok :is(#cta,#next):enabled,
+html[data-voyage-disque][data-vg-reponse=juste] main #next:enabled {
+  background:#a5c954;color:#24300f;box-shadow:0 5px 0 #6a8a2a,inset 0 1px #fff5
+}
+html[data-voyage-disque] :is(#p-foot,#pied).bad :is(#cta,#next):enabled,
+html[data-voyage-disque][data-vg-reponse=erreur] main #next:enabled {
+  background:#ff9177;color:#431b10;box-shadow:0 5px 0 #b5412c,inset 0 1px #fff5
+}
+
+/* Écoute et voix. Les révélations des mots sont commandées par le moteur oral. */
+html[data-voyage-disque] #work .listen {
+  background:var(--vg-bleu);color:var(--vg-mer);border-color:var(--vg-ombre-bleue);
+  border-radius:16px;box-shadow:inset 0 1px 0 #fff9,0 2px 0 #568da4
+}
+html[data-voyage-disque] #work .listen.playing {
+  background:#195673;border-color:#82c3dc;color:#fff;box-shadow:0 2px #0f3951
+}
+
+/* Même relief sur les deux familles de lecteurs. La bordure ne prend
+   aucune place supplémentaire. Pas de largeur imposée aux lettres ni à la loupe. */
+html[data-voyage-disque] #work :is(button.card,button.tile,button.chip,button.key,button.sy,button.token,button.pill):not(.gone,.used,.faded,.dim,.lit,.gold,.found,.joined,.assembled,.hint,.hand,.source,.ghost,.yes,.no,.right,.bad,.chosen,.selected),
+html[data-voyage-disque] #p-body :is(.opt,.asm2-etiq,.apf-carte,.clv-touche):not(.sel,.ok,.bad,.bon,.faux,.fait,.bonne,.oui,.non,.choisie,.trouve,.correct,.wrong,.lie,.active,.off,.pris,.hint,.on,.locked,.empty,.cache,.masque,.clv-faux,.clv-ok) {
+  background-color:var(--vg-papier);color:var(--vg-encre);border-color:var(--vg-dore);
+  border-radius:16px;box-shadow:var(--vg-choix)
+}
+html[data-voyage-disque] #work .matches button.tile:not([lang],.chosen,.right,.bad,.hint,.hand) {
+  background:var(--vg-ecran);color:var(--vg-texte);border-color:var(--vg-ecran-bord);box-shadow:0 3px var(--vg-ecran-bord)
+}
+html[data-voyage-disque] #work :is(.card,.tile,.chip,.listen,.sy,.token,.pill):is(.chosen,.selected):not(.right,.bad,.yes,.no) {
+  background:var(--vg-bleu);color:var(--vg-mer);border-color:var(--vg-ombre-bleue);
+  box-shadow:0 2px 0 #4387a7;outline:2px solid #599dbc;outline-offset:1px
+}
+html[data-voyage-disque] #work :is(.tile,.card,.listen,.chip,.sy,.token,.pill):is(.right,.yes):not(.bad,.no),
+html[data-voyage-disque] #work .box.yes {
+  background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px 0 #7da439
+}
+html[data-voyage-disque] #work :is(.tile,.card,.listen,.chip,.box,.sy,.token,.pill):is(.bad,.no) {
+  background:#ffe0db;color:#84291f;border-color:#ca5b42;box-shadow:0 3px 0 #a0392a
+}
+html[data-voyage-disque] #work :is(.pad .key,.keys .key) {border-radius:13px}
+html[data-voyage-disque] #work :is(.input,.controls,.row) button.aux:not(.hint,.hand) {
+  background:#f7e6c6;color:#392411;border-color:#c59959;box-shadow:0 3px #b28a52
+}
+html[data-voyage-disque] #work :is(.entry,#field,#entry,.box):not(.bad,.no,.yes,.joined,.gold,.ok) {
+  background-color:#fffbef;color:#392411;border-radius:16px;box-shadow:inset 0 0 0 1px #d6aa5966
+}
+html[data-voyage-disque] .nas-outils {position:relative}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-voyage-disque] :is(#next,#cta):enabled:active {
+    transform:translateY(3px);box-shadow:0 2px 0 var(--vg-cote)
+  }
+  html[data-voyage-disque] #work :is(.choices,.matches,.options,.pad,.keys,.bank,.duo) button:enabled:active {
+    scale:.98;box-shadow:inset 0 2px 3px #260d0022
+  }
+  html[data-voyage-disque] .commun .prise.live:before {animation:vgEnregistrement .9s ease-in-out infinite alternate}
+  html[data-voyage-disque] #work .matches .tile.right {animation:vgAssociation .32s ease-out both}
+}
+@keyframes vgEnregistrement{from{opacity:.52}to{opacity:1}}
+@keyframes vgAssociation{from{filter:brightness(1.17)}to{filter:brightness(1)}}
+html[data-voyage-disque] button:focus-visible {outline:3px solid #78caf1;outline-offset:1px}
+html[data-voyage-disque].clair button:focus-visible {outline-color:#116285}
+
+.diya {display:block;position:relative;width:100%;height:100%;overflow:visible;pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* La zone de dessin inclut le halo, les mains et le grain, même si le navigateur
+   rogne le SVG à son rectangle. Le carré tactile conserve sa taille d'origine. */
+.diya > svg {display:block;position:absolute;left:-60%;top:-60%;width:220%;height:220%;max-width:none;max-height:none;overflow:hidden;pointer-events:none;background:none}
+.diya .dy-breath,.diya .dy-blink {transform-box:fill-box;transform-origin:center}
+.diya .dy-breath {transform-origin:center bottom}
+@media (prefers-reduced-motion:no-preference) {
+ .diya:not(.dy-active) .dy-breath{animation:dy-breath 3.35s ease-in-out infinite}
+ .diya:not(.dy-active) .dy-blink{animation:dy-blink 6.7s ease-in-out infinite}
+ .diya:not(.dy-active) .dy-light{animation:dy-luciole 3.35s ease-in-out infinite}
+}
+@keyframes dy-breath {0%,100%{transform:none}47%{transform:scale(.994,1.014)}}
+@keyframes dy-blink {0%,32%,35%,83%,86%,100%{transform:none}33.4%,84.4%{transform:scaleY(.08)}}
+@keyframes dy-luciole {0%,100%{opacity:.55}47%{opacity:.8}}
+
+/* La réponse reste lisible sur une lanterne de 70 px, même sans mouvement. */
+.diya .dy-moue,.diya .dy-etincelle,.dy-attention .dy-bouche{display:none}
+.dy-attention .dy-moue,.dy-bravo .dy-etincelle{display:inline}
+.diya:is(.dy-bravo,.dy-attention) .dy-breath{transform-origin:center;transform:scale(1.09)}
+.dy-bravo .dy-rire{transform-origin:100px 148px;transform:scale(1.17)}
+.dy-bravo .dy-joues{opacity:.88}
+.rappel.avec-diya{position:relative}
+.rappel.avec-diya>img{visibility:hidden}
+.rappel.avec-diya>.diya{position:absolute;left:0;top:50%;transform:translateY(-50%);width:min(22cqw,15cqh);height:auto;aspect-ratio:1;pointer-events:none}
+@media (prefers-reduced-motion:no-preference) {
+ .dy-bravo .dy-etincelle path{transform-origin:0 -3px;animation:dy-reflet-oeil .69s ease-in-out}
+}
+@keyframes dy-reflet-oeil{0%,100%{transform:scale(1)}32%{transform:scale(1.25) rotate(23deg)}65%{transform:scale(.7) rotate(-8deg)}}
+
+#player #p-body.p-chf{gap:6px}
+#player #p-body.p-chf .chf-reste{flex:none}
+#player #p-body .vg-consigne .scb-prop{white-space:normal}
+#player #p-body .vg-consigne:is(.scb-decouv,.ga-txt){font-weight:900;line-height:1.35}
+@media(max-width:404px){
+ #player #p-body.p-scb .scb-corr .scb-expr.dessus{padding-inline:10px}
+}
+
+html[data-voyage-disque]:not(.clair) #work .matches .tile:not([lang],.chosen,.right,.bad,.hint,.hand),
+html[data-voyage-disque]:not(.clair) #work .choices .tile.fr:not(.chosen,.right,.bad,.hint,.hand){
+ background:var(--ex-carte-sombre,#392f2a);color:var(--ex-encre-claire,#f2e9da);border-color:#625143;box-shadow:0 3px #625143
+}
+html[data-voyage-disque] #work .matches .tile.right{opacity:1;background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px var(--ex-bord-succes,#99bf51)}
+html[data-voyage-disque] #work .matches .tile.bad{background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067)}
+html[data-voyage-disque]:not(.clair) #work :is(.choices,.options) :is(.chosen,.selected):not(.right,.bad,.yes,.no){
+ background:#21435a;color:#cfefff;border-color:#75badb;box-shadow:0 2px #75badb
+}
+html[data-voyage-disque] #work .matches .tile.chosen:not(.bad,.right){background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border-color:var(--ex-bord-ecoute,#70b3d2);box-shadow:0 2px var(--ex-bord-ecoute,#70b3d2)}
+html[data-voyage-disque] #work .matches .tile.right{position:relative;opacity:.68}
+html[data-voyage-disque] #work .matches .tile.right:before{content:'✓';position:absolute;right:5px;top:3px;font:900 14px Nunito,sans-serif}
+html[data-voyage-disque]:not(.clair) #msg.good{background:#2c3627;color:#c6eb83}
+html[data-voyage-disque]:not(.clair) #msg.bad{background:#462e27;color:#ffb5a4}
+/* Conserver chaque paire au même emplacement si elle n'a ni badge ni tableau pédagogique. */
+html:not(.clair) #player #p-body.p-apf.apf-francais .apf-carte.fr:not(.sel,.faux,.faite){background:var(--ex-carte-sombre,#392f2a);color:var(--ex-encre-claire,#f2e9da);border-color:#625143;box-shadow:0 3px #625143}
+#player #p-body.p-apf.apf-francais .apf-carte.sel{background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border-color:var(--ex-bord-ecoute,#70b3d2);box-shadow:0 2px var(--ex-bord-ecoute,#70b3d2)}
+#player #p-body.p-apf.apf-francais .apf-carte.faux{background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067)}
+#player #p-body.p-apf.apf-francais:not(.apf-empile):not(:has(.apf-paire .badge)) .apf-carte.faite{display:flex;align-items:center;justify-content:center;background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px var(--ex-bord-succes,#99bf51);opacity:.68;cursor:default}
+#player #p-body.p-apf.apf-francais:not(.apf-empile) .apf-faites:not(:has(.badge)){display:none}
+/* Choix sémantiques des deux lecteurs : le mot arabe garde le fond papier. */
+html:not(.clair) #player.on #p-body.p-asm2 .asm2-choix:not(.vf-non,.vf-oui,.choisie,.sel,.ok,.bad,.faux,.juste,.hit,.miss,.oui,.non,.bon):not(:has(.asm2-mot,.asm2-vf,.ar,[lang=ar])){background:#372e29;color:var(--ex-encre-claire,#f2e9da);border-color:#63534b;box-shadow:0 3px #63534b}
+html:not(.clair) #player.on #p-body.p-asm2 .asm2-choix:has(.asm2-mot):not(.choisie,.sel,.ok,.bad,.faux){background:var(--ex-carte,#f9edd8);color:var(--ex-encre,#35220d);border-color:var(--ex-bord-carte,#c3a884);box-shadow:0 3px var(--ex-bord-carte,#c3a884)}
+#player.on #p-body.p-asm2 .asm2-choix .asm2-mot{color:inherit}
+html:not(.clair) #player.on #p-body .asm2-choix.choisie:not(.ok,.bad){
+ --cle-sel-fond:#21435a;--cle-sel-encre:#cfefff;--cle-sel-bord:#75badb;
+ background:#21435a!important;color:#cfefff!important;border-color:#75badb!important;box-shadow:0 2px #75badb
+}
+#player.on #p-body .asm2-choix.ok:not(.bad){
+ --cle-sel-encre:var(--ex-encre-succes,#223a17);background:var(--ex-succes,#d2e8a4)!important;color:var(--ex-encre-succes,#223a17)!important;border-color:var(--ex-bord-succes,#99bf51)!important;box-shadow:0 3px var(--ex-bord-succes,#99bf51)
+}
+#player.on #p-body .asm2-choix.bad{
+ --cle-sel-encre:var(--ex-encre-erreur,#9e321b);background:var(--ex-erreur,#ffdfd4)!important;color:var(--ex-encre-erreur,#9e321b)!important;border-color:var(--ex-bord-erreur,#eb8067)!important;box-shadow:0 3px var(--ex-bord-erreur,#eb8067)
+}
+#player #p-body.p-apf.apf-francais .apf-carte.faite{position:relative;pointer-events:none}
+#player #p-body.p-apf.apf-francais .apf-carte.faite:before{content:'';position:absolute;right:9px;top:7px;width:9px;height:5px;border:solid #34551e;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+/* Le rail reste extensible et les liens pédagogiques restent visibles. */
+/* Le mode transformation garde son tableau explicatif et ses marques de grammaire. */
+#player.on #p-body.p-apf:not(.apf-francais) .apf-carte.sel{background:var(--ex-choix,#bfe4f2);color:var(--ex-encre-choix,#12394f);border-color:var(--ex-bord-ecoute,#70b3d2);box-shadow:0 2px var(--ex-bord-ecoute,#70b3d2)}
+#player.on #p-body.p-apf:not(.apf-francais) .apf-carte.faux{background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067)}
+/* Réponses dans les lecteurs autonomes. Le moteur de chaque disque
+   conserve les lettres, les suggestions, les états audio et la validation. */
+html[data-voyage-disque] #work .choices > button:is(.card,.tile,.listen) {
+  border-radius:17px;
+}
+html[data-voyage-disque]:not(.clair) #work .choices > button:is(.card:not(.fr),.tile[lang="ar"]):not(.chosen,.right,.bad,.dim,.faded,.hand,.hint,.playing) {
+  background:var(--ex-carte,#f9edd8);color:var(--ex-encre,#35220d);border-color:var(--ex-bord-carte,#c3a884);box-shadow:0 3px var(--ex-bord-carte,#c3a884);
+}
+/* Selon le lecteur la traduction est une carte .fr ou une tuile sans lang.
+   Les tuiles d'illustration partagent le fond sombre, pas la largeur du texte. */
+html[data-voyage-disque]:not(.clair) #work .choices > button:is(.card.fr,.tile:not([lang])):not(.chosen,.right,.bad,.hand,.hint,.playing) {
+  background:#372e29;color:var(--ex-encre-claire,#f2e9da);border-color:#63534b;box-shadow:0 3px #63534b;
+}
+html[data-voyage-disque]:not(.clair) #work:has(> .choices) > :is(.word,.question) {
+  color:#ffe4ab;
+}
+html[data-voyage-disque] #work .choices.col:has(> .card.fr,> .tile:not([lang])):not(:has(img,svg)) {
+  width:min(100%,351px);
+}
+html[data-voyage-disque] #work .choices.col > button:is(.card.fr,.tile:not([lang],:has(img,svg))) {
+  width:100%;height:clamp(44px,8.35cqh,69px);font-size:clamp(16px,2.4cqh,20px);
+}
+html[data-voyage-disque] #work .choices > button.chosen:not(:focus-visible),
+html[data-voyage-disque] #work .matches > button.tile.chosen:not(:focus-visible) {
+  outline:none;
+}
+html[data-voyage-disque] #work :is(.choices,.matches) > button:focus-visible {
+  outline:3px solid #78caf1;outline-offset:2px;
+}
+html[data-voyage-disque].clair #work :is(.choices,.matches) > button:focus-visible {
+  outline-color:#116285;
+}
+/* Pendant une association manquée le moteur attribue .shake et non .bad. */
+html[data-voyage-disque] #work .choices > button.bad,
+html[data-voyage-disque] #work .matches > button.tile.shake:not(.right) {
+  background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067);
+}
+html[data-voyage-disque]:not(.clair) #work:has(.matches) ~ #msg:not(:empty) {
+  background:#462e27;color:#ffac98;border-radius:12px;
+}
+
+/* Autre forme de question, où le choix est un bouton sans classe. */
+html[data-voyage-disque]:not(.clair) #work .options > button:not(.listen,.selected,.yes,.no,.hand,.hint) {
+  background:var(--ex-carte,#f9edd8);color:var(--ex-encre,#35220d);border-color:var(--ex-bord-carte,#c3a884);box-shadow:0 3px var(--ex-bord-carte,#c3a884);
+}
+html[data-voyage-disque]:not(.clair) #work .answers > button:not(.yes,.no,.hand,.hint) {
+  background:#372e29;color:var(--ex-encre-claire,#f2e9da);border-color:#63534b;box-shadow:0 3px #63534b;
+}
+html[data-voyage-disque] #work .options > button.selected:not(:focus-visible) {
+  outline:none;
+}
+html[data-voyage-disque] #work :is(.options,.answers) > button.yes:not(.playing) {
+  background:var(--ex-succes,#d2e8a4);color:var(--ex-encre-succes,#223a17);border-color:var(--ex-bord-succes,#99bf51);box-shadow:0 3px var(--ex-bord-succes,#99bf51);
+}
+html[data-voyage-disque] #work :is(.options,.answers) > button.no {
+  background:var(--ex-erreur,#ffdfd4);color:var(--ex-encre-erreur,#9e321b);border-color:var(--ex-bord-erreur,#eb8067);box-shadow:0 3px var(--ex-bord-erreur,#eb8067);
+}
+/* Gabarit de l’aperçu V13. Cibles en portrait standard.
+   Les petits écrans et le mode loupe gardent le rendu compact du lecteur. */
+@media (min-height:760px) and (min-width:355px) {
+  html[data-voyage-disque]:not(.gtexte) main #next,
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #cta {
+    box-sizing:border-box; width:min(90vw,100%); margin-inline:auto;
+    min-height:54px;height:auto;padding-block:0;align-self:center;justify-self:center;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf .apf-cols:not(.empile) {
+    max-width:351px;gap:14px;align-self:center;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf .apf-cols:not(.empile) .apf-col {
+    gap:clamp(9px,calc(10vh - 67px),17px);
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf .apf-cols:not(.empile) .apf-col:not(:has(> :nth-child(5))) .apf-carte {
+    --carte-h:clamp(80px,calc(28vh - 133px),103px);min-height:var(--carte-h);height:auto;flex-shrink:0;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2:has(.asm2-grille.mixte) {
+    row-gap:6px;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.mixte {
+    max-width:351px;gap:clamp(12px,calc(6vh - 33.6px),17px) 14px;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.mixte:not(:has(> :nth-child(5))) > .asm2-choix:not(.large) {
+    height:clamp(130px,calc(40vh - 174px),163px);
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.choix-auto:not(:has(> :nth-child(3):last-child)):not(.mixte,.ligne) {
+    width:min(100%,351px);max-width:351px;gap:12px;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.choix-auto:not(:has(> :nth-child(3):last-child)):not(.mixte,.ligne) > .asm2-choix {
+    --carte-h:69px;min-height:var(--carte-h);height:auto;max-height:none;white-space:normal;
+  }
+  html[data-voyage-disque]:not(.gtexte) #work #grid .tile {
+    min-height:clamp(60px,calc(17vh - 69px),74px);
+  }
+  /* La rangée de six paires reste entière. */
+  html[data-voyage-disque]:not(.gtexte) #work .matches {
+    width:min(100%,351px);column-gap:14px;
+  }
+  html[data-voyage-disque]:not(.gtexte) #work .matches .tile:not(.right) {
+    height:clamp(55px,calc(14vh - 51px),67px);
+  }
+}
+@media (min-height:760px) and (min-width:360px) {
+  /* Les trois réponses sont disposées sur deux rangées. Le dernier choix
+     est centré sans changer l'ordre des boutons ou les correspondances. */
+  html[data-voyage-disque]:not(.gtexte) #work:not(.touch,:has(.slots),:has(.glyph)) .choices.col:has(> button.tile[lang="ar"],> button.tile > img,> button.tile > svg,> button.card:not(.fr)):has(> :nth-child(3)):not(:has(> :nth-child(5))),
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.choix-auto:not(:has(> :nth-child(3):last-child)):has(.asm2-mot):not(.mixte,.ligne):not(:has(> :nth-child(5))) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    width:min(100%,351px);max-width:351px;gap:17px 14px;align-items:stretch;
+  }
+  html[data-voyage-disque]:not(.gtexte) #work:not(.touch,:has(.slots),:has(.glyph)) .choices.col:has(> :nth-child(3)):not(:has(> :nth-child(5))) > button:is(.tile[lang="ar"],.card:not(.fr)),
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.choix-auto:not(:has(> :nth-child(3):last-child)):has(.asm2-mot):not(.mixte,.ligne) > .asm2-choix {
+    --carte-h:99px;width:100%;height:auto;min-height:99px;box-sizing:border-box;min-width:0;
+    padding-inline:4px;
+  }
+  html[data-voyage-disque]:not(.gtexte) #work .choices.col > button.tile:has(> img,> svg) {
+    width:100%;min-height:clamp(130px,calc(40vh - 174px),163px);
+  }
+  html[data-voyage-disque]:not(.gtexte) #work:not(.touch,:has(.slots),:has(.glyph)) .choices.col > button:is(.tile[lang="ar"],.tile:has(> img,> svg),.card:not(.fr)):nth-child(3):last-child,
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-asm2 .asm2-grille.choix-auto:not(:has(> :nth-child(3):last-child)):has(.asm2-mot):not(.mixte,.ligne) > .asm2-choix:nth-child(3):last-child {
+    grid-column:1/-1;width:calc(50% - 7px);justify-self:center;
+  }
+}
+
+
+/* An-Nās D1, dernière manche des quatre paires. Le pied de réussite
+   et les deux lignes de la conclusion ont leur place dès le premier geste. */
+html[data-alaq-disque="1"] #player #p-body.p-apf:not(.apf-francais) .apf-cols.duo {
+  --place-bilan:clamp(26px,calc(36dvh - 175px),132px)!important;
+}
+html[data-alaq-disque="1"] #player #p-body.p-apf:not(.apf-francais) .apf-conclusion {
+  flex:none;line-height:1.28;margin:0;
+}
+/* An-Nās D1, les quatre paires de formes. Préserve la hauteur V13 des cartes. */
+@media (min-height:760px) and (min-width:355px) {
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf:not(.apf-francais) .apf-cols:not(.empile) .apf-col:has(> :nth-child(4):last-child) {
+    row-gap:clamp(9px,calc(10vh - 67px),12px);
+  }
+}
+/* Petit écran. Quatre formes courtes sur quatre rangées restent supérieures à 44 px. */
+@media (max-height:759px) {
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf:not(.apf-francais):has(.apf-col > .apf-carte:nth-child(4):last-child) {
+    row-gap:6px;
+  }
+  html[data-voyage-disque]:not(.gtexte) #player:not(.loupe-on) #p-body.p-apf:not(.apf-francais) .apf-cols:not(.empile) .apf-col:has(> :nth-child(4):last-child) .apf-carte {
+    display:grid;place-items:center;height:clamp(46px,calc(23vh - 84px),80px)!important;min-height:44px!important;
+    padding-block:0!important;line-height:1.45;font-size:clamp(25px,calc(9vh - 26px),36px);
+  }
+}
+
+@media (prefers-reduced-motion:no-preference){html[data-voyage-disque] :is(#fill,#pbar-i){transition:width .34s cubic-bezier(.16,.76,.35,1)}}
+@media (prefers-reduced-motion:reduce){html[data-voyage-disque] :is(#fill,#pbar-i){transition:none!important}}
+
+/* Dictée avec six touches, petit écran. */
+@media(max-height:600px){:where([data-atelier=ecriture]) main:not(.loupe-on) #work:has(.pad button:nth-child(6)):has(#field){gap:5px;padding-block:2px}:where([data-atelier=ecriture]) main:not(.loupe-on) #work:has(.pad button:nth-child(6)) #field{font-size:35px;line-height:1.4;min-height:66px;padding:4px 10px}:where([data-atelier=ecriture]) main:not(.loupe-on) #work:has(.pad button:nth-child(6)) #field.verse{font-size:29px;line-height:1.28;min-height:84px;padding:3px 8px}}
+
+/* An-Nās U1 D4. Les zones de toucher suivent les lettres du texte lié. */
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #verse:has(.word),
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #book .line{
+ display:flex;flex-flow:row wrap;direction:rtl;justify-content:center;gap:0 .27em;
+ white-space:normal;max-width:100%;user-select:none;-webkit-user-select:none
+}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work :is(#book,#verse) .word{margin:0;touch-action:pan-y}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #book{min-width:0;max-width:100%;-webkit-tap-highlight-color:transparent;font-size:clamp(24px,min(8.35cqw,4.65cqh),34px)}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #book .word{line-height:1.85}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work .word i{
+ inset:0 var(--droite,0) 0 var(--gauche,0);clip-path:none;overflow:hidden;
+ pointer-events:auto;touch-action:pan-y;font:inherit
+}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work .word i::before{
+ position:absolute;top:0;right:var(--origine);width:max-content;font:inherit
+}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work .word i:focus-visible{background:var(--cle-sel-fond,#bfe4f2);color:var(--cle-sel-encre,#12394f)}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work .word i:focus-visible::before{content:attr(data-mot)}
+html[data-atelier="lecture"][data-alaq-disque="4"][data-voyage-disque] #work #book .word i:is(.gold,.bad){background:none!important;border-radius:0}
+html[data-atelier="lecture"][data-alaq-disque="4"][data-voyage-disque] #work #book .word i.gold{color:var(--vg-juste)!important}
+html[data-atelier="lecture"][data-alaq-disque="4"][data-voyage-disque] #work #book .word i.bad{color:var(--vg-erreur)!important}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:100%}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #grid .tile{min-width:0;font:inherit;line-height:1.85}
+html[data-atelier="lecture"][data-alaq-disque="4"] #work #grid .tile:disabled{opacity:1}
+html[data-atelier="lecture"][data-alaq-disque="4"] #lens{max-width:100vw}

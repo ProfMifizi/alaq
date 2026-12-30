@@ -310,4 +310,4 @@ function recoSelf(){
   if(fb)fb.innerHTML='<div class="reco-ok">Continue !</div>';
   speak(window._reco.w.w);ctaOn();
 }
-function recoSkip(){ctaOn();advance();}
+function recoSkip(){QUEUE.oralSuspendu=true;ctaOn();advance();}

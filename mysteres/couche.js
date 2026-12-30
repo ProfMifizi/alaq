@@ -76,6 +76,11 @@ const venirHTML = u => '<div class="lm-venir" role="img" aria-label="Mystère à
 CARTE.cfg.objBase = DV.base; CARTE.cfg.policesBase = 'polices/'; CARTE.cfg.images = IMG_CARTE; CARTE.cfg.cssUrl = 'mysteres/carte.css';       // la carte vit ici dans l'app : ses images et ses polices ont d'autres adresses que dans sa préview
 
 /* ——— le récit : des DIAPOS (une image, l'arabe du hadith, sa traduction), coupées ENTRE deux phrases du hadith ; chaque histoire dit où vivent ses images ——— */
+const COUV_NAS = 11401;
+if(window.DV5_OMAR){
+  RECIT[COUV_NAS] = window.DV5_OMAR;
+  ENCRES[COUV_NAS] = 'sombre';
+}
 const imagesDe = u => RECIT[u].base_images;
 const DUREE_DIAPO = d => d.voix ? Math.round(d.voix.duree * 1000) + 1400 : 4500 + d.ar.length * 28;     // avec la voix : sa durée + 1,4 s de souffle ; sans : le temps de lire (6 à 9 s)
 /* la voix de Sara : une prise = une clé de SONS (son.js) ; rien n'est assemblé à la lecture. Une diapo peut avoir PLUSIEURS parties, sur le même élément audio :
@@ -187,7 +192,6 @@ const typo = t => String(t).replace(/\bal-/g, 'al\u2011').replace(/n° /g, 'n°\
 
 /* ——— v22 (02/12) : le PUZZLE — les neuf indices deviennent neuf pièces (3 × 3) de la couverture ; mêmes formes pour toutes les histoires, ordre mélangé (fixe pour une histoire) ——— */
 const IMG_PUZZLE = 'images-app-alaq/mysteres/puzzle/';
-const COUV_NAS = 11401;
 const puzzleSrc = u => u === COUV_NAS ? window.__alaqNas.couverture : IMG_PUZZLE + 'puzzle-' + (HIST[u] ? HIST[u].id : HIST[U_VISITEUR].id) + '.webp';
 const PZ_W = 1080, PZ_H = 1350, PZ_CW = 360, PZ_CH = 450, PZ_S = 360, PZ_T = 0.1, PZ_K_CASIER = 0.13, PZ_MARGE_G = 112;
 /* le hasard est FIXE (une graine) : les formes ne changent jamais d'un appareil à l'autre ni d'une histoire à l'autre */
@@ -315,6 +319,7 @@ const HALTE_TITRE = 'La porte de la naissance';
 const couvHalteHTML = () => '<div class="lmz-couv" role="img" aria-label="Couverture : '+esc(HALTE_TITRE)+'"><img class="lmz-couv-img" src="'+esc(IMG_PUZZLE + 'puzzle-halte.webp')+'" alt="">'+titreLivre(HALTE_TITRE, 'sombre')+'</div>';
 function couvHTML(u, joints){
   return '<div class="lmz-couv" role="img" aria-label="Couverture : '+esc(RECIT[u] ? RECIT[u].titre : '')+'"><img class="lmz-couv-img" src="'+esc(puzzleSrc(u))+'" alt="">'+
+    (u === COUV_NAS ? '<img class="lmz-couv-img lm-omar-masque" src="'+esc(puzzleSrc(u))+'" alt="">' : '')+
     (joints ? '<svg class="lmz-couv-j" viewBox="0 0 '+PZ_W+' '+PZ_H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="'+PZ_JOINTS+'"/></svg>' : '')+titreCouv(u)+'</div>';
 }
 const puzzleFini = u => couvHTML(u, true);
@@ -327,14 +332,14 @@ function plateau(u){
   const img = (cls, clip) => '<image class="'+cls+'" href="'+src+'" xlink:href="'+src+'" x="0" y="0" width="'+PZ_W+'" height="'+PZ_H+'" preserveAspectRatio="none"'+(clip ? ' clip-path="url(#'+clip+')"' : '')+'/>';
   const union = (id, ps) => ps.length ? '<clipPath id="'+id+'">'+ps.map(p => '<path d="'+PZ_CHEMINS[p]+'"/>').join('')+'</clipPath>' : '';
   const neuve = pzNeuve && pzNeuve.u === u ? pzNeuve.p : -1;
-  const s = '<svg class="lmz-plateau" viewBox="0 0 '+PZ_W+' '+PZ_H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>'+union(idP, complet ? [] : pleins)+union(idV, vides)+'</defs>'+
+  const s = '<svg class="lmz-plateau" viewBox="0 0 '+PZ_W+' '+PZ_H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>'+union(idP, complet ? [] : pleins)+union(idV, vides)+(neuve>=0 ? union(idP+'Pose',[neuve]) : '')+'</defs>'+
     '<rect class="lmz-fond" x="0" y="0" width="'+PZ_W+'" height="'+PZ_H+'"/>'+
     (vides.length ? img('lmz-fantome', idV) : '')+
     (complet ? img('lmz-img', '') : pleins.length ? img('lmz-img', idP) : '')+
     (pleins.length && !complet ? '<path class="lmz-couture" d="'+pleins.map(p => PZ_CHEMINS[p]).join('')+'"/>' : '')+
     (vides.length ? '<path class="lmz-trou-l" d="'+vides.map(p => PZ_CHEMINS[p]).join('')+'"/>' : '')+
     vides.map(p => '<path class="lmz-cible" data-p="'+p+'" d="'+PZ_CHEMINS[p]+'"/>').join('')+
-    (neuve >= 0 ? '<path class="lmz-neuve" d="'+PZ_CHEMINS[neuve]+'"/>' : '')+'</svg>';
+    (neuve >= 0 ? '<g class="lmz-aimant" style="transform-origin:'+((neuve%3+.5)/3*100)+'% '+((Math.floor(neuve/3)+.5)/3*100)+'%">'+img('lmz-img',idP+'Pose')+'</g><path class="lmz-neuve" d="'+PZ_CHEMINS[neuve]+'"/>' : '')+'</svg>';
   let h = '<div class="lmz-plateau-w'+(complet ? ' complet' : '')+(pzFin === u ? ' lmz-fin' : '')+(sel !== null && dispo ? ' choix' : '')+'" id="lmzPlateau" role="group" aria-label="Le puzzle : '+n+' pièce'+(n > 1 ? 's' : '')+' posée'+(n > 1 ? 's' : '')+' sur 9">'+s;
   if(complet) h += titreCouv(u);
   if(neuve >= 0) h += '<span class="lmz-eclats" aria-hidden="true" style="left:'+((neuve % 3) * 33.333 + 16.667)+'%;top:'+(Math.floor(neuve / 3) * 33.333 + 16.667)+'%">'+[0, 45, 90, 135, 180, 225, 270, 315].map(a => '<i style="transform:rotate('+a+'deg)"><b></b></i>').join('')+'</span>';
@@ -875,10 +880,177 @@ function ghufranLigne(){
   const n = typeof S.ghufLeft === 'number' ? S.ghufLeft : 2, colombe = on => icoImg('ecran-ghufran', 'lm7-gh-j' + (on ? '' : ' off'));
   return '<button class="lm7-gh" onclick="showGhufranInfo()" aria-label="Ghufrān : '+n+' sur 2 ce mois"><span class="lm7-gh-lib">Ghufrān</span>'+colombe(n >= 1)+colombe(n >= 2)+'</button>';
 }
+/* Voyage · début du portrait */
+/* Portrait de Voyage. Les tenues, les décors et leurs droits restent ceux de la couche. */
+const AVATAR_VOYAGE = (() => {
+ const humeurs=[['sourire','Sourire'],['clin','Clin d’œil'],['reflexion','Réflexion'],['sommeil','Sommeil']];
+ const dessins=new Map();
+ function visage(humeur,anime){
+   const pense=humeur==='reflexion', clin=humeur==='clin', dort=humeur==='sommeil';
+   const blanc='<ellipse rx="12.7" ry="14.8" fill="#fff"/>';
+   const trait=(d,largeur)=>'<path d="'+d+'" stroke="#252d3b" fill="none" stroke-width="'+largeur+'" stroke-linecap="round"/>';
+   const oeil=(cote)=>{
+     const ferme=clin&&cote===1;
+     const iris='<g clip-path="url(#vt-iris)"><g transform="translate('+(pense?'2.6 -2.7':(-cote*1.35)+' 1')+')">'+
+       '<g class="regard-vt"><ellipse rx="8.5" ry="10.6" fill="#192b3a"/>'+
+       '<circle cx="-2.7" cy="-4.8" r="3.1" fill="#fff"/><circle cx="3.6" cy="3.5" r="1.5" fill="#a2dffa"/></g></g></g>';
+     const ouvert='<g class="'+(ferme?'ouvre':'bat')+'">'+blanc+iris+'</g>';
+     const paupiere=dort?trait('M-9 -2 Q0 7 9 -2',5.7):
+       (ferme?'<g class="clin">'+trait('M-9 4 Q-1 -8 10 3',6)+'</g>':'');
+     return '<g transform="translate('+16*cote+' '+(dort?3:0)+')">'+
+       (dort?'':ouvert)+paupiere+'</g>';
+   };
+   const sourire='<g transform="translate(0 17)"><g class="rire">'+
+      '<path d="M-15 2 Q-15 -1 -11 0 Q1 2 11 0 Q15 -1 15 2 Q12 17 0 17 Q-12 17 -15 2" fill="#542838"/>'+
+      '<path d="M-8 12 Q0 4 8 12 Q0 19 -8 12" fill="#fa857b"/>'+
+      '<path d="M-11 0 Q0 2 11 0 Q10 5 7 5 H-7 Q-10 5 -11 0" fill="#fff"/></g></g>';
+   const bouche=dort?'<g transform="translate(0 23)"><ellipse class="souffle" rx="5" ry="6.8" fill="#4a3041"/></g>':
+     pense?trait('M-7 21 Q0 26 7 20',5.1):
+     clin?'<path d="M-13 21 Q0 34 14 17" stroke="#c6522c" fill="none" stroke-linecap="round" stroke-width="6.2"/>':sourire;
+   const sourcils=pense?'<g class="sourcil">'+trait('M-23 -19 Q-18 -26 -10 -23',4)+'</g>'+trait('M10 -19 Q17 -21 23 -18',4):'';
+   const joues='<g fill="#f27866" opacity="'+(pense ? .33 : .59)+'"><ellipse cx="-22" cy="18" rx="6.5" ry="3.9"/><ellipse cx="22" cy="18" rx="6.5" ry="3.9"/></g>';
+   const animation=!anime?'':
+     (dort?'.souffle{animation:respire 3.8s ease-in-out infinite}@keyframes respire{50%{transform:scale(1.13,.53)}}':
+     clin?'.ouvre{animation:ouvre 3.6s ease infinite}.clin{animation:ferme 3.6s ease infinite}'+
+       '@keyframes ouvre{0%,58%,88%,100%{transform:scaleY(0)}63%,83%{transform:scaleY(1)}}'+
+       '@keyframes ferme{0%,54%,92%,100%{transform:scaleY(1)}58%,88%{transform:scaleY(0)}}':
+     '.bat{animation:bat 4.1s ease-in-out infinite}@keyframes bat{0%,67%,72%,100%{transform:scaleY(1)}69.5%{transform:scaleY(.04)}}'+
+     (pense?'.sourcil{animation:leve 4.1s ease-in-out infinite}.regard-vt{animation:pense 4.1s ease-in-out infinite}'+
+       '@keyframes leve{0%,62%,100%{transform:translateY(0)}25%,49%{transform:translateY(-3px)}}'+
+       '@keyframes pense{0%,53%,87%,100%{transform:translate(0)}61%,78%{transform:translate(-5px,2.7px)}}':
+       '.rire{animation:rire 4.1s ease-in-out infinite}@keyframes rire{0%,21%,100%{transform:scaleY(.82)}7%,16%{transform:scaleY(1)}11%{transform:scaleY(.88)}}'));
+   return '<defs><clipPath id="vt-iris">'+blanc+'</clipPath></defs>'+
+     '<style>.ouvre{transform:scaleY(0)}'+animation+'</style>'+
+     '<g transform="translate(100 120)">'+joues+sourcils+oeil(-1)+oeil(1)+bouche+'</g>';
+ }
+ function humeur(){
+   const choix=P.humeur;
+   return humeurs.some(([k])=>k===choix)?choix:'sourire';
+ }
+ function modele(){
+   const a=ami(), costume=a&&(skinPorte(a)||a);
+   const id=tenue();
+   return a ? {id:costume.id, nom:a.nom, ami:a.id, costume} :
+     {id:P.possedes.includes(id)?id:'classique', nom:'Diya', ami:'diya'};
+ }
+ function illustration(t,h,anime){
+   const cle=t.ami+':'+t.id+':'+h+':'+anime;
+   if(dessins.has(cle))return dessins.get(cle);
+   // Les yeux et la bouche du dessin restent sous les accessoires, avec le
+   // décalage d'origine du visage. Les images autonomes isolent les identifiants SVG.
+   let svg;
+   // Sur WebKit, le filtre de contour (feMorphology) pixellise toute la
+   // silhouette à 36 px. Garder les tracés vectoriels du portrait, sans
+   // changer le dessin de la carte, de la boutique ni des Mystères.
+   if(t.costume){
+     svg=t.costume.svg.replace(/(<g class="dy-sil") filter="url\(#ctp\d+\)"/,'$1')
+       .replace(/(?:<ellipse cx="74" cy="135"[^>]*\/><ellipse cx="126" cy="135"[^>]*\/>)?<g class="yeux">[\s\S]*?<g data-f="etiree"[^>]*>[\s\S]*?<\/g><\/g>/,visage(h,anime));
+   }else{
+     svg=DY.svg(t.id,{taille:200,anime:false,contour:0})
+       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+       .replace('<defs>', '<style>.mjambe{transform-box:fill-box;transform-origin:50% 0%}.mhalo{opacity:.55}</style><defs>')
+       .replace(/<ellipse cx="82" cy="120"[\s\S]*?(?=<g class="mbassin">)/,visage(h,anime));
+   }
+   const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+   if(dessins.size>=32)dessins.delete(dessins.keys().next().value);
+   dessins.set(cle,src);return src;
+ }
+ function portrait(h=humeur(),t=modele()){
+   const f=fondProfilEff(), couleur=coulProfilEff();
+   const decor=f!=='uni'?'<img alt="" class="lmv-decor" draggable="false" src="'+IMG_CARTE+'fond-'+f+'.webp">':'';
+   return '<span class="lmv-avatar" data-humeur="'+h+'" data-ami="'+t.ami+'" aria-hidden="true"'+
+     (f==='uni'&&couleur?' style="background:'+couleur+'"':'')+'>'+decor+
+     '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+illustration(t,h,false)+'">'+
+     '<img alt="" class="lmv-dessin" draggable="false" src="'+illustration(t,h,true)+'"></picture></span>';
+ }
+ function contenu(){
+   const t=modele(), actuel=humeur();
+   return '<div class="disque-tenues lmv-humeurs"><div class="disque-liste"><div class="lmv-grille" role="group" aria-label="Humeur de '+esc(t.nom)+'">'+
+     humeurs.map(([k,lib])=>'<button type="button" class="lmv-choix" aria-pressed="'+(k===actuel)+'" data-lm="humeur:'+k+'">'+
+       '<span class="lmv-medaille">'+portrait(k,t)+'<i aria-hidden="true">✓</i></span>'+lib+'</button>').join('')+
+     '</div></div></div>';
+ }
+ function libelle(){
+   return 'Mon avatar, personnage, humeur et décor. '+modele().nom+' · '+humeurs.find(([k])=>k===humeur())[1];
+ }
+ function choisir(k){
+   if(pop?.type!=='avatar'||pop.onglet!=='humeurs'||!humeurs.some(([i])=>k===i))return;
+   if(P.humeur!==k){ P.humeur=k; save(); }
+   voile().querySelectorAll('.lmv-choix').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lm==='humeur:'+k)));
+   const bouton=$('#view-prog .lm7-avatar');
+   if(bouton){
+     bouton.setAttribute('aria-label',libelle());
+     bouton.querySelector('.lmv-avatar').outerHTML=portrait();
+   }
+   actualiser();
+ }
+ // Les deux boutons n'emportent aucune donnée d'élève. Le logo d'origine
+ // reste présent pour les écrans sans couche, les tests et l'appui long.
+ let precedent='';
+ function actualiser(){
+   const l=window.S?.louma||{};
+   const cle=JSON.stringify([l.habillage,l.personnage,l.skinAmi,l.humeur,l.fondProfil,l.coulProfil,
+     l.possedes?.includes?.(l.habillage),l.possedes?.includes?.(l.skinAmi),l.fondsPoss?.includes?.(l.fondProfil)]);
+   if(cle===precedent&&D.querySelectorAll('.lmv-profil').length===2)return;
+   const dessin=portrait();
+   for(const zone of D.querySelectorAll('#brand,.deskbrand')){
+     let b=zone.querySelector('.lmv-profil');
+     if(!b){
+       b=D.createElement('button');b.type='button';b.className='lmv-profil';
+       b.setAttribute('aria-label','Mon profil');b.dataset.lm='profil-direct';
+       zone.appendChild(b);
+       const logo=zone.querySelector('#blogo,.dlg');if(logo)logo.hidden=true;
+     }
+     b.innerHTML=dessin;
+   }
+   precedent=cle;
+ }
+ function ouvrirProfil(){
+   if($('#confirmReset.on'))return;
+   P.onglet='carte';
+   window.showTab('prog');
+   $('#view-prog [data-lm="avatar"]')?.focus({preventScroll:true});
+ }
+ let suiviNom=null;
+ function compte(v){
+   suiviNom?.disconnect();
+   const surnom=v.querySelector('[data-lm="modifier:prenom"] .lm7-val:not(.vide)');
+   if(surnom){
+     const ajuster=()=>{
+       if(!surnom.isConnected||!surnom.clientWidth)return;
+       surnom.style.fontSize='';
+       let taille=parseFloat(getComputedStyle(surnom).fontSize);
+       while(taille>8&&surnom.scrollWidth>surnom.clientWidth)surnom.style.fontSize=(--taille)+'px';
+     };
+     ajuster();D.fonts?.ready.then(ajuster);
+     if(window.ResizeObserver){
+       suiviNom=new ResizeObserver(ajuster);
+       suiviNom.observe(surnom.parentElement);
+     }
+   }
+   // La vraie grille contient deux boutons suivis de deux compteurs.
+   for(const [icone,action,texte] of [['graine','ouvrir:boutique:prog','Ouvrir la boutique'],['livre','aller:reviser','Réviser']]){
+     const valeur=v.querySelector('.dv-grid .dv-'+icone)?.closest('div.dv-box');
+     if(!valeur)continue;
+     const b=D.createElement('button');b.type='button';b.className=valeur.className;
+     b.dataset.lm=action;b.setAttribute('aria-label',valeur.textContent.trim()+' · '+texte);
+     b.append(...valeur.childNodes);valeur.replaceWith(b);
+   }
+ }
+ D.addEventListener('keydown',e=>{
+   const groupe=e.target.closest?.('#lmPopup .lm12-ong');
+   if(!groupe||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+   const boutons=[...groupe.querySelectorAll('button')],i=boutons.indexOf(e.target);
+   if(i<0)return;
+   e.preventDefault();
+   const index=e.key==='Home'?0:e.key==='End'?boutons.length-1:(i+(e.key==='ArrowRight'?1:-1)+boutons.length)%boutons.length;
+   boutons[index].click();
+ });
+ return {contenu,choisir,libelle,portrait,actualiser,ouvrirProfil,compte};
+})();
+/* Voyage · fin du portrait */
 function profilUtilisateur(){
-  const t = tenueDe(tenue());
-  const f = fondProfilEff();
-  return '<section class="lm7-user" aria-label="Mon profil"><button class="lm7-avatar" data-lm="avatar" data-fond="'+f+'"'+(f === 'uni' ? (coulProfilEff() ? ' data-couleur="1" style="background:'+coulProfilEff()+'"' : '') : '')+' aria-label="Changer de personnage ou d’arrière-plan, sélection : '+esc(ami()?ami().nom:t.nom)+'">'+(f==='uni'?'':'<img class="avatar-decor" src="'+IMG_CARTE+'fond-'+f+'.webp" alt="">')+'<span class="lm7-av-img">'+AVEC_CONTOUR(masc(64, true))+'</span><span class="lm7-pen" aria-hidden="true">'+crayon()+'</span></button>'+
+  return '<section class="lm7-user" aria-label="Mon profil"><button type="button" class="lm7-avatar" data-lm="avatar" data-fond="'+fondProfilEff()+'"'+(fondProfilEff()==='uni'&&coulProfilEff()?' data-couleur="1" style="background:'+coulProfilEff()+'"':'')+' aria-label="'+esc(AVATAR_VOYAGE.libelle())+'">'+AVATAR_VOYAGE.portrait()+'<span class="lm7-pen" aria-hidden="true">'+crayon()+'</span></button>'+
     '<div class="lm7-champs">'+champ('prenom', 'Surnom', S.prenom || '')+champLecture('Mail', mailCompte())+'</div></section>'+profilDivision();
 }
 /* les valeurs de la carte viennent de l'app elle-même : les VRAIES statistiques du Profil sont lues avant d'être retirées */
@@ -921,6 +1093,21 @@ function tabs(o){
 function profilB(){
   const v = $('#view-prog'); if(!v) return;
   const o = P.onglet || 'carte';
+  // Même solde que la carte Graines, sur les trois onglets du profil.
+  const barre = $('.topbar .stats');
+  if(barre && v.style.display !== 'none'){
+    const n = Number(S.graines || 0), solde = n.toLocaleString('fr-FR');
+    let compteur = barre.querySelector('.lmv-solde');
+    if(!compteur){
+      compteur = D.createElement('span');
+      compteur.className = 'stat dv-box lmv-solde';
+      compteur.setAttribute('role','img');
+      compteur.innerHTML = '<i aria-hidden="true" class="dv-graine"></i>';
+      barre.prepend(compteur);
+    }
+    compteur.setAttribute('aria-label',solde+(n>1 ? ' graines' : ' graine'));
+    compteur.replaceChildren(compteur.firstElementChild,solde);
+  }
   if(o === 'carte'){
     const st = statsReelles(v);
     const succes = Array.from(v.children).find(e => e.classList.contains('ccard') && /Succès/.test((e.querySelector('h3') || {}).textContent || ''));
@@ -930,6 +1117,7 @@ function profilB(){
     v.replaceChildren();
     v.insertAdjacentHTML('beforeend', tabs(o) + profilUtilisateur() + carteJoueuse(st));
     try{ CARTE.ajuster(v); const cw = v.querySelector('.cw'); if(cw) CARTE.brancher(cw); }catch(e){ console.error('LM carte', e); }
+    AVATAR_VOYAGE.compte(v);
     if(succes) v.appendChild(succes);
     compte.forEach(e => v.appendChild(e));
     if(suppr) v.appendChild(suppr);
@@ -972,15 +1160,17 @@ function nasActif(){ return !!(window.__alaqNas && window.__alaqNas.actif()); }
 function livresNas(){
   const nas = window.__alaqNas;
   if(!nas || !nas.disponible()) return '';
+  // Le chapitre s’ouvre sur le paysage du premier plan. La couverture du
+  // mystère reste celle du puzzle, dévoilée après les neuf disques.
+  const recit = RECIT[COUV_NAS];
+  const paysage = recit?.slides?.[0]?.img ? imagesDe(COUV_NAS)+recit.slides[0].img+'.webp' : IMG_VENIR();
   const page = '<button type="button" class="lm7-tuile lmz-tuile" data-lm="nas" aria-label="Ouvrir la sourate An-Nās">'+
-    '<span class="lmz-livre"><span class="lmz-couv" style="background:linear-gradient(125deg,#fdebc7,#efce8c);color:#472f17;display:grid;place-items:center">'+
-    '<span style="inset:6%;position:absolute;border:3px double #91662e;border-radius:4px"></span>'+
-    '<span style="text-align:center"><span class="ar" style="font-size:clamp(22px,21cqw,42px)" lang="ar" dir="rtl">النَّاس</span><br><strong>An-Nās</strong></span></span></span></button>';
+    '<span class="lmz-livre"><span class="lmz-couv"><img class="lmz-couv-img" src="'+esc(paysage)+'" alt="">'+
+    titreLivre('An-Nās', 'sombre')+'</span></span></button>';
   if(!nas.histoireDisponible()) return page;
-  const titreOmar = 'L’âne du père d’Omar';
+  const titreOmar = recit?.titre || 'L’âne du père d’Omar';
   return page + '<button type="button" class="lm7-tuile lmz-tuile" data-lm="nas-omar" aria-label="Relire le mystère d’An-Nās, '+esc(titreOmar)+'">'+
-    '<span class="lmz-livre"><span class="lmz-couv"><img class="lmz-couv-img" src="'+esc(nas.couverture)+'" alt="">'+
-    titreLivre(titreOmar, 'sombre')+'</span></span></button>';
+    '<span class="lmz-livre">'+couvHTML(COUV_NAS)+'</span></button>';
 }
 function pageCollection(){
   const cartes = []; for(let u=0; u<UNITS.length; u++) if(P.collectees[u] && RECIT[u]) cartes.push(u);
@@ -1272,12 +1462,13 @@ function contenuPopup(q){
     return {label:nom, html: image+'<h2 class="lm7-pop-t">'+esc(nom)+'</h2>'+(quand ? '<p class="lm7-pop-q">'+esc(quand)+'</p>' : '')+'<p class="lm7-pop-d">'+esc(desc)+'</p>'+act};
   }
   if(q.type === 'avatar'){
-    const onglet = q.onglet === 'fond' ? 'fond' : 'tenue';
-    const ong = '<div class="lm12-ong" role="tablist" aria-label="Personnaliser mon disque">'+[['tenue','Personnage'],['fond','Arrière-plan']].map(([k, l]) => '<button role="tab" aria-selected="'+(onglet === k)+'" class="'+(onglet === k ? 'on' : '')+'" data-lm="avatar-onglet:'+k+'">'+l+'</button>').join('')+'</div>';
+    const onglet = ['fond','humeurs'].includes(q.onglet) ? q.onglet : 'tenue';
+    const ong = '<div class="lm12-ong" role="tablist" aria-label="Personnaliser mon avatar">'+[['tenue','Personnage'],['humeurs','Humeurs'],['fond','Décors']].map(([k, l]) => '<button role="tab" tabindex="'+(onglet===k?0:-1)+'" aria-selected="'+(onglet === k)+'" class="'+(onglet === k ? 'on' : '')+'" data-lm="avatar-onglet:'+k+'">'+l+'</button>').join('')+'</div>';
     let corps;
     if(onglet === 'tenue') corps = BQ.vestiaire(q.perso);
+    else if(onglet === 'humeurs') corps = AVATAR_VOYAGE.contenu();
     else corps = BQ.fondsProfil();
-    return {label:'Mon disque', html:'<h2 class="lm7-pop-t">Mon disque</h2>'+ong+corps+'<div class="lm7-pied"><button class="lm-sec lm7-pop-cta" data-lm="boutique-popup">Boutique</button></div>'};
+    return {label:'Mon avatar', html:'<h2 class="lm7-pop-t">Mon avatar</h2>'+ong+corps+'<div class="lm7-pied"><button class="lm-sec lm7-pop-cta" data-lm="boutique-popup">Boutique</button></div>'};
   }
   if(q.type === 'modifier'){
     const prenom = q.id === 'prenom', lib = prenom ? 'Surnom' : 'Mail', val = prenom ? (S.prenom || '') : P.mail;
@@ -1320,7 +1511,7 @@ function ouvrirPopup(type, id){
   erreurAchat = '';
   pop = {type, id, opener: D.activeElement};
   rendrePopup(); const e = voile(); e.classList.add('on');
-  let b = null; for(const q of (type === 'modifier' ? ['.lm7-input'] : []).concat(['.cta:not([disabled])', '.lm7-input', '.lm7-t:not(.sombre)', '.lm-sec'])){ b = e.querySelector(q); if(b) break; }      // la saisie : le champ ; sinon l'action principale d'abord, jamais la croix
+  let b = null; for(const q of (type === 'modifier' ? ['.lm7-input'] : type === 'avatar' ? ['.lm12-ong .on'] : []).concat(['.cta:not([disabled])', '.lm7-input', '.lm7-t:not(.sombre)', '.lm-sec'])){ b = e.querySelector(q); if(b) break; }      // la saisie : le champ ; sinon l'action principale d'abord, jamais la croix
   if(!b){ e.setAttribute('tabindex', '-1'); b = e; }       // rien d'actif : le focus va à la feuille elle-même (aucun anneau sur la croix)
   try{ b.focus({preventScroll:true}); }catch(x){}
 }
@@ -1358,13 +1549,16 @@ window.renderIslam = function(){
 };
 const _rp = window.renderProg;
 window.renderProg = function(){
+  AVATAR_VOYAGE.actualiser();
   if(P.page){ rendrePage(); return; }
   _rp.apply(this, arguments);
   try{ profilB(); ajusterPuzzle(); }catch(e){ console.error('LM renderProg', e); }
 };
 const _st = window.showTab;
 window.showTab = function(name, sub){
+  AVATAR_VOYAGE.actualiser();
   if(!_interne){ P.page = null; sel = null; casierHaut = 0; casierFige = null; if(name !== 'prog') P.onglet = 'carte'; }
+  if(name !== 'prog' || P.page) $('.topbar .lmv-solde')?.remove();
   if(pop) fermerPopup();
   return _st.apply(this, arguments);
 };
@@ -1422,7 +1616,7 @@ function poser(k){
   pzNeuve = {u, p:ordre(u)[k]}; pzFin = fini ? u : null;           // le temps d'UN rendu : la pièce brille, le plateau fini s'illumine
   try{ saveLocal(); }catch(e){}
   rerendre(); pzNeuve = null; pzFin = null;
-  try{ if(fini) chime(); else okBeep(); }catch(e){}
+  try{ window.voyageSon?.('clip'); }catch(e){}
   annonce(fini ? 'Le puzzle est complet !' : 'Pièce posée : ' + cnt(poses(u)) + ' sur 9.');
   /* complet : plus rien à glisser, le casier vide se replie (LIRE L'HISTOIRE remonte si le livre ne s'ouvre pas) */
   if(fini) setTimeout(() => { casierHaut = 0; casierFige = null; const cv = D.querySelector('#view-prog .lmz-casier-vide'); if(cv){ cv.textContent = ''; cv.classList.add('replie'); cv.style.minHeight = '0px'; } }, 1000);      // ses places invisibles (48 px) le tiendraient ouvert
@@ -1593,8 +1787,11 @@ function reglerFilm(){
 }
 function filmHTML(u){
   const R = RECIT[u], d = R.slides[shot];
-  const imgs = R.images.map(n => '<img class="lm5-plan'+(n === d.img ? ' on' : '')+'" data-img="'+n+'" src="'+imagesDe(u)+n+'.webp" alt="">').join('');
-  return '<div class="lm7-prog" aria-hidden="true"><i id="lmProg" style="width:'+Math.round((shot+1)/R.slides.length*100)+'%"></i></div><button class="lm-x" data-lm="fermer-film" aria-label="Fermer">✕</button><label class="lm7-fr-opt"><input type="checkbox" id="lmFr"'+(P.frSous ? ' checked' : '')+'><span>FR</span></label>'+
+  const imgs = R.images.map(n => {
+    const plan = '<img class="lm5-plan'+(n === d.img ? ' on' : '')+'" data-img="'+n+'" src="'+imagesDe(u)+n+'.webp" alt="">';
+    return u === COUV_NAS && ['04', '05', '06'].includes(n) ? plan + plan.replace('lm5-plan', 'lm5-plan lm-omar-masque') : plan;
+  }).join('');
+  return '<div class="lm7-prog" aria-hidden="true"><i id="lmProg" style="width:'+Math.round((shot+1)/R.slides.length*100)+'%"></i></div><button class="lm-x" data-lm="fermer-film" aria-label="Fermer">✕</button><label class="lm7-fr-opt"><input type="checkbox" id="lmFr"'+(P.frSous ? ' checked' : '')+'><span>'+(u === COUV_NAS ? 'Traduction' : 'FR')+'</span></label>'+
     '<div class="lm5-film'+(playing ? '' : ' is-paused')+'" id="lm5Film" data-lm="pause">'+imgs+coeursHTML(d)+'</div>'+
     '<p class="lm-pas" id="lmPas">'+(shot+1)+'/'+R.slides.length+'</p><div class="lm7-sub" id="lmLegende" aria-live="polite">'+sousTitres(d)+'</div>'+
     '<div class="lm-film-actions"><button class="lm-sec" id="lmPause" data-lm="pause">'+(playing ? 'Pause' : 'Reprendre')+'</button><button class="lm-sec" data-lm="suite">Suite</button></div>';
@@ -1610,7 +1807,11 @@ function lancerFilm(u){
 function avancer(){
   clearTimeout(timer);
   const R = RECIT[filmU], e = D.getElementById('lmFilm'); if(!e || !e.classList.contains('on')) return;
-  if(shot >= R.slides.length - 1){ ecranRecompense(filmU); return; }
+  if(shot >= R.slides.length - 1){
+    // Omar est déjà acquis à la fin du neuvième disque. Pas de deuxième récompense.
+    if(filmU === COUV_NAS) return fermerFilm();
+    ecranRecompense(filmU); return;
+  }
   shot++; const d = R.slides[shot]; restant = DUREE_DIAPO(d);
   e.querySelectorAll('.lm5-plan').forEach(i => i.classList.toggle('on', i.dataset.img === d.img));
   const cr = $('#lmCoeurs'); if(cr) cr.classList.toggle('on', !!d.coeurs);
@@ -1754,7 +1955,7 @@ function choisirFond(cible, id, ferme){
   else { if(!(id === 'uni' || (fondConnu(id) && aFond(id)))) return; P.fondProfil = id; }
   save();
   rerendre(); if(ferme) fermerPopup(); else majPopup();
-  annonce(cible === 'carte' ? 'Arrière-plan de ta carte changé.' : 'Arrière-plan de ton disque changé.');
+  annonce(cible === 'carte' ? 'Arrière-plan de ta carte changé.' : 'Arrière-plan de ton avatar changé.');
 }
 function choisirCouleur(cible, v){
   const hex = v === 'defaut' ? '' : v;
@@ -1859,6 +2060,7 @@ function gene(){
   return !!D.querySelector('.rq-voile, #revPopVoile, .disc-tip') || popupOuvert();
 }
 function guet(){
+  AVATAR_VOYAGE.actualiser();
   if(!achatsFait && compteOk()) synchroAchats();                    // les achats de ce compte, relus une fois connecté
   const o = D.getElementById('lmObjetNeuf'); if(o && o.classList.contains('on')) return;
   if(gene()) return;
@@ -1910,6 +2112,8 @@ function agir(a, x, y){
       P.personnage=a.id; P.skinAmi=''; save(); if(pop) fermerPopup();
       rerendre(); majBandeauxVisibles(); annonce(a.nom+' sur ton profil.'); return;
     }
+    case 'profil-direct': return AVATAR_VOYAGE.ouvrirProfil();
+    case 'humeur': return AVATAR_VOYAGE.choisir(x);
     case 'avatar': return ouvrirPopup('avatar');
     case 'avatar-ami':
       if(pop?.type==='avatar' && pop.onglet!=='fond'){
@@ -1918,7 +2122,7 @@ function agir(a, x, y){
         voile().querySelector('.disque-amis [aria-pressed=true]')?.focus({preventScroll:true});
       }
       return;
-    case 'avatar-onglet': if(pop && pop.type === 'avatar'){ pop.onglet = x === 'fond' ? 'fond' : 'tenue'; rendrePopup(); const t = voile().querySelector('.lm12-ong .on'); if(t) try{ t.focus({preventScroll:true}); }catch(e){} } return;
+    case 'avatar-onglet': if(pop && pop.type === 'avatar'){ pop.onglet = ['fond','humeurs'].includes(x) ? x : 'tenue'; rendrePopup(); const t = voile().querySelector('.lm12-ong .on'); if(t) try{ t.focus({preventScroll:true}); }catch(e){} } return;
     case 'fond-carte': return ouvrirPopup('fondcarte');
     case 'couleur-carte': return choisirCouleur('carte', x);
     case 'couleur-profil': return choisirCouleur('profil', x);
@@ -1953,7 +2157,7 @@ D.addEventListener('click', e => {
   if(!b || b.disabled) return;
   const [a, x, y] = b.dataset.lm.split(':'); agir(a, x, y);
 });
-D.addEventListener('change', e => { if(e.target && e.target.type === 'color' && e.target.dataset && e.target.dataset.cible){ choisirCouleur(e.target.dataset.cible, e.target.value); return; } if(e.target && e.target.id === 'lmFr'){ P.frSous = !!e.target.checked; if(RECIT[filmU]) sousTitresMaj(RECIT[filmU].slides[shot]); } });
+D.addEventListener('change', e => { if(e.target && e.target.type === 'color' && e.target.dataset && e.target.dataset.cible){ choisirCouleur(e.target.dataset.cible, e.target.value); return; } if(e.target && e.target.id === 'lmFr'){ P.frSous = !!e.target.checked; if(filmU === COUV_NAS && typeof saveLocal === 'function') saveLocal(); if(RECIT[filmU]) sousTitresMaj(RECIT[filmU].slides[shot]); } });
 window.addEventListener('resize', hauteurBandeau);
 window.addEventListener('resize', ajusterRecompense);
 D.addEventListener('keydown', e => {
@@ -1985,7 +2189,23 @@ function onglet(){
   }
   return '';
 }
+let suiviOmar;
 const LMAPI = {
+  lireNas(compteValide){
+    if(!RECIT[COUV_NAS] || !window.__alaqNas?.histoireDisponible() || !compteValide()) return false;
+    clearInterval(suiviOmar);
+    ouvrirLivre(COUV_NAS);
+    suiviOmar = setInterval(() => {
+      const livre = $('#lmLivre.on [data-lm="livre-lire:'+COUV_NAS+'"]');
+      const film = filmU === COUV_NAS && $('#lmFilm.on');
+      if(!livre && !film){ clearInterval(suiviOmar); return; }
+      if(compteValide() && window.__alaqNas.histoireDisponible()) return;
+      clearInterval(suiviOmar);
+      if(livre) fermerLivre();
+      if(film) fermerFilm();
+    }, 350);
+    return true;
+  },
   bandeauNas(bandeau,acquis,ouvrir){
     bandeau.classList.add('lm8-avec');
     const bouton=D.createElement('button');
@@ -2037,6 +2257,7 @@ const LMAPI = {
 window.LM = LMAPI;
 
 /* ——— départ : l'écran courant est repeint avec la couche (l'app est déjà ouverte), puis le guet des indices ——— */
+AVATAR_VOYAGE.actualiser();
 appliquerPortes();
 setInterval(guet, 400);
 try{ LMAPI.rafraichir(); }catch(e){ console.error('LM départ', e); }

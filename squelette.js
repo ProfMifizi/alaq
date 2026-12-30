@@ -22,6 +22,12 @@
     <feComposite in="ocre" in2="bord" operator="in" result="trait"/>
     <feMerge><feMergeNode in="trait"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
+  <filter id="dv-lisere-profil" color-interpolation-filters="sRGB" x="-15%" y="-15%" width="130%" height="130%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="1.25" result="bord"/>
+    <feFlood flood-color="#98632B" result="ocre"/>
+    <feComposite in="ocre" in2="bord" operator="in" result="trait"/>
+    <feMerge><feMergeNode in="trait"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
   <filter id="filet-dessin-v4" color-interpolation-filters="sRGB" x="-15%" y="-15%" width="130%" height="130%">
     <feDropShadow dx="0" dy="0" stdDeviation="0.45" flood-color="#F2E9DA"/>
     <feDropShadow dx="0" dy="0" stdDeviation="0.25" flood-color="#F2E9DA"/>
@@ -188,6 +194,46 @@
 <div class="onb" id="onb">
   <div class="onb-top" id="onbTop"><button class="onb-back" onclick="onbBack()" aria-label="Retour">‹</button><div class="onb-track"><div class="onb-fill" id="onbFill"></div></div></div>
   <div class="onb-body">
+    <section id="obAccueil" aria-labelledby="obSalut">
+      <div class="obv-haut"><span>ALAQ</span><button type="button" aria-label="Changer le thème" title="Changer le thème" onclick="setThemeClair(!themeClair())">☼</button></div>
+      <div class="obv-centre">
+        <div class="obv-bulle">
+          <h1 id="obSalut" tabindex="-1">Bienvenue sur ALAQ !</h1>
+          <p aria-label="Moi, c’est Diya. Ensemble, découvrons le Qor’an, à ton rythme."><span id="obMessage" aria-hidden="true"></span></p>
+        </div>
+        <div class="obv-diya" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="obv-masc" viewBox="0 0 200 236" aria-hidden="true">
+        <defs><radialGradient id="obvLumiere"><stop offset="0" stop-color="#FFD98A" stop-opacity=".95"/><stop offset="52%" stop-color="#F0A73C" stop-opacity=".33"/><stop offset="100%" stop-color="#F0A73C" stop-opacity="0"/></radialGradient></defs>
+        <ellipse class="obv-mhalo" cx="100" cy="126" rx="98" ry="102" fill="url(#obvLumiere)"/>
+        <g class="obv-mcorps">
+          <circle cx="100" cy="22" r="14" fill="none" stroke="#B9B2AC" stroke-width="7"/>
+          <rect x="92" y="32" width="16" height="18" rx="8" fill="#EFA63C"/>
+          <path class="obv-arm-left" d="M60 80 Q24 88 24 130 L24 186" fill="none" stroke="#EFA63C" stroke-width="14" stroke-linecap="round"/>
+          <path class="obv-arm-right" d="M140 80 Q176 88 176 130 L176 186" fill="none" stroke="#EFA63C" stroke-width="14" stroke-linecap="round"/>
+          <path d="M54 76 Q56 44 100 44 Q144 44 146 76 Z" fill="#EFA63C"/>
+          <ellipse cx="80" cy="60" rx="8" ry="11" fill="#FFD98A" opacity=".7" transform="rotate(-25 80 60)"/>
+          <rect x="48" y="74" width="104" height="13" rx="6.5" fill="#E39B2E"/>
+          <path d="M60 90 H140 Q148 134 134 172 H66 Q52 134 60 90 Z" fill="#F7EBC0"/>
+          <path d="M70 100 Q66 128 72 152" fill="none" stroke="#FFF8E0" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+          <ellipse cx="82" cy="120" rx="13" ry="16" fill="#fff"/><ellipse cx="118" cy="120" rx="13" ry="16" fill="#fff"/>
+          <ellipse cx="84" cy="122" rx="7.5" ry="10" fill="#1B2A3A"/><ellipse cx="120" cy="122" rx="7.5" ry="10" fill="#1B2A3A"/>
+          <circle cx="81" cy="117" r="2.8" fill="#fff"/><circle cx="117" cy="117" r="2.8" fill="#fff"/>
+          <path d="M88 142 Q100 152 112 142" fill="none" stroke="#E2622A" stroke-width="5.5" stroke-linecap="round"/>
+          <g class="obv-mbassin">
+            <path d="M64 172 H136 L142 194 H58 Z" fill="#EFA63C"/>
+            <rect x="46" y="193" width="108" height="14" rx="7" fill="#E8A94F"/>
+          </g>
+        </g>
+        <rect class="obv-mjambe" x="70" y="203" width="18" height="30" rx="9" fill="#F58A22" transform="rotate(15)"/>
+        <rect class="obv-mjambe" x="112" y="203" width="18" height="30" rx="9" fill="#F58A22" transform="rotate(-15)"/>
+      </svg>
+        </div>
+      </div>
+      <div class="obv-actions">
+        <button type="button" class="cta" onclick="onbLaunchLesson()">COMMENCER MA PREMIÈRE LEÇON</button>
+        <button type="button" class="cta" onclick="onbExistingAccount()">J’AI DÉJÀ UN COMPTE</button>
+      </div>
+    </section>
 
     <section class="obs on" data-obs="0">
       <div class="ob-contenu">
@@ -355,13 +401,13 @@
        s'efface sur le parchemin du mode clair. (journal : index.html · icône du compte en mode clair) -->
   <span class="ic2 cx-film"><picture class="o-nuit"><source media="(prefers-reduced-motion: reduce)" srcset="images-app-alaq/connexion-mascotte-fixe-nuit.png"><img src="images-app-alaq/connexion-mascotte-nuit.gif" alt="" width="230" height="230"></picture><picture class="o-jour"><source media="(prefers-reduced-motion: reduce)" srcset="images-app-alaq/connexion-mascotte-fixe-jour.png"><img src="images-app-alaq/connexion-mascotte-jour.gif" alt="" width="230" height="230"></picture></span>
   <h2 id="obAccountTitle">Inscris-toi !</h2>
-  <p id="obQuote" style="max-width:330px;color:var(--muted);font-size:12px;margin:0 0 16px;font-style:italic">« Les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu » — Bukhari &amp; Muslim</p>
+  <p id="obQuote" style="max-width:320px;color:var(--muted);font-size:15px;margin:0 auto 12px">Tu recevras un code par e-mail<br>pour confirmer ton inscription.</p>
   <div id="obAccountCard" style="width:100%;max-width:320px"></div>
   <!-- 30/09 : même bouton et même taille que « Recevoir mon code » (.cbtn) — il était plus GROS (.cta, 24 px) et poussait à ne pas s'inscrire ; seul le contour le met en second -->
   <button class="cbtn cbtn-2" id="obLaterBtn" style="max-width:320px;margin-top:10px" onclick="obLaterWarn()">Plus tard</button>
   <!-- 30/09 : une fois le code envoyé, l'élève a choisi de s'inscrire — « Plus tard » s'efface (comptes.js · cloudApplyVerdict).
        Reste une sortie discrète si le code n'arrive jamais (bug, adresse fausse) : elle passe par l'avertissement habituel. -->
-  <p class="ob-secours" id="obSecours" style="display:none">Pas de code ? Regarde dans tes courriers indésirables, ou corrige ton adresse plus haut.<br>
+  <p class="ob-secours" id="obSecours" style="display:none">Pas de code ? Vérifie ton adresse ou tes spams.<br>
     <button onclick="obLaterWarn()">Continuer sans compte pour l'instant</button></p>
 </div>
 `,

@@ -184,7 +184,7 @@ var NIVEAUX = [
 /* [centre x, centre y, largeur, hauteur, corps maximal, corps minimal, lignes, graisse]
    prenom : UNE ligne (Myriam, 29/11 : « ça dépasse ») : deux lignes montaient sur l'étoile du haut, et au-delà de x ≈ 770 on touche l'épi */
 var ZONES = {
-  niveau: [112, 136, 160, 140, 120, 80, 1, 900], prenom: [515, 128, 480, 110, 100, 40, 1, 900],
+  niveau: [112, 136, 160, 140, 120, 80, 1, 900], prenom: [515, 128, 480, 110, 100, 24, 1, 900],
   sourate: [512, 215, 480, 54, 34, 18, 1, 800], parcours: [512, 284, 660, 56, 34, 18, 1, 800],
   rang: [512, 1074, 510, 80, 62, 38, 1, 900], phrase: [512, 1204.5, 680, 143, 46, 30, 3, 800],
   joursNom: [315, 1353, 318, 30, 25, 25, 1, 900], jours: [315, 1397, 318, 78, 68, 24, 1, 900],

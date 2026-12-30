@@ -66,7 +66,7 @@ var CODE_TJ=[['#64655e','Gris','Ne se prononce pas : l’alif de liaison, le lā
   ['#dd0b70','Rouge-rose','Prolongation obligatoire : quatre ou cinq temps.'],['#610b49','Bordeaux','Prolongation nécessaire : six temps.'],
   ['#006eff','Bleu','Le rebond (qalqala).'],['#1c1c57','Bleu nuit','La lettre lourde (tafkhīm).']];
 
-var SPK='<svg class="cor-ico" viewBox="0 0 26 20"><path class="f" d="M2 7h4l5-4.5v15L6 13H2z"/><path class="f" d="M15 6.2a5 5 0 0 1 0 7.6l-1.2-1.3a3.2 3.2 0 0 0 0-5z"/><path class="f" d="M18 3.4a9 9 0 0 1 0 13.2l-1.2-1.3a7.2 7.2 0 0 0 0-10.6z" opacity=".55"/></svg>';
+var SPK=globalThis.AlaqEcoute.dessin('cor-son');
 var RUBAN='<svg class="cor-ico" viewBox="0 0 16 20"><path d="M2 1.5h12v17l-6-4.5-6 4.5z"/></svg>';
 var COPIER='<svg class="cor-ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 var PARTAGER='<svg class="cor-ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>';
@@ -778,7 +778,7 @@ function jouerSource(s,k,info,src,local){
   /* ⛔ seule la voix EN COURS fait avancer la lecture : une voix arrêtée qui signale sa fin ou une erreur réseau en retard sautait un
      verset de la lecture suivante, pendant qu'elle-même parlait encore (« deux lectures en même temps ») */
   var actuelle=function(){ return !!lecture&&lecture.a===a; };
-  if(c0){ c0.classList.add('joue'); T.querySelector('.cor-corps').scrollTo({top:c0.offsetTop-8,behavior:'smooth'}); }
+  if(c0){ globalThis.AlaqEcoute.lier(a,c0.querySelector('.cor-son')); c0.classList.add('joue'); T.querySelector('.cor-corps').scrollTo({top:c0.offsetTop-8,behavior:'smooth'}); }
   /* les mots s'allument un à un : segments [rang, position du mot (à partir de 1), début, fin] en ms */
   if(info&&info.seg.length)a.ontimeupdate=function(){ var c=carte(); if(!c||!actuelle())return; var ms=a.currentTime*1000, q=-1;
     for(var i=0;i<info.seg.length;i++){ var g=info.seg[i]; if(ms>=g[2]-40)q=g[1]-1; }

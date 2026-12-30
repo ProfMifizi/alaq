@@ -1,0 +1,295 @@
+/* QCM. Le lecteur ne fournit que la question et ses propositions.
+   La couche protège les mêmes variables contre les anciens styles embarqués
+   (dont les déclarations importantes) sans déclinaison par écran ou par thème. */
+@layer choix {
+  :root{
+    --qcm-ar: "Noto Naskh Arabic", var(--ar,serif);
+    --qcm-texte: Nunito, sans-serif;
+    --qcm-bleu-encre: var(--cle-sel-encre,#12394f);
+    --qcm-bleu-bord: var(--cle-sel-bord,#387c9c);
+    --qcm-zoom: 1;
+    --qcm-loupe: 1;
+  }
+  /* Cadre commun des exercices et révisions. Le lecteur #player conserve son
+     zoom de contenu. Les dimensions du cadre restent en pixels physiques CSS
+     dans les deux documents, y compris dans les lecteurs embarqués. */
+  :root{
+    /* Les dépôts gardent la même teinte sur le cacao et le parchemin. */
+    --alaq-creux:#81674e;
+    --alaq-creux-lettre:#71553f;
+    --alaq-ombre-creux:inset 0 3px 5px #34190673,inset 0 1px 2px #35190540,0 1px #ffedc747;
+    --vg-marge:clamp(14px,4.6vw,22px);
+    --hauteur-tete:54px;
+    --hauteur-outils:44px;
+    --hauteur-cta:clamp(46px,7.4dvh,60px);
+    --marge-pied:12px;
+  }
+  /* Le champ d'écriture conserve son fond clair. */
+  html.clair .ecr-champ{
+    --alaq-creux:rgb(67 43 20 / .24);
+    --alaq-ombre-creux:inset 0 3px 5px #36210c4a,0 1px #fff8;
+  }
+  :is(#player,main):has(.vg-consigne){
+    --vg-bas:calc(var(--marge-pied) + var(--nas-bas,env(safe-area-inset-bottom,0px)));
+    --vg-haut:var(--nas-haut,env(safe-area-inset-top,0px));
+    --vg-bord-outils:max(12px,var(--vg-marge) - 8px);
+  }
+  @media(max-height:550px){
+    :root{--hauteur-tete:48px;--marge-pied:9px}
+    :is(#player,main):has(.vg-consigne){--qcm-ecart:10px;--qcm-hauteur:52px}
+  }
+  #player:has(.vg-consigne)>.p-top{
+    height:calc(var(--hauteur-tete) + var(--vg-haut))!important;
+    padding-inline:var(--vg-marge)!important;flex-shrink:0!important;
+  }
+  main:has(.vg-consigne){
+    box-sizing:border-box!important;
+    padding:calc(5px + var(--vg-haut)) calc(var(--vg-marge) + var(--nas-droite,0px))
+      var(--vg-bas) calc(var(--vg-marge) + var(--nas-gauche,0px))!important;
+  }
+  main:has(.vg-consigne)>header{
+    height:calc(var(--hauteur-tete) - 5px)!important;
+    margin-block:0!important;border-bottom:0!important;flex-shrink:0!important;
+  }
+  :is(#player:has(.vg-consigne)>.p-top, main:has(.vg-consigne)>header){
+    box-shadow:none!important;
+  }
+  :is(#player:has(.vg-consigne)>.p-top .pbar,main:has(.vg-consigne)>header .track){
+    height:14px!important;
+  }
+  main:has(.vg-consigne) h1.vg-consigne{
+    margin-block:3px 0!important;
+  }
+  main:has(.vg-consigne) #work{
+    padding:0 0 4px!important;min-height:0!important;
+  }
+  main:has(.vg-consigne) #work:has(>[data-qcm]){
+    justify-content:safe center!important;
+  }
+  main:has(.vg-consigne) #msg:empty{display:none!important}
+  main:has(.vg-consigne)>#pied{
+    padding:6px 0 0!important;margin:0!important;
+    width:100%!important;border-top:0!important;
+  }
+  main:has(.vg-consigne)>#next{margin:6px auto 0!important}
+  :is(main:has(.vg-consigne) #next,#player:has(.vg-consigne) #cta){
+    height:var(--hauteur-cta)!important;
+    min-height:var(--hauteur-cta)!important;box-sizing:border-box!important;
+    padding-block:4px!important;width:100%!important;
+    font:900 clamp(18px,5vw,23px)/1.1 var(--qcm-texte)!important;
+    letter-spacing:.025em!important; border-radius:17px!important;
+  }
+  #player:has(.vg-consigne) #p-foot{
+    padding:6px var(--vg-marge) var(--vg-bas)!important;
+    border-top:0!important;
+  }
+  /* La saisie et les mots à ranger sont déjà dimensionnés en fonction de
+     l'espace disponible. Ne pas réduire une deuxième fois le contenu. */
+  html:not(.gtexte) #player.on:not(.loupe-on) #p-body:is(.vl-actif,.p-clv,.p-dtm,.p-d9,:has(.ecr-champ)){
+    --ech:1!important;zoom:1!important;
+  }
+  :is(#work,#p-body).vl-actif>.vl-bloc{
+    flex:1 0 auto!important;margin:0 auto!important;
+  }
+  #player #p-body:has(.vg-consigne){
+    padding:0 calc(var(--vg-marge) / var(--ech,1)) calc(4px / var(--ech,1))!important;
+    min-height:0!important;margin-bottom:0!important;
+  }
+  #player #p-body>.vg-consigne{
+    margin-top:3px!important;
+  }
+  /* Le verdict occupe la ligne déjà réservée aux outils. Elle peut
+     s’agrandir pour un message long sans déplacer une réponse courte. */
+  #player:has(.vg-consigne):not(:has(> .nas-outils)) #p-foot:has(#fb:empty){
+    padding-top:calc(6px + var(--hauteur-outils))!important;
+  }
+  #player:has(.vg-consigne) #p-foot :is(.p-loupe,.p-flag,.vg-compteur){
+    top:0!important;
+  }
+  #player:has(.vg-consigne) #p-foot .p-loupe{left:max(var(--vg-bord-outils),env(safe-area-inset-left,0px))!important}
+  #player:has(.vg-consigne) #p-foot .p-flag{right:max(var(--vg-bord-outils),env(safe-area-inset-right,0px))!important}
+  :is(main,#player):has(.vg-consigne)>.nas-outils{
+    height:var(--hauteur-outils)!important;z-index:4;pointer-events:none;
+  }
+  main:has(.vg-consigne)>.nas-outils{
+    margin-inline:calc(var(--vg-bord-outils) - var(--vg-marge))!important;width:auto!important;align-self:stretch!important;
+  }
+  #player:has(.vg-consigne)>.nas-outils{padding-inline:var(--vg-bord-outils)!important}
+  :is(main,#player):has(.vg-consigne)>.nas-outils button{
+    top:0!important;pointer-events:auto;
+  }
+  :is(main,#player):has(.vg-consigne)>.nas-outils +
+    :is(#pied:has(#msg:not(:empty)), #p-foot:has(#fb:not(:empty)), #msg:not(:empty)){
+    margin-top:calc(-1 * var(--hauteur-outils))!important;
+  }
+  :is(main:has(.vg-consigne) #pied #msg,#player:has(.vg-consigne) #fb):not(:empty){
+    margin:0 31px 12px!important;min-height:calc(var(--hauteur-outils) - 12px)!important;
+    box-sizing:border-box!important;width:auto!important;padding-right:0!important;
+  }
+  main:has(.vg-consigne)>#msg:not(:empty){
+    min-height:var(--hauteur-outils)!important;padding:4px 35px!important;
+    margin-bottom:0!important;box-sizing:border-box!important;
+  }
+  :is(main:has(#work > [data-qcm]),#player:has(#p-body > [data-qcm])) [data-qcm-carte][aria-disabled=true]{
+    opacity:1!important;filter:none!important;
+  }
+  #p-body:has(>[data-qcm])>.vg-consigne{
+    padding-bottom:0!important;
+    margin-block:calc(3px / var(--qcm-zoom)) auto!important;
+  }
+  #p-body:has(>[data-qcm])::after{content:"";margin-top:auto!important}
+  #p-body:has(>[data-qcm])>.asm2-modele{align-self:center;flex:none}
+  #p-body:has(>[data-qcm])>#chRes:empty{display:none!important}
+  #p-body:has(>[data-qcm])>.asm2-fr:empty{display:none!important}
+  :is(#p-body,#work):has(>[data-qcm]){
+    scrollbar-width:none;
+    --qcm-zoom: var(--ech,1);
+    --qcm-interligne: calc(var(--qcm-ecart,14px) / var(--qcm-zoom));
+    gap:var(--qcm-interligne)!important;
+  }
+  :is(.loupe-on,.gtexte,.big,.zoom) :is([data-qcm],[data-question=choix]){
+    --qcm-loupe:1.28;
+  }
+  :is(#p-body,#work):has(>[data-qcm])::-webkit-scrollbar{display:none}
+  [data-question=choix][data-qcm-modele]{
+    align-self:center!important;flex:none!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    text-align:center!important;box-sizing:border-box!important;
+    border:0!important;background:none!important;box-shadow:none!important;
+    min-height:0!important;min-width:0!important;max-height:none!important;
+    width:auto!important;height:auto!important;max-width:100%!important;
+    padding:0!important;margin:0 auto!important;
+    line-height:1.35!important;font-weight:900!important;
+    font-family:var(--qcm-texte)!important;
+    font-size:calc(clamp(22px,3.8dvh,31px) * var(--qcm-loupe) / var(--qcm-zoom))!important;
+  }
+  [data-question=choix][data-qcm-modele=fr]{
+    color:var(--ex-or,#d68d08)!important;
+  }
+  [data-question=choix][data-qcm-modele=ar]{
+    width:100%!important;
+    font-family:var(--qcm-ar)!important;font-weight:500!important;
+    font-size:calc(clamp(43px,min(16vw,8dvh),62px) * var(--qcm-loupe) / var(--qcm-zoom))!important;
+    height:1.45em!important;color:var(--ex-or,#d68d08)!important;
+  }
+  [data-question=choix][data-qcm-modele=audio]{
+    width:calc(clamp(98px,29vw,120px) / var(--qcm-zoom))!important;
+    height:calc(clamp(55px,9dvh,74px) / var(--qcm-zoom))!important;
+    border-radius:calc(17px / var(--qcm-zoom))!important;
+    color:var(--qcm-bleu-encre)!important;background:var(--ex-choix,#bfe4f2)!important;
+    border:2px solid var(--cle-on-bord,#387c9c)!important;
+    box-shadow:inset 0 1px #fff9,0 3px var(--qcm-bleu-bord)!important;
+    cursor:pointer;
+  }
+  /* Deux écoutes indépendantes au-dessus des choix habituels. */
+  #work .duo:has([data-qcm-modele]){
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;
+    flex:none!important;width:min(100%,390px)!important;align-items:center;margin:0 auto 15px!important
+  }
+  #work .duo:has([data-qcm-modele]) > div{
+    width:100%!important;max-width:none!important;justify-self:stretch!important;
+    display:flex!important;flex-direction:column;align-items:center
+  }
+  #work .duo [data-qcm-modele=audio]{width:100%!important;margin:0!important;grid-row:1}
+  #work .duo .reveal{grid-row:2;height:auto!important;min-height:0!important}
+  #work .duo .reveal:empty{display:none}
+  [data-qcm]{
+    display:grid!important;
+    box-sizing:border-box!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(calc(var(--qcm-hauteur,70px) / var(--qcm-zoom)),1fr)!important;
+    gap:var(--qcm-interligne,14px)!important;
+    min-width:0!important;flex:none!important;
+    margin:0 auto!important;padding:0!important;
+    width:100%!important;max-width:100%!important;
+  }
+  [data-qcm="3"],[data-qcm].colonne,[data-qcm="2"]:has(>[data-qcm-carte=fr]){
+    grid-template-columns:minmax(0,1fr)!important;
+    max-width:calc(var(--qcm-largeur,min(78vw,300px)) / var(--qcm-zoom))!important;
+  }
+  [data-qcm]>[data-qcm-carte]{
+    --fond-reponse:var(--ex-carte,#f8edd9);
+    --texte-reponse:var(--ex-encre,#35220d);
+    --bord-reponse:var(--cle-bord,#c3a884);
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    min-width:0!important;min-height:0!important;max-height:none!important;
+    line-height:1.24!important;
+    text-align:center!important;font-family:var(--qcm-texte)!important;
+    font-weight:900!important;
+    font-size:calc(clamp(16px,min(4.85vw,2.55dvh),20px) * var(--qcm-loupe) / var(--qcm-zoom))!important;
+    width:100%!important;height:auto!important;aspect-ratio:auto!important;
+    margin:0!important;padding:4px 10px!important;align-self:stretch!important;
+    border:1.5px solid var(--bord-reponse)!important;border-radius:calc(17px / var(--qcm-zoom))!important;
+    box-sizing:border-box!important;
+    color:var(--texte-reponse)!important;background:var(--fond-reponse)!important;
+    box-shadow:inset 0 1px #fff8,0 4px var(--bord-reponse)!important;
+    -webkit-text-fill-color:currentColor!important;
+    cursor:pointer;transition-property:transform,opacity!important;
+  }
+  [data-qcm]>[data-qcm-carte=ar]{
+    font-family:var(--qcm-ar)!important;font-weight:500!important;
+    font-size:calc(clamp(32px,min(11vw,5.55dvh),44px) * var(--qcm-loupe) / var(--qcm-zoom))!important;
+    line-height:1.3!important;direction:rtl;
+  }
+  :is([data-qcm],[data-question=choix]) [data-encre]{
+    display:inline-block!important;white-space:nowrap!important;
+    margin:0!important;padding:0!important;
+    color:inherit!important;font:inherit!important;
+  }
+  :is([data-qcm],[data-question=choix]) [data-encre] > :is(.ar,.asm2-mot,bdi,:lang(ar)){
+    font:inherit!important;color:inherit!important;
+  }
+  [data-qcm] > [data-reponse=choix]{
+    --fond-reponse:var(--ex-choix,#bfe4f2);
+    --texte-reponse:var(--qcm-bleu-encre);
+    --bord-reponse:var(--qcm-bleu-bord);
+  }
+  [data-qcm] > [data-reponse=juste]{
+    --fond-reponse:var(--cle-ok-fond,#d2e8a4);
+    --texte-reponse:var(--cle-ok-encre,#223a17);
+    --bord-reponse:var(--cle-ok-bord,#66842a);
+  }
+  [data-qcm] > [data-reponse=faux]{
+    --fond-reponse:var(--cle-ko-fond,#ffdfd4);
+    --texte-reponse:var(--cle-ko-encre,#952f1b);
+    --bord-reponse:var(--cle-ko-bord,#c45339);
+  }
+  :is([data-qcm],[data-question=choix]) .spk{
+    display:block!important;
+    height:calc(clamp(29px,4.6dvh,38px) / var(--qcm-zoom))!important;
+    width:auto!important;max-height:none!important;max-width:100%!important;
+    padding:0!important;margin:0!important;color:inherit!important;
+  }
+  [data-qcm] [data-reponse=""]:is(.playing,.on,.parle) .spk,
+  [data-qcm] [data-reponse=""] .spk.on{color:var(--qcm-bleu-bord)!important}
+  [data-qcm] [data-qcm-carte=image] img{max-width:100%;max-height:calc(var(--qcm-hauteur,70px) - 12px)}
+
+  [data-question=choix][data-qcm-modele=ar][data-glyphe]{
+    font-size:calc(clamp(62px,min(22vw,11dvh),86px) * var(--qcm-loupe) / var(--qcm-zoom))!important;
+  }
+  #p-body:has(>[data-qcm])>.asm2-modele:has([data-qcm-modele=ar]){width:100%!important}
+  :is(#p-body,#work):not(:has([data-qcm-modele])) [data-qcm="2"]:has([data-qcm-carte=ar]){
+    --qcm-hauteur:clamp(90px,18dvh,146px);
+  }
+  :is(#p-body,#work):not(:has([data-qcm-modele])) [data-qcm="2"]>[data-qcm-carte=ar]{
+    font-size:calc(clamp(42px,min(16vw,9dvh),66px) * var(--qcm-loupe) / var(--qcm-zoom))!important;
+  }
+  [data-qcm]>[data-qcm-carte]:enabled:active{
+    transform:translateY(3px)!important;box-shadow:0 1px var(--bord-reponse)!important;
+  }
+
+  main:has(#work>[data-qcm]) #status:empty{display:none!important}
+  button[data-qcm-modele=ar]{cursor:pointer}
+  button[data-qcm-modele=ar].playing [data-encre]{text-shadow:0 0 .45em color-mix(in srgb,currentColor 36%,transparent)}
+
+  :is(.vl-rail,.odb-zone,#extZone):not(.faux,.bon,.gele,.ordre-juste,.ordre-inexact){
+    border-inline:0!important;
+    border-block:1px solid var(--vl-bord,#897260a8)!important;
+    background-color:transparent!important;
+    border-radius:0!important;
+  }
+  .vl-reste button.vl-mot:disabled,.vl-trou,#extBanque .ext-reserve{
+    background:var(--alaq-creux)!important;border-color:transparent!important;
+    box-shadow:var(--alaq-ombre-creux)!important;
+  }
+}

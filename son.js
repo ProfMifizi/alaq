@@ -28,7 +28,7 @@
    jamais une voix enregistrée ni une récitation. */
 let SND=(function(){try{return localStorage.getItem('alaq_snd')!=='off'}catch(e){return true}})();
 function toggleSound(){
-  SND=!SND;try{localStorage.setItem('alaq_snd',SND?'on':'off')}catch(e){}
+  SND=!SND;if(!SND&&typeof window!=='undefined')window.voyageStop?.();try{localStorage.setItem('alaq_snd',SND?'on':'off')}catch(e){}
 }
 
 /* ═══ 2. LA TRANSLITTÉRATION — du son (elle nomme des fichiers), lisible au chargement
@@ -333,6 +333,7 @@ let _curAudio=null,_sndGen=0,_ecranGen=0;
    L'hôte des exercices l'expose (coque.js) : jouerSonPuis ne rappelle pas le `fin` d'un écran mort (journal : son.js · le son qui survivait à CONTINUER). */
 function stopAudio(o){ // un seul son à la fois : coupe le fichier ET le tampon WebAudio, et invalide les replis en attente
   _sndGen++;
+  if(typeof window!=='undefined'){ window.voyageStop?.(); if(o&&o.ecran)window.voyageSilence?.(); }
   try{ if(typeof suivreArret==='function')suivreArret(); }catch(e){}   // et l'illumination du verset s'éteint avec lui
   try{ if(_curSrc){ _curSrc.stop(); _curSrc=null; } }catch(e){}
   try{ if(_sfxEnCours){ _sfxEnCours.pause(); _sfxEnCours=null; } }catch(e){}   // la marque sonore jouée par son lecteur à elle (section 8)
@@ -356,12 +357,14 @@ function quandSonFini(cb){ // rappelle cb à la fin du son EN COURS (filet 2,5 s
 }
 
 /* ═══ 5. LE POOL BÉNI (iOS) */
-const _POOL=[];let _poolI=0;
+const _POOL=[];let _poolI=0,_poolEnCours=false;
 /* ⚠️ Un silence WAV valide (20 ms, 8 kHz) ; on ne se déclare béni qu'après un play()
    réussi, sinon on réessaie au geste suivant (journal : son.js · le silence base64 invalide). */
 const _SIL='data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
 function benirAudio(){
-  if(_POOL.length)return;
+  // Un même toucher émet pointerup, touchend et parfois mousedown puis click.
+  // Une seule série de silences doit partir avant la première voix.
+  if(_POOL.length||_poolEnCours)return;
   const cand=[];for(let i=0;i<4;i++)cand.push(new Audio(_SIL));
   const fini=()=>{
     if(_POOL.length)return;
@@ -370,7 +373,10 @@ function benirAudio(){
   };
   const p=cand[0].play();
   cand.slice(1).forEach(a=>{const q=a.play();if(q&&q.catch)q.catch(()=>{});});
-  if(p&&p.then)p.then(fini).catch(()=>{});else fini();
+  if(p&&p.then){
+    _poolEnCours=true;
+    p.then(fini).catch(()=>{}).finally(()=>{_poolEnCours=false;});
+  }else fini();
 }
 try{
   ['touchend','pointerup','mousedown','click'].forEach(ev=>document.addEventListener(ev,benirAudio,true));
@@ -378,7 +384,7 @@ try{
 /* ⚠️ Un seul lecteur de secours, réutilisé : un new Audio() par appel fuyait et finissait
    par faire refuser les sons (journal : son.js · un seul lecteur de secours). */
 let _secours=null;
-function audioBeni(url){ // un lecteur du pool si béni, le même lecteur de secours sinon (bureau)
+function audioBeni(url,relecture){ // un lecteur du pool si béni, le même lecteur de secours sinon (bureau)
   if(!_POOL.length){
     if(!_secours)_secours=new Audio();
     try{_secours.pause();}catch(e){}
@@ -390,6 +396,12 @@ function audioBeni(url){ // un lecteur du pool si béni, le même lecteur de sec
      WebAudio de playSfx ne passe pas ici : sa superposition au mot est voulue. */
   _POOL.forEach(function(p){try{p.pause();}catch(e){}});
   try{if(_secours)_secours.pause();}catch(e){}
+  // Les trois options ont souvent déjà été lues. Garder la prise chargée
+  // pour la réécoute, même si ce n’était pas la dernière de la série.
+  if(relecture){
+    const lu=_POOL.find(p=>p.ended&&!p.error&&p.readyState>=2&&p.getAttribute('src')===url);
+    if(lu){lu.onended=null;lu.onerror=null;lu.muted=false;return lu;}
+  }
   const a=_POOL[_poolI++%_POOL.length];
   a.onended=null;a.onerror=null;a.muted=false;a.src=url;
   return a;
@@ -425,7 +437,8 @@ function jouerFichier(nom,o){
      (CONTINUER s'allume). Le trou est signalé au portillon (outils/verifier-son.mjs). */
   if(!nom){ setTimeout(termine,120); return; }
   try{
-    const url=urlDuSon(nom);
+    // Une fiche du bilan peut provenir d’un exercice autonome avec sa prise MP3 embarquée.
+    const url=typeof nom==='string'&&nom.startsWith('data:audio/mpeg;base64,')?nom:urlDuSon(nom);
     // Fusion et grand haut-parleur du QCM : la même prise peut être rejouée.
     // Ne pas recharger le fichier dans WebKit si le lecteur l'a déjà lu en entier.
     let a=null;
@@ -433,12 +446,13 @@ function jouerFichier(nom,o){
       // Un lecteur terminé repart à zéro sur play(). Un second seek concurrent peut tronquer la reprise iOS.
       a=precedent;
     }
-    if(!a)a=audioBeni(url);
+    if(!a)a=audioBeni(url,o.relecture&&!!o.el);
     _curAudio=a;
     // Au premier échec avant le départ, réessayer la même prise une seule fois.
     // Les requêtes audio Range peuvent échouer hors ligne malgré le MP3 en cache.
     // Le service worker reste inchangé. Ne jamais rejouer une syllabe déjà partie.
     const lancer=(lecteur,secours)=>{
+      globalThis.AlaqEcoute?.lier(lecteur,o.el);
       let parti=false,clos=false;
       const actif=()=>!clos&&!fini&&gen===_sndGen&&_curAudio===lecteur;
       const demarre=()=>{parti=true;};
@@ -501,7 +515,7 @@ function jouerFichier(nom,o){
 function speak(t){ jouer(t); }
 function sayLetterName(L,fin,el,relecture){ jouer(L,{fin:fin,el:el,relecture}); }
 function sayLetterSound(L,fin){ jouer('son:'+letterKey(L),{fin:fin}); }
-function jouerMot(ar,fin,el){ jouer(ar,{fin:fin,el:el}); }
+function jouerMot(ar,fin,el,relecture){ jouer(ar,{fin:fin,el:el,relecture}); }
 function spkAudio(t,el){ jouer(t,{el:el||document.getElementById('spkBig'),relecture:true}); }
 function spkRejouer(L){ jouer(L,{el:document.getElementById('spkBig'),relecture:true}); }
 /* jouerF : un nom de fichier en dur, donc hors table. Son 2e argument n'est plus lu. */
@@ -509,35 +523,17 @@ function jouerF(f,_inutile,fin,relecture){ jouerFichier(String(f).replace(/\.mp3
 /* Les 3 haut-parleurs sonnent l'un après l'autre. La grille est en `direction:rtl`,
    donc l'option 0 est celle de DROITE : la séquence suit le sens de l'arabe. */
 function spkSequence(st,k){
-  if(QUEUE[qi]!==st||answered||picked!==null)return;
-  if(!st.options||k>=st.options.length)return;
-  var o=st.options[k];
-  jouer(o.snd,{el:document.getElementById('sopt'+k),
-               fin:function(){
-                 // Pendant le silence, une écoute manuelle ou un changement d'écran
-                 // doit aussi annuler le haut-parleur suivant.
-                 const gen=_sndGen;
-                 const suivant=()=>setTimeout(function(){ if(gen===_sndGen)spkSequence(st,k+1); },260);
-                 // Le délai de sécurité de CONTINUER peut expirer avant la voix.
-                 // Ne pas faire partir la suivante pendant un chargement ou une lecture.
-                 const audio=_curAudio;
-                 if(!audio||audio.paused||audio.ended||audio.error){suivant();return;}
-                 const fins=['ended','error','emptied'];
-                 const liberer=()=>{
-                   for(const type of fins)audio.removeEventListener(type,liberer);
-                   if(gen===_sndGen)suivant();
-                 };
-                 for(const type of fins)audio.addEventListener(type,liberer);
-               }});
+  if(!st.options)return;
+  globalThis.AlaqChoix.enchainer({
+    nombre:st.options.length, rang:k,
+    actif:()=>QUEUE[qi]===st&&!answered&&picked===null,
+    version:()=>_sndGen,piste:()=>_curAudio,
+    lire:(i,fin)=>jouer(st.options[i].snd,{el:document.getElementById('sopt'+i),fin})
+  });
 }
 
-/* ═══ 7. LE HAUT-PARLEUR DESSINÉ — la voix en cinq barres, sans disque ; à l'écoute elles dansent (Myriam, 27/11, « B »).
-   Même cadre 52×34 que l'ancien cône : aucune taille ne change. Deux copies à tenir égales : _haut-parleur.js et unit-8/noyau/outils.js. */
-function spkSVG(cls){
-  return '<svg class="spk'+(cls?' '+cls:'')+'" viewBox="0 0 52 34" aria-hidden="true">'+
-    '<path class="hpb" d="M9 12.5v9"/><path class="hpb" d="M17.5 7v20"/><path class="hpb" d="M26 2.5v29"/>'+
-    '<path class="hpb" d="M34.5 9v16"/><path class="hpb" d="M43 13.5v7"/></svg>';
-}
+/* ═══ 7. LE HAUT-PARLEUR DESSINÉ ═══ */
+function spkSVG(cls){ return globalThis.AlaqEcoute.dessin(cls); }
 function spkOn(el){
   if(!el)return;
   el.classList.add('on');
@@ -554,20 +550,26 @@ function spkOff(){
    ② un mot de félicitation toutes les COMBO_TOUS bonnes réponses d'affilée ; ③ la clôture
    de leçon (sfx-fin-lecon) (journal : son.js · la marque sonore). */
 const _SFXB={};let _sfxCtx=null,_curSrc=null;
-/* Les octets des trois sons de la marque, gardés EN MÉMOIRE dès l'ouverture de l'app (sans attendre un geste), et la même voix en
+/* Les octets des sons de la marque et des gouttes du bilan, gardés EN MÉMOIRE dès l'ouverture de l'app (sans attendre un geste), et la même voix en
    adresse blob: pour le repli <audio> : la clôture d'une leçon ne dépend plus du réseau à l'instant où elle sonne. Le sw les garde
    au téléphone dès son installation (SFX de sw.js). (journal : son.js · le son de fin qui manque parfois, 11/12) */
-const SFX_NOMS=['bonne-reponse','erreur','fin-lecon'];
+// Les gouttes tombent après le geste. Préparer leur lecteur média dès le
+// premier contact, comme pour le MP3 de réussite (iOS en mode silencieux).
+const SFX_VOYAGE=['a1','a2','a3','reprendre','disque','collecte','clip'];
+const SFX_NOMS=['bonne-reponse','erreur','fin-lecon',...SFX_VOYAGE];
+function adresseSfx(n){
+  return SFX_VOYAGE.includes(n)?DOSSIER+'voyage/'+n+'.wav':urlDuSon(SONS['sfx:'+n]||('sfx-'+n));
+}
 const _SFXRAW={}, _SFXURL={}, _SFXDEC={};
 function pecherSfx(){ // une seule demande par son à la fois ; un échec (hors ligne) est repris au geste ou au retour du réseau suivant
   if(typeof fetch!=='function')return;
   SFX_NOMS.forEach(function(n){
-    if(_SFXRAW[n]||_SFXRAW['_'+n]||!SONS['sfx:'+n])return;
+    if(_SFXRAW[n]||_SFXRAW['_'+n])return;
     _SFXRAW['_'+n]=1;
-    fetch(urlDuSon(SONS['sfx:'+n])).then(function(r){ if(!r.ok)throw new Error(String(r.status)); return r.arrayBuffer(); })
+    fetch(adresseSfx(n)).then(function(r){ if(!r.ok)throw new Error(String(r.status)); return r.arrayBuffer(); })
       .then(function(ab){
         _SFXRAW[n]=ab;
-        try{ _SFXURL[n]=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'})); }catch(e){}
+        try{ _SFXURL[n]=URL.createObjectURL(new Blob([ab],{type:SFX_VOYAGE.includes(n)?'audio/wav':'audio/mpeg'})); }catch(e){}
         const el=_SFXEL[n];   // lecteur déjà béni sur l'adresse du fichier : il passe aux octets en mémoire (aucun réseau)
         if(el&&_SFXURL[n]&&el!==_sfxEnCours){ try{ el.src=_SFXURL[n]; el.load(); }catch(e){} }
         decoderSfx(n);
@@ -598,16 +600,22 @@ function sessionAudio(){ try{ if(navigator.audioSession&&navigator.audioSession.
    jamais, puisqu'il n'attendait qu'un moteur qui AVOUE dormir. Un lecteur <audio> béni au premier geste joue en lecture média : il
    ignore l'interrupteur et ne s'endort pas. Un lecteur PAR son, hors du pool des voix : la marque se superpose au mot sans le couper.
    Le tampon Web Audio n'est plus qu'un repli (lecteur pas encore béni, ou refusé). (journal : son.js · la marque sonore en silencieux, 14/12) */
-const _SFXEL={}, _SFXBEN={}; let _sfxEnCours=null;
-function benirSfx(){ // dans un geste : chaque lecteur joue un silence (la bénédiction d'iOS tient à l'élément), puis prend son son
-  SFX_NOMS.forEach(function(n){
-    if(_SFXEL[n]||_SFXBEN[n]||!SONS['sfx:'+n])return;
+const _SFXEL={}, _SFXBEN={}; let _sfxEnCours=null, _tourEffet=0;
+// Interrompre les effets et invalider les replis sans arrêter la voix du mot.
+function couperEffets(){
+  ++_tourEffet;
+  try{if(_sfxEnCours){_sfxEnCours.pause();_sfxEnCours=null;}}catch(e){}
+  try{if(_curSrc){_curSrc.stop();_curSrc=null;}}catch(e){}
+}
+function benirSfx(noms=SFX_NOMS){ // dans un geste : chaque lecteur joue un silence (la bénédiction d'iOS tient à l'élément), puis prend son son
+  noms.forEach(function(n){
+    if(_SFXEL[n]||_SFXBEN[n])return;
     _SFXBEN[n]=1;
     try{
       const a=new Audio(_SIL);
       const pret=function(){
         try{a.pause();}catch(e){}
-        a.src=_SFXURL[n]||urlDuSon(SONS['sfx:'+n]); a.preload='auto'; try{a.load();}catch(e){}
+        a.src=_SFXURL[n]||adresseSfx(n); a.preload='auto'; try{a.load();}catch(e){}
         _SFXEL[n]=a; delete _SFXBEN[n];
       };
       const p=a.play();
@@ -629,23 +637,30 @@ function sfxParElement(n){ // true si le lecteur de ce son l'a pris ; un refus (
     if(_sfxEnCours&&_sfxEnCours!==a){ try{_sfxEnCours.pause();}catch(e){} }
     try{ a.pause(); a.currentTime=0; }catch(e){}
     _sfxEnCours=a;
-    const gen=_sndGen, p=a.play();
+    const gen=_sndGen, tour=_tourEffet, p=a.play();
     if(p&&p.catch)p.catch(function(err){
       if(err&&err.name==='AbortError')return;   // stopAudio l'a coupé : voulu
       noteSon(n,'lecteur refusé '+((err&&err.name)||'?'));
       if(_sfxEnCours===a)_sfxEnCours=null;
-      if(gen===_sndGen)sfxParMoteur(n);
+      if(gen===_sndGen&&tour===_tourEffet&&SND)sfxParMoteur(n);
     });
     if(n==='fin-lecon')noteSon(n,'lecteur');
     return true;
   }catch(e){ return false; }
 }
-function chargerSfx(){ // réveille le moteur à chaque geste, décode les sons courts une seule fois
+function chargerSfx(e){ // réveille le moteur à chaque geste, décode les sons courts une seule fois
   try{
+    // Un puzzle peut s’emboîter avant le relâchement du doigt. Amorcer
+    // le lecteur média du clip dès la prise, puis réessayer au relâchement
+    // si iOS a refusé. Ne pas lancer dix silences en concurrence avec la
+    // première écoute d'une pièce ou d'un choix sonore dans un disque neuf.
+    const puzzle=e?.target?.closest?.('[data-puzzle="deux"]');
+    if(e?.type==='pointerdown'&&!puzzle)return;
+    const choix=e?.target?.closest?.('[data-qcm-carte="audio"]');
     sessionAudio();
-    benirSfx();
+    benirSfx(puzzle?['clip','bonne-reponse']:choix?['bonne-reponse','erreur']:SFX_NOMS);
     _sfxCtx=_sfxCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(_sfxCtx.state!=='running')_sfxCtx.resume(); // iOS : couvre aussi l'état « interrupted »
+    if(_sfxCtx.state!=='running')_sfxCtx.resume()?.catch?.(()=>{}); // iOS : couvre aussi l'état « interrupted »
     /* ⚠️ Chaque sfx de playSfx doit être décodé ici : sinon il prend le repli <audio>,
        qui appelle stopAudio() et coupe le son en cours (journal : son.js · fin-lecon). */
     pecherSfx();
@@ -653,7 +668,7 @@ function chargerSfx(){ // réveille le moteur à chaque geste, décode les sons 
   }catch(e){}
 }
 try{
-  ['touchend','pointerup','mousedown','click'].forEach(ev=>document.addEventListener(ev,chargerSfx,true));
+  ['pointerdown','touchend','pointerup','mousedown','click','keydown'].forEach(ev=>document.addEventListener(ev,chargerSfx,true));
   window.addEventListener('online',pecherSfx);
 }catch(e){}
 /* ⚠️ iOS : un AudioContext « interrupted » (appel, Siri, verrouillage) ne repart jamais
@@ -669,8 +684,22 @@ try{ document.addEventListener('visibilitychange',function(){ if(!document.hidde
 /* iOS suspend un contexte audio resté sans geste : chaque toucher le réveille, pour que la clôture d'une leçon ou d'une révision soit toujours sonore (journal : son.js · le son de fin qui manque parfois, 03/11) */
 try{ document.addEventListener('pointerdown',reveilAudio,{capture:true,passive:true}); }catch(e){}
 function playSfx(name){ // récompense/erreur/clôture : son lecteur <audio> à lui, sinon le tampon WebAudio, sinon le pool, sinon SILENCE
+  if(typeof window!=='undefined'&&window.voyageSon){
+    if(name==='fin-lecon'){
+      if(window.voyageBilan?.())return;
+      // Le test d'unité ouvre son écran juste APRÈS cet appel.
+      const ecran=_ecranGen;
+      queueMicrotask(()=>{if(ecran===_ecranGen&&!window.voyageBilan?.())jouerEffetDirect('fin-lecon')});
+      return;
+    }
+  }
+  jouerEffetDirect(name);
+}
+// Le bilan peut rejouer la clôture sans se redéclencher lui-même.
+function jouerEffetDirect(name){
   if(!SND)return; // « Effets sonores » coupe la récompense À L'INSTANT (Myriam 10/08)
   try{
+    couperEffets();
     if(sfxParElement(name))return;
     sfxParMoteur(name);
   }catch(e){}
@@ -687,10 +716,11 @@ function sfxParMoteur(name){ // l'ancien chemin, devenu repli : tampon WebAudio 
       if(_sfxCtx.state==='running'){ tampon(); return; }
       /* iOS : un moteur endormi (« suspended », « interrupted ») ne repart pas toujours sans geste, et la clôture d'une leçon arrive
          souvent sans geste. On le réveille ; s'il n'a pas repris en 300 ms, le même son passe par un lecteur <audio> béni. */
-      let pris=false; const gen=_sndGen;
+      let pris=false; const gen=_sndGen,tour=_tourEffet;
+      const valable=()=>gen===_sndGen&&tour===_tourEffet&&SND;
       const p=_sfxCtx.resume();
-      if(p&&p.then)p.then(function(){ if(!pris&&_sfxCtx.state==='running'){ pris=true; tampon(); } }).catch(function(){});
-      setTimeout(function(){ if(pris)return; pris=true; if(gen===_sndGen)sfxParLecteur(name); },300);
+      if(p&&p.then)p.then(function(){ if(!pris&&valable()&&_sfxCtx.state==='running'){ pris=true; tampon(); } }).catch(function(){});
+      setTimeout(function(){ if(pris)return; pris=true; if(valable())sfxParLecteur(name); },300);
       return;
     }
     pecherSfx();   // pas encore en mémoire : redemandé pour la prochaine fois
@@ -700,7 +730,7 @@ function sfxParMoteur(name){ // l'ancien chemin, devenu repli : tampon WebAudio 
 /* Le repli <audio> : l'adresse blob: des octets gardés en mémoire (aucun réseau), sinon le fichier (cache du sw d'abord). */
 function sfxParLecteur(name){
   stopAudio(); // repli <audio> seulement : il écrase _curAudio, l'ancien contrat reste
-  const a=audioBeni(_SFXURL[name]||urlDuSon(SONS['sfx:'+name]||('sfx-'+name))); _curAudio=a;
+  const a=audioBeni(_SFXURL[name]||adresseSfx(name)); _curAudio=a;
   const p=a.play(); if(p&&p.catch)p.catch(function(){});
 }
 const COMBO_TOUS=3;
@@ -709,6 +739,7 @@ let comboSerie=0, comboDernier='';
 function comboReset(){ comboSerie=0; }
 function comboBonneReponse(){
   playSfx('bonne-reponse');                       // la signature, toujours
+  if(typeof window!=='undefined'&&window.voyageSon)return; // Diya encourage par son expression.
   if(++comboSerie<COMBO_TOUS)return;
   comboSerie=0;
   // jamais deux fois le même d'affilée : c'est la variété qui empêche la lassitude
@@ -741,6 +772,8 @@ function okBeep(kind){ // sons de réussite (WebAudio, aucun fichier nécessaire
   }catch(e){}
 }
 function errorBeep(){
+  if(typeof window!=='undefined'&&window.voyageSon)return playSfx('erreur');
+
   if(!SND)return;
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return;
@@ -756,7 +789,9 @@ function errorBeep(){
   }catch(e){}
 }
 let _tocCtx=null;
-function toc(){ // l'erreur : deux frappes du timbre Bayātī, +1,5 puis −1,5 (choix Myriam 07/08) ; l'oscillateur reste en secours
+function toc(){
+  if(typeof window!=='undefined'&&window.voyageSon)return playSfx('erreur');
+   // l'erreur : deux frappes du timbre Bayātī, +1,5 puis −1,5 (choix Myriam 07/08) ; l'oscillateur reste en secours
   if(!SND)return; // même règle que playSfx : le repli oscillateur doit se taire aussi
   if(_SFXEL['erreur']||_SFXB['erreur']){ playSfx('erreur'); return; }
   try{

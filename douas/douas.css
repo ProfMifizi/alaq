@@ -16,14 +16,18 @@ html.clair body:has(#douas.on .dz-voile:not([hidden])) #bandeHaut{background:col
 #douas button{font-family:var(--ui);-webkit-tap-highlight-color:transparent}
 
 /* l'en-tête : ✕ ou ‹ à gauche, le titre, la bascule (liste seulement) et l'avion à droite */
-#douas .dz-tete{flex:0 0 auto;min-height:54px;display:flex;align-items:center;justify-content:center;position:relative;background:var(--panel2);
-  padding:calc(env(safe-area-inset-top,0px) + var(--edge,0px)) 52px 0}
-#douas .dz-tete.deux{padding-left:100px;padding-right:100px}
+#douas .dz-tete{
+  /* La zone sûre s’ajoute à la rangée de commandes, même si le titre tient sur une ligne. */
+  --dz-haut:calc(env(safe-area-inset-top,0px) + var(--edge,0px));
+  --dz-bord:calc(12px + max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)));
+  box-sizing:border-box;flex:0 0 auto;min-height:calc(64px + var(--dz-haut));display:flex;align-items:center;justify-content:center;position:relative;background:var(--panel2);
+  padding:var(--dz-haut) calc(52px + var(--dz-bord)) 0}
+#douas .dz-tete.deux{padding-inline:calc(100px + var(--dz-bord))}
 #douas .dz-tete h2{margin:0;font-size:16px;font-weight:900;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#douas .dz-x{position:absolute;left:3px;bottom:3px;width:48px;height:48px;display:grid;place-items:center;background:none;border:none;color:var(--muted);
+#douas .dz-x{position:absolute;left:var(--dz-bord);bottom:8px;touch-action:manipulation;width:48px;height:48px;display:grid;place-items:center;background:none;border:none;color:var(--muted);
   font-size:24px;line-height:1;cursor:pointer;font-family:serif;padding:0}
 #douas .dz-x svg{width:24px;height:24px}
-#douas .dz-avion{position:absolute;right:4px;bottom:3px;width:48px;height:48px;border:none;background:none;display:grid;place-items:center;cursor:pointer;
+#douas .dz-avion{position:absolute;right:var(--dz-bord);bottom:8px;width:48px;height:48px;border:none;background:none;display:grid;place-items:center;cursor:pointer;
   color:var(--muted);padding:0}
 #douas .dz-avion .anneau{position:absolute;left:6px;top:6px;width:36px;height:36px}
 #douas .dz-avion .fd{fill:none;stroke:var(--line);stroke-width:2.5}
@@ -39,7 +43,7 @@ html.clair #douas .dz-avion .fd{stroke:#DCCFB8}
 #douas .dz-avion.erreur .ok{display:grid;background:#f2aaa2;color:#3A0E08}
 html.clair #douas .dz-avion.erreur .av{stroke:#9b2f25}
 html.clair #douas .dz-avion.erreur .ok{background:#9b2f25;color:#fff}
-#douas .dz-bascule{position:absolute;right:52px;bottom:3px;width:48px;height:48px;border:none;background:none;display:grid;place-items:center;cursor:pointer;
+#douas .dz-bascule{position:absolute;right:calc(48px + var(--dz-bord));bottom:8px;width:48px;height:48px;border:none;background:none;display:grid;place-items:center;cursor:pointer;
   color:var(--gold2);padding:0}
 #douas .dz-bascule svg{width:21px;height:21px}
 

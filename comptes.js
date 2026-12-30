@@ -299,24 +299,24 @@ function versLaSuppression(n){
   var b=v.querySelector('.compte-suppr'); if(b)b.scrollIntoView({block:'center'});
 }
 function cloudCardHTML(mode){
-  const inp='width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font-family:var(--ui);font-size:15px';
+  const inp='width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font-family:var(--ui);font-size:16px';
   if(!SB)return '<p style="color:var(--muted);font-family:var(--ui);font-size:13px;margin:0">Connexion indisponible hors ligne — ta progression reste enregistrée sur cet appareil.</p>';
   if(CLOUD.user)return '<div class="acct" style="border:none;padding:4px 0"><span class="acct-dot"></span><span class="acct-mail">'+(CLOUD.user.email||'')+'</span>'+
     '<button class="acct-out" onclick="cloudLogout()">se déconnecter</button></div>'; // sobre : point de présence + e-mail, rien d'autre
   /* mode 'login' = « J'ai déjà un compte » : pas de case RGPD, le consentement date de l'inscription. */
   cloudArmerVeille();
-  return '<input id="cloudEmail" type="email" autocomplete="email" inputmode="email" placeholder="Ton e-mail" oninput="cloudMailInput()" style="'+inp+'">'+
+  return '<input id="cloudEmail" type="email" aria-label="Ton adresse e-mail" autocomplete="email" inputmode="email" placeholder="Ton e-mail" oninput="cloudMailInput()" style="'+inp+'">'+
     (mode==='login'?'':
       '<label class="rgpd-l"><input type="checkbox" id="cloudRgpd" onchange="cloudMailInput()">'+
-      '<span>J\'accepte que mon e-mail serve à créer mon compte et à sauvegarder ma progression. '+
+      '<span>J\'accepte l’utilisation de mon e-mail pour créer mon compte et sauvegarder mes progrès. '+
       '<a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a></span></label>'+
       '<label class="rgpd-l"><input type="checkbox" id="cloudMkt">'+
-      '<span>Je veux recevoir les conseils d\'apprentissage et les nouveautés d\'ALAQ <i style="font-style:normal;opacity:.75">(facultatif)</i></span></label>')+
+      '<span>Je souhaite recevoir les conseils et nouveautés d’ALAQ <i style="font-style:normal;opacity:.75">(facultatif)</i></span></label>')+
     '<button class="cbtn" id="cloudSendBtn" disabled style="margin-top:8px" onclick="cloudSendCode(this)">Recevoir mon code</button>'+
     '<div id="cloudStep2" style="display:none;margin-top:10px">'+
       '<div id="cloudKnown" class="known-box" style="display:none"><b>Tu as déjà un compte</b> — entre le code reçu.</div>'+
       '<p id="cloudNew" style="display:none;color:var(--muted);font-family:var(--ui);font-size:13px;margin:0 0 9px;line-height:1.45">Code envoyé à <b id="cloudMailEcho" style="color:var(--cream)"></b></p>'+
-      '<input id="cloudCode" inputmode="numeric" maxlength="8" placeholder="Code reçu par e-mail" oninput="cloudCodeInput()" style="'+inp+';letter-spacing:.2em;text-align:center">'+
+      '<input id="cloudCode" aria-label="Code reçu par e-mail" autocomplete="one-time-code" inputmode="numeric" maxlength="8" placeholder="Code reçu par e-mail" oninput="cloudCodeInput()" style="'+inp+';letter-spacing:.2em;text-align:center">'+
       '<button class="cbtn" id="cloudVerifyBtn" disabled style="margin-top:8px" onclick="cloudVerify()">Valider mon e-mail</button>'+
       '<button onclick="cloudSendCode(this)" style="margin-top:8px;background:none;border:none;color:var(--muted);font-family:var(--ui);font-size:13px;text-decoration:underline;cursor:pointer;width:100%">Renvoyer un code</button>'+
     '</div>';
@@ -366,6 +366,31 @@ function onbShow(){
   document.getElementById('onbTop').style.visibility=q?'visible':'hidden';
   if(q)document.getElementById('onbFill').style.width=Math.round(ONB.step/6*100)+'%';
   var b=document.querySelector('#onb .obs.on .ob-contenu'); if(b)b.scrollTop=0;
+  // L'application entre directement dans la leçon. La vitrine intégrée
+  // au site conserve son parcours qui transmet les réponses en plein écran.
+  var panneau=document.getElementById('onb'), direct=ONB.step===0&&!window.__alaqVitrine;
+  panneau.classList.toggle('ob-direct',direct);
+  if(onbShow.texte){clearInterval(onbShow.texte);onbShow.texte=0;}
+  var message=document.getElementById('obMessage');
+  if(direct&&message){
+    var texte=message.parentElement.getAttribute('aria-label'), k=0;
+    var mouvement=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    message.textContent=texte;
+    message.classList.remove('obv-curseur');
+    if(mouvement&&!mouvement.matches){
+      message.textContent='';
+      message.classList.add('obv-curseur');
+      onbShow.texte=setInterval(function(){
+        message.textContent=texte.slice(0,++k);
+        if(k>=texte.length||mouvement.matches||!panneau.classList.contains('on')){
+          clearInterval(onbShow.texte);onbShow.texte=0;
+          message.textContent=texte;message.classList.remove('obv-curseur');
+        }
+      },28);
+    }
+    var titre=document.getElementById('obSalut');
+    if(titre&&titre.focus)titre.focus({preventScroll:true});
+  }
 }
 function onbNext(){
   var need={2:'source',3:'intention',4:'niveau',6:'objectif'}[ONB.step]; // écrans-questions : réponse obligatoire
@@ -505,8 +530,10 @@ function obLaterCancel(){ var m=document.getElementById('laterModal'); if(m)m.cl
 function obLaterConfirm(){ compterDiagnosticInscription('diag_plus_tard'); obLaterCancel(); obAccountClose(); }
 function onbLaunchLesson(){
   if(window.__alaqVitrine){ window.__alaqVitrine.lecon(); return; }   // mode vitrine (vitrine.js) : la leçon se joue en plein écran
-  var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
-  S.onb={source:ONB.data.source||'', intention:ONB.data.intention||[], niveau:ONB.data.niveau||'', objectif:ONB.data.objectif||'', ts:Date.now()};
+  if(ONB.step===7){
+    var pi=document.getElementById('obPrenomOnb'); if(pi)S.prenom=(pi.value||'').trim();
+    S.onb={source:ONB.data.source||'', intention:ONB.data.intention||[], niveau:ONB.data.niveau||'', objectif:ONB.data.objectif||'', ts:Date.now()};
+  }
   S.onboarded=1; S.tutNeuf=1; S.tutHome=0; save();     // le tuto d'accueil au retour de cette 1re leçon (bulles-tutoriels.js)
   if(typeof compterEtape==='function')compterEtape('bienvenue');
   document.getElementById('onb').classList.remove('on');
@@ -625,7 +652,7 @@ function showObAccount(){
   if(typeof compterEtape==='function')compterEtape('carte');
   var card=document.getElementById('obAccountCard'); if(card){ cloudUneSeuleCarte(null); card.innerHTML=cloudCardHTML(); }
   var ci=document.getElementById('cloudEmail'); if(ci&&window._cnxEmail){ ci.value=window._cnxEmail; try{ cloudMailInput(); }catch(e){} }   // l'e-mail tapé sur la page de connexion
-  var q=document.getElementById('obQuote'); if(q)q.style.display='';
+  var q=document.getElementById('obQuote'); if(q)q.hidden=!SB; if(q)q.style.display='';
   var t=document.getElementById('obAccountTitle'); if(t)t.textContent=obAccTitle();
   var lb=document.getElementById('obLaterBtn'); if(lb)lb.style.display='';
   var sc=document.getElementById('obSecours'); if(sc)sc.style.display='none';
