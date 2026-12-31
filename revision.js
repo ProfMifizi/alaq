@@ -788,7 +788,7 @@ function startReview(leconAuPuits){
   // Seul le tableau d'échauffement est filtré. Le sac noté reste intact.
   const echauffement=bag.filter((mot,i,tous)=>tous.findIndex(w=>w.fr===mot.fr)===i);
   if(echauffement.length>=2)qs.push({type:'match', graded:false, pairs:echauffement.map(w=>({ar:w.w,fr:w.fr,w:w.w}))});
-  // 2) vrai ou faux 45 s — UN écran qui couvre tous les mots, et c'est lui qui note la reconnaissance
+  // 2) vrai ou faux chronométré — UN écran qui couvre tous les mots, et c'est lui qui note la reconnaissance
   qs.push(chronoRevision(bag,pool));
   // 3) QCM — palier 3 seulement : le pont entre reconnaître et produire
   shuffle(bag.slice()).filter(w=>revPalier(w)===3).forEach(w=>qs.push(mcq({prompt:'Que veut dire ce mot ?',glyph:w.w,glyphLinear:true,audio:w.w,graded:true,answer:w.fr,revWord:w.w,options:frOptions(pool,w)})));
@@ -955,7 +955,7 @@ function chronoRevision(bag,pool){
     });
     return shuffle(file);
   }
-  const pas={type:'vrai-faux',graded:true,weight:mots.length,mots,tours:tours(),secondes:45,consigne:'Vrai ou faux ?'};
+  const pas={type:'vrai-faux',graded:true,weight:mots.length,mots,tours:tours(),consigne:'Vrai ou faux ?'};
   suiviChrono ??= new WeakMap();
   suiviChrono.set(pas,{
     tours, jouer:ar=>speak(ar), record:S.vfBest||0,

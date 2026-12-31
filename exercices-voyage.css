@@ -832,7 +832,7 @@ html.gtexte #player.on #p-body:has(> #matchBox:not(.m-ecoute) .m-cell:nth-child(
    padding-block:calc(9px + env(safe-area-inset-top,0px) + var(--edge,0px)) 9px
  }
  #player.on:has(#matchBox:not(.m-ecoute) .m-cell:nth-child(7):last-child) #p-foot:not(.ok,.bad):has(> #fb:empty){
-  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))
+  padding-bottom:calc(8px + var(--zone-basse,env(safe-area-inset-bottom,0px)))
  }
  #player.on #p-body > #matchBox:not(.m-ecoute):has(.m-cell:nth-child(7):last-child){
     --mini-sept:44px;--espace-sept:calc(6px / var(--place-z));gap:2px
@@ -1113,8 +1113,8 @@ html.clair #player.on #p-body .opt.fopt:is(.ok,.bad){opacity:1}
 #player.on #p-body .lnc-boite{min-width:min(100%,170px)}
 @media(min-height:620px){#player.on #p-body .lnc-fr{font-size:20px}}
 @media(max-height:550px){#player.on #p-body .lnc-piste:not(.fin){min-height:77px}}
-/* À l’entrée, éloigner le bouton des cibles même si le français occupe trois lignes. */
-#player.on #p-body .d4-depart{top:16%}
+/* Rapprocher Commencer du centre sur les petites arènes, pour dégager le mot. */
+#player.on #p-body .d4-depart{top:clamp(0px,100% - 224px,16%)}
 #player.on #p-body .d4-fr{zoom:calc(1 / var(--ech,1))}
 #player.on #p-body .d4-fr,.p-d4 .d4-fr .prop{font-size:var(--vg-texte,20px)!important;text-wrap:balance}
 #player.on #p-body :is(.d4-projectile,.lnc-projectile){min-width:min(100%,156px)}

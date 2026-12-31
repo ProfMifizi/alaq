@@ -23943,7 +23943,7 @@ function monterRattrapage(ctx, pas, ids, etat, finir) {
 const nfc$6 = s => String(s == null ? '' : s).normalize('NFC');
 const ech$5 = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const SECONDES = 45;            // le chrono de Réviser
+const SECONDES = 30;            // durée commune aux disques, à l’accueil et au Puits
 const TOURS_COMPTES = 2;        // le vrai et le faux de chaque mot ; au-delà, jeu libre
 const PAUSE_TOUR = 150;         // le retour visuel, puis on enchaîne sans confirmation (comme Réviser)
 const PAUSE_FAUX = 650;         // une faute coûte une qatra : la carte corail reste assez pour être VUE (relecture QA, 22/11)
@@ -23982,6 +23982,7 @@ html.clair .vfj-b.oui,html.clair .vfj-b.non{color:var(--on-gold,#FFF8EA)}
 .vfj-b:active{transform:translate(2px,2px);box-shadow:none}
 `;
 
+// Les anciens pas peuvent encore contenir « secondes ». Le moteur en ignore la valeur.
 const CHAMPS_CONNUS$3 = new Set(['type', 'ecran', 'consigne', 'secondes', 'mots', 'tours', 'graded', 'weight']);
 /* pas (le MÊME objet que le lecteur garde dans MISSED) → les mots ratés : le rattrapage rejoue ce pas, il lui faut ce que le jeu a noté */
 const MEMOIRE = new WeakMap();
@@ -24002,7 +24003,7 @@ const vraiFaux = {
   /* CET EXERCICE JUGE : un mot raté coûte une qatra, l'écran entre dans la note et revient au rattrapage */
   juge: true,
   nom: 'Vrai ou faux ?',
-  description: 'Le vrai/faux de 45 secondes : un mot arabe et un sens, VRAI ou FAUX. Un mot raté coûte une qatra ; rien n’est écrit hors des qatarāt ; les mots ratés reviennent en QCM.',
+  description: 'Le vrai/faux de ' + SECONDES + ' secondes : un mot arabe et un sens, VRAI ou FAUX. Un mot raté coûte une qatra ; rien n’est écrit hors des qatarāt ; les mots ratés reviennent en QCM.',
 
   mount(ctx) {
     if (vif$4) vraiFaux.destroy();            // un second montage sans destroy (le registre ne le fait jamais) laisserait un chrono vivant : il rendrait d'abord le premier
@@ -24019,8 +24020,6 @@ const vraiFaux = {
       console.error('vrai-faux : donnée incomplète', pas);
       return;
     }
-    const secondes = Number(pas.secondes);
-    if (secondes > 0) vif$4.left = vif$4.total = secondes;
     /* le rattrapage : le lecteur rejoue CE pas en fin de disque (hote.inRetry) — les mots ratés, en QCM */
     const ratesAvant = MEMOIRE.get(pas);
     if (ctx.hote && ctx.hote.inRetry === true && ratesAvant && ratesAvant.size) {
@@ -24093,7 +24092,7 @@ function prononcer(ctx, m) {
 function afficher() {
   const { ctx, pas } = vif$4, b = ctx.corps;
   if (vif$4.i >= pas.tours.length && ctx.chrono) pas.tours.push(...ctx.chrono.tours());
-  if (vif$4.i >= pas.tours.length) return finir();          // plus de cartes (jamais atteint en 45 s : la donnée en livre des dizaines)
+  if (vif$4.i >= pas.tours.length) return finir();          // toutes les cartes du disque ont été jouées
   const t = pas.tours[vif$4.i], m = pas.mots[t.m];
   const carte = b.querySelector('#vfjCard');
   if (carte) carte.className = 'vfj-card';

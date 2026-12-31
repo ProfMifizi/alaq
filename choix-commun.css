@@ -30,7 +30,7 @@
     --alaq-ombre-creux:inset 0 3px 5px #36210c4a,0 1px #fff8;
   }
   :is(#player,main):has(.vg-consigne){
-    --vg-bas:calc(var(--marge-pied) + var(--nas-bas,env(safe-area-inset-bottom,0px)));
+    --vg-bas:calc(var(--marge-pied) + var(--nas-bas,var(--zone-basse,env(safe-area-inset-bottom,0px))));
     --vg-haut:var(--nas-haut,env(safe-area-inset-top,0px));
     --vg-bord-outils:max(12px,var(--vg-marge) - 8px);
   }

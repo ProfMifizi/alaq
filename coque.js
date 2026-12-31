@@ -222,12 +222,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='logo-or-web-455';
+const BUILD='chrono-30s-web-458';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-31T10:31';
+const BUILD_DATE='2026-12-31T23:26';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -235,7 +235,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=455;
+const BUILD_NUM=458;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -863,6 +863,13 @@ function monterVoyageAutonome(doc,disque){
     }
     marges();
     window.addEventListener('resize',marges);
+    // La barre Android peut s'afficher sans redimensionner la fenêtre.
+    // L'iframe hérite alors de la hauteur réellement réservée par le parent.
+    const bas=document.createElement('div');
+    bas.style.cssText='position:absolute;visibility:hidden;pointer-events:none;width:1px;height:var(--zone-basse)';
+    zone.append(bas);
+    const observerBas=new ResizeObserver(marges);
+    observerBas.observe(bas);
     const rang=doc.createElement('div');
     rang.className='nas-outils';
     rang.innerHTML='<button type="button" class="p-flag" aria-label="Signaler un problème">⚑</button>';
@@ -913,6 +920,7 @@ function monterVoyageAutonome(doc,disque){
     f.retirerOutils=()=>{
       retirerVoyage(); /* VOYAGE AUTONOMES */
       window.removeEventListener('resize',marges);
+      observerBas.disconnect();bas.remove();
       if(contexte)sigFermer();
       placeToast.replaceWith(toast);
       loupe.detruire();

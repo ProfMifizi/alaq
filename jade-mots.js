@@ -85,7 +85,7 @@ function programme(p,pool,format){
   const file=[];
   if(mots.length>1&&format==='mix')file.push(associer(mots,impair));
   const chrono=chronoRevision(mots,lexique);
-  chrono.secondes=20;file.push(chrono);
+  file.push(chrono);
   if(format==='mix'){
     for(const m of mots)if(revPalier(m)===3)file.push(qcm(m,lexique));
     const solide=mots.find(m=>revPalier(m)>=REV_ECRIT_DES);
