@@ -97,7 +97,7 @@ function feedback(s='',good=false){
    msg.innerHTML='<span aria-hidden="true">✓</span> <span class="ar" lang="ar">'+dernierEloge[0]+'</span> <span class="elfr">('+dernierEloge[1]+')</span>'
  }else msg.innerHTML=s?'<span aria-hidden="true">✕</span> '+s:''
 }
-const parcours=parcoursDisqueNas({course,render,signal,piste:()=>voice,erreur:()=>reponseSerieNas(false),next})
+const parcours=parcoursDisqueNas({course,render,signal,arreter:stop,erreur:()=>reponseSerieNas(false),next})
 const {start,advance,mistake,action}=parcours
 function passed(){
  if(done)return

@@ -78,6 +78,7 @@
     `
 <div class="wrap" id="home"></div>
 <div class="view" id="view-cours" style="display:none"></div>
+<div class="view" id="view-coran" style="display:none"></div>
 <div class="view" id="view-reviser" style="display:none"></div>
 <div class="view" id="view-prog" style="display:none"></div>
 <div class="view" id="view-params" style="display:none"></div>
@@ -456,8 +457,8 @@
 <nav class="botnav" id="botnav">
   <div class="deskbrand"><img class="dlg" src="icone-alaq-192.png" alt="ALAQ"></div>
   <button class="bn active" id="bn-home" onclick="showTab('home')"><span class="bi"><img class="bni" data-ico="menu-apprendre" src="images-app-alaq/icone-menu-apprendre.png" alt=""></span><span class="bn-lab">Apprendre</span></button>
-  <button class="bn" id="bn-cours" onclick="showTab('cours')"><span class="bi"><img class="bni" data-ico="menu-cours" src="images-app-alaq/icone-menu-cours.png" alt=""></span><span class="bn-lab">Cours</span></button>
-  <button class="bn" id="bn-reviser" onclick="showTab('reviser')"><span class="bi"><img class="bni" data-ico="menu-reviser" src="images-app-alaq/icone-menu-puits-v2.png" alt=""></span><span class="bn-lab">Réviser</span></button>
+  <button class="bn" id="bn-coran" onclick="showTab('coran')"><span class="bi"><img class="bni" data-ico="isl-coran" src="images-app-alaq/icone-isl-coran-v1.png" alt=""></span><span class="bn-lab">Coran</span></button>
+  <button class="bn" id="bn-reviser" onclick="showTab('reviser')"><span class="bi"><img class="bni" data-ico="menu-reviser" src="images-app-alaq/icone-menu-puits-v2.png" alt=""></span><span class="bn-lab">Puits</span></button>
   <button class="bn" id="bn-islam" onclick="showTab('islam')"><span class="bi"><img class="bni" data-ico="isl-pilier" src="images-app-alaq/icone-isl-pilier-v1.png" alt=""></span><span class="bn-lab">Islam</span></button>
   <button class="bn" id="bn-plus" onclick="plusToggle()" aria-haspopup="true" aria-expanded="false"><span class="bi"><img class="bni" data-ico="isl-plus" src="images-app-alaq/icone-isl-plus-v1.png" alt=""></span><span class="bn-lab">Plus</span></button>
 </nav>

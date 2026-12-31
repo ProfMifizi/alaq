@@ -125,6 +125,7 @@ function estSolaire(L){ return SOLAIRES_14.indexOf(letterKey(L))>=0; }
 
 /* ═══ LES TUTORIELS (moteur letterTut, coach marks) ═══ */
 function letterTut(customSteps){
+  if(!customSteps&&document.querySelector('#view-reviser .jp-grille')&&window.jadeGuideLettres)customSteps=window.jadeGuideLettres();
   var steps=(customSteps||[
     {t:function(){return document.querySelector('.lg-cell.locked');},ti:'Les lettres grises',tx:'Elles ne sont pas encore débloquées : elles s’ouvriront au fur et à mesure que tu termineras tes leçons.'},
     {t:function(){return document.querySelectorAll('.lg-cell.avail')[0];},ti:'Les lettres dorées',tx:'Ce sont les lettres que tu as débloquées dans tes leçons.'},
@@ -185,9 +186,9 @@ function homeTut(){ letterTut([
   {t:function(){return document.querySelector('.unit-head [data-lm^="indices-unite"]');},ti:'Les indices',tx:'Chaque leçon réussie dévoile un indice du mystère.'},
   {t:function(){return document.querySelector('.node .bubble')||document.querySelector('.bubble');},ti:'Les leçons',tx:'Chaque disque est une leçon. Continue avec le suivant, bismillah !'},
   {t:_tutCompteurs,ti:'Tes compteurs',tx:'L’épi : tes jours d’affilée.<br>La goutte : tes qatarāt.<br>La lampe : ton niveau.'},
-  {t:function(){return document.getElementById('bn-cours');},ti:'Cours',tx:'Le livre : les vidéos et les résumés.'},
-  {t:function(){return document.getElementById('bn-reviser');},ti:'Réviser',tx:'Le puits : reviens chaque jour revoir tes mots et le Coran.'},
-  {t:function(){return document.getElementById('bn-islam');},ti:'Le Coran',tx:'Le pilier : lis le Coran et repère tes erreurs de récitation.'}
+  {t:function(){return document.getElementById('bn-coran');},ti:'Le Coran',tx:'Lis, écoute et retrouve un verset.'},
+  {t:function(){return document.getElementById('bn-reviser');},ti:'Le puits du savoir',tx:'Retrouve tes cours et révise tes mots, la grammaire et les lettres.'},
+  {t:function(){return document.getElementById('bn-islam');},ti:'Islam',tx:'Retrouve les piliers, la prière et les douas.'}
 ]); }
 /* les compteurs : en haut sur téléphone ; sur ordinateur, ces compteurs sont cachés et vivent dans la colonne de droite */
 function _tutCompteurs(){

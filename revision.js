@@ -340,7 +340,7 @@ function lireToutQoran(){
     var a=playVerse(vi);
     if(!a){ _lireTout=false; majLireTout(); return; }
     var gen=_sndGen;
-    var suite=function(){ if(gen!==_sndGen||!_lireTout)return; setTimeout(function(){ chaine(vi+1); },120); };
+    var suite=function(){ if(gen!==_sndGen||!_lireTout)return; setTimeout(function(){ if(gen===_sndGen&&_lireTout)chaine(vi+1); },120); };
     a.addEventListener('ended',suite,{once:true});
   })(0);
 }
@@ -641,8 +641,9 @@ function gramFile(unites){
 }
 function startGrammarReview(){ lancerGrammaire(null); }
 function startGrammarTargeted(u){ lancerGrammaire([u]); }
-function lancerGrammaire(unites){
+function lancerGrammaire(unites,limite){
   var qs=gramFile(unites);
+  if(limite>0)qs=qs.slice(0,limite);
   if(!qs.length){ toast('La grammaire se charge — réessaie dans un instant'); return; }
   gramVuNoter(qs);         /* noté au départ : une séance quittée tôt ne ressert pas ses écrans */
   GRAMSES={};
@@ -1520,6 +1521,8 @@ function stUndo(){
   renderSt();
 }
 function finishReview(){
+  if(window.jadeMots?.avantFin()===false)return;
+  window.jadeBilanExercices?.();
   if(REVFREE)REVSES=null;
   if(GRAMSES||(REVSES&&Object.keys(REVSES).length)){ try{ localStorage.setItem(REVFAITE_CLE,today()); }catch(e){} }
   /* La grammaire tient ses comptes à part : écrans joués lus dans la file, fautes dans GRAMSES. */
@@ -1592,4 +1595,5 @@ function finishReview(){
   try{ reveilAudio(); }catch(e){}
   try{ playSfx('fin-lecon'); }catch(e){}   // le maqsūm — même clôture que la leçon
   try{ mascotteDanse(); }catch(e){}        // le fanous danse dessus (partition FRAPPES_FIN)
+  window.jadeMots?.apresFin();
 }

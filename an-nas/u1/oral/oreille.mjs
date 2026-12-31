@@ -4,7 +4,8 @@ const arabe='ءبتثجحخدذرزسشصضطظعغفقكلمنهويَُِاۦ�
 const latin='HbtvjCxderzsSXDTP3gfqklmnhwyaiuAIU';
 const alphabet=new Map([...arabe].map((c,i)=>[c,latin[i]]));
 alphabet.set('ں','N');
-const exclus={};
+// La terminaison de خَنَّاس n'est pas le mot النَّاس.
+const exclus={'114-1/3':['xa'],'114-5/4':['xa']};
 const profils=new Map(Object.entries({"114-1": ["qul", "Ha3uU+eu", "birabbi", "n{2,}aA+s[i]"], "114-4": ["mi(?:N+|n)", "Sar{2,}i", "(?:Ha)?lwaswaA+si", "(?:Ha)?lxan{2,}aA+s[i]"], "113-1": ["qul", "Ha3uU+eu", "birabbi", "(?:Ha)?lfalaq[i]"], "110-1": ["HieaA+", "jaA+Ha", "naXru", "(?:Ha)?llaA+hi", "walfatC[u]"], "waswas": ["^HalwaswaA+s[u]"], "yuwaswisu": ["^yuwaswis[u]"], "khalaqa": ["^xalaq[a]"], "khayrun": ["^xayr(?:un|$)"], "shahrun": ["^Sahr(?:un|$)"], "alfalaqu": ["^Halfalaq[u]"], "alfathu": ["^HalfatC[u]"], "jaa": ["^jaA+H[a]"], "114-5": ["(?:Ha)?llaeiI+", "yuwaswisu", "fiI+", "XuduU+ri", "(?:Ha)?n{2,}aA+s[i]"], "114-6": ["mina", "(?:Ha)?ljin{2,}ati", "wan{2,}aA+s[i]"]}).map(([nom,liste])=>{
   return [nom,liste.map((r,i)=>{
     const liaison=r.endsWith(']');
@@ -117,14 +118,26 @@ function caler(x){
   }
   return n>=1700 ? z.subarray(debut,fin+80) : z.subarray(0,0);
 }
-function verifier(s,texte,unite,longue,fin,ms,voix){
-  if(!s.length||s[s.length-1][1]>ms-(fin?45:95))return false;
-  for(let i=0;i<s.length;i++){
+function verifier(s,texte,unite,longue,fin,ms,voix,x){
+  // Pour une voyelle longue en liaison, la consonne suivante ne donne
+  // qu'une borne de temps. Sa confiance concerne le mot suivant.
+  if(!texte.length||s[texte.length-1][1]>ms-(fin?45:95))return false;
+  for(let i=0;i<texte.length;i++){
     const c=texte[i];
     if('AIU'.includes(c))continue;
     if(s[i][2]<('aiu'.includes(c)?.74:.4))return false;
     if(i+1<s.length&&s[i+1][1]-s[i][1]>530&&!'AIU'.includes(texte[i+1])){
-      if(c!==texte[i+1]&&!'yw'.includes(c))return false;
+      // Le décodeur place parfois les deux nūn au début de la ghunna.
+      // Vérifier la continuité jusqu'à la voyelle, puis le madd séparément.
+      const tenue='nml'.includes(c)&&texte[i-1]===c&&'aiu'.includes(texte[i+1]);
+      // Une trame de marge à débit lent pour une brève sans marqueur
+      // de prolongation. La même vérification de continuité s'applique.
+      const t=s[i][1],f=s[i+1][1];
+      if(c==='a'&&texte[i-1]==='l'&&texte[i+1]==='e'&&unite>=230&&f-t<=550&&voix(t,f)>=.95*(f-t))continue;
+      // Un sīn suivi du wāw très tardif doit contenir à la fois
+      // un sifflement soutenu et une transition vers la partie voisée.
+      if(c==='s'&&texte[i+1]==='w'&&f-t<=580&&frication(x,t)&&frication(x,t+120)&&frication(x,t+240)&&voix(f-250,f)>=200)continue;
+      if(!tenue&&c!==texte[i+1]&&!'yw'.includes(c))return false;
       if(voix(s[i][1],s[i+1][1])<.75*(s[i+1][1]-s[i][1]))return false;
     }
   }
@@ -137,6 +150,26 @@ function verifier(s,texte,unite,longue,fin,ms,voix){
   }
   return true;
 }
+// Un س tenu peut être moins fort que le seuil de parole. Chercher au
+// moins 60 ms consécutives riches en hautes fréquences (différence entre
+// échantillons), sans confondre un silence ou un pic isolé avec la liaison.
+function frication(x,t,discrete=false){
+  // Un sīn final doux doit être plus long et plus nettement sifflé.
+  const seuil=320*(discrete?.0004:.0007)**2;
+  const limite=(t+(discrete?140:80))*16;
+  let suite=0;
+  for(let a=Math.max(1,(t-20)*16);a+320<=x.length&&a<limite;a+=320){
+    let e=0,d=0;
+    for(let i=a;i<a+320;i++){
+      e+=x[i]**2;
+      d+=(x[i]-x[i-1])**2;
+    }
+    if(e>seuil&&d>(discrete?2.65:2.2)*e){
+      if(++suite===(discrete?5:3))return true;
+    }else suite=0;
+  }
+  return false;
+}
 async function passage(x,profil,fin,decoder){
   const motifs=profils.get(profil),n=motifs.length;
   const suites=[],candidats=[],trouves=new Set(),durees=new Map();
@@ -145,8 +178,16 @@ async function passage(x,profil,fin,decoder){
     if(!durees.has(cle))durees.set(cle,dureeVoisee(x,a,b));
     return durees.get(cle);
   }
-  async function lire(y,av,ap,offset=0,seul=-1,vitesse=1,accepter=null){
-    const s=(await decoder(y,av,ap)).map(([c,t,p])=>[c,arrondir(t*vitesse)+offset,p]);
+  async function lire(y,av,ap,{offset=0,seul=-1,vitesse=1,accepter,coupe}={}){
+    const s=(await decoder(y,av,ap)).map(([c,t,p])=>{
+      // Revenir aux temps du micro avant toute vérification de durée.
+      let position=arrondir(t*vitesse);
+      if(coupe&&t>coupe.debut){
+        const fraction=coupe.tenue?Math.min(1,(t-coupe.debut)/coupe.tenue):1;
+        position+=arrondir(coupe.duree*fraction);
+      }
+      return [c,position+offset,p];
+    });
     if(fin&&s.at(-2)?.[0]==='ق'&&s.at(-1)?.[0]==='ڇ')s.pop();
     // Une nasale finale soutenue peut être décodée sur deux trames séparées.
     // Ne jamais supprimer une voyelle ni réunir deux syllabes.
@@ -169,10 +210,10 @@ async function passage(x,profil,fin,decoder){
           if(energie<320*.0007**2)continue;
         }
         if(/[IU]$/.test(m[0])&&m.index+m[0].length<s.length)segment.push(s[m.index+m[0].length]);
-        if(verifier(segment,m[0],unite,profil==='1-7'&&i===8,fin,x.length/16,voix)){
+        if(verifier(segment,m[0],unite,profil==='1-7'&&i===8,fin,x.length/16,voix,x)){
           const t=segment[0][1],u=segment.at(-1)[1];
-          if(accepter&&!accepter(t,u))continue;
-          candidats.push([i,t,u]);trouves.add(i);
+          if(accepter&&!accepter(t,segment[m[0].length-1][1]))continue;
+          candidats.push([i,t,u,m[0].endsWith('s')]);trouves.add(i);
         }
       }
     }
@@ -187,19 +228,106 @@ async function passage(x,profil,fin,decoder){
     }
     return y;
   }
+  // Une prononciation liée peut changer la segmentation du modèle. Les
+  // indices ci-dessous ne donnent aucun mot. Il faut redécoder le mot
+  // entier, puis vérifier les voyelles et leur durée sur la prise initiale.
+  if(profil==='114-5'&&trouves.size<n){
+    const lectures=suites.slice(0,2);
+    for(const {s,chaine} of lectures){
+      if(trouves.has(0))break;
+      const attaque=/([lnm]{2,})aA*eiI+/.exec(chaine);
+      if(!attaque)continue;
+      const t=s[attaque.index][1],u=s[attaque.index+attaque[1].length][1];
+      const finMot=s[attaque.index+attaque[0].length-1][1];
+      // Pour الَّذِي, le modèle confond parfois un lām très tenu avec une
+      // nasale. Raccourcir la partie stable dans une copie, en conservant
+      // l'attaque et la transition vers la voyelle. Il faut toujours deux ل.
+      if(t>=0&&u-t>=560&&voix(t,u)>=.75*(u-t)&&(fin||x.length/16>=finMot+1000)){
+        const extrait=x.subarray(0,(finMot+1900)*16);
+        for(const [a,b,tenue] of [[t+40,u-200],[t,u-240,240],[t,u-230,230],[t+20,u-230]]){
+          const y=new Float32Array(extrait.length-(b-a)*16);
+          y.set(extrait.subarray(0,a*16));
+          y.set(extrait.subarray(b*16),a*16);
+          // Fondu de 10 ms pour ne pas fabriquer d'attaque à la jointure.
+          for(let j=0;j<160;j++)y[a*16+j]=y[a*16+j]*j/160+extrait[a*16+j]*(1-j/160);
+          if(tenue){
+            // Renforcer les transitions de l'attaque sur la copie seule.
+            // Estomper le filtre sur 80 ms, avant la voyelle longue.
+            const finFiltre=(a+tenue+40)*16;
+            for(let k=Math.min(y.length-1,finFiltre);k>0;k--){
+              const poids=.82*Math.min(1,(finFiltre-k)/1280);
+              y[k]=(y[k]-poids*y[k-1])/(1-.7*poids);
+            }
+          }
+          await lire(y,.16,.20,{seul:0,coupe:{debut:a,duree:b-a,tenue},
+            accepter:(_,f)=>Math.abs(f-finMot)<550});
+          if(trouves.has(0)||!fin)break;
+        }
+        break;
+      }
+    }
+    // Changer le contexte autour de يُوَسْوِسُ et de صُدُورِ seulement si
+    // le modèle hésite. En particulier, un س ne remplace jamais le ص.
+    for(const [i,indice,fenetres] of [
+      [1,/yuwaswiI+su/,[[520,600,1],[3000,520,1],[430,660,1.18],[560,700,1.17]]],
+      [3,/suduU+ri/,[[400,330,.98],[380,340,.88],[400,330,.80]]]
+    ]){
+      if(trouves.has(i))continue;
+      const lecture=lectures.find(q=>indice.test(q.chaine));
+      if(!lecture)continue;
+      const {s,chaine}=lecture;
+      const m=indice.exec(chaine);
+      const t=s[m.index][1],u=s[m.index+m[0].length-1][1];
+      for(const [avant,apres,r] of fenetres){
+        const a=Math.max(0,t-avant);
+        if(!fin&&x.length/16<u+apres)break;
+        const y=x.subarray(a*16,(u+apres)*16);
+        await lire(r===1?y:recalerVitesse(y,r),.16,.20,{offset:a,seul:i,vitesse:r,
+          accepter:(d,f)=>Math.abs(t-d)<120&&Math.abs(u-f)<120});
+        if(trouves.has(i)||!fin)break;
+      }
+    }
+  }
+  if(fin&&profil==='110-1'&&!trouves.has(4)){
+    // À la pause sur وَالْفَتْح, la fin soufflée peut être nettement
+    // plus faible que la voyelle. Repartir du tāʾ réellement entendu.
+    const brut=suites.find(q=>q.chaine.endsWith('walfat'));
+    if(brut){
+      const [,t,p]=brut.s.at(-1),finSon=Math.min(t+480,x.length/16);
+      const souffle=energie(x,t+120,finSon);
+      if(p>=.7&&finSon-t>=320&&souffle>.0007**2&&souffle<.1*energie(x,t-400,t)){
+        // Tester un décalage d'une demi-trame puis les deux trames voisines.
+        // Le repère du tāʾ varie selon la position du micro dans la trame.
+        for(const [ancre,contexte] of [[t,2910],[t,2920],[t-20,2910],[t+20,2910]]){
+          const offset=Math.max(0,ancre-contexte),y=x.slice(offset*16,(ancre+1000)*16);
+          // Préaccentuation progressive, seulement sur une copie de la fin.
+          // Le décodeur doit encore entendre le mot complet avec son ḥāʾ.
+          for(let i=y.length-1;i>0;i--){
+            const dt=i/16+offset-ancre;
+            if(dt<=0)break;
+            const poids=Math.max(0,Math.min(1,dt/105,(750-dt)/200));
+            y[i]+=poids*(12*(y[i]-.68*y[i-1])-y[i]);
+          }
+          await lire(y,.16,.20,{offset,seul:4,accepter:(_,f)=>
+            f>=t+80&&f<=t+480&&energie(x,f-40,f+60)>.0007**2});
+          if(trouves.has(4))break;
+        }
+      }
+    }
+  }
   if(fin&&trouves.size<n){
     await lire(x,.285,.55);
-    if(trouves.size<n)await lire(recalerVitesse(x,.86),.16,.20,0,-1,.86);
+    if(trouves.size<n)await lire(recalerVitesse(x,.86),.16,.20,{vitesse:.86});
     if(n===1&&trouves.size<n){
       for(const r of [.845,1.2,.82,1.25]){
-        await lire(recalerVitesse(x,r),.10,.20,0,-1,r);
+        await lire(recalerVitesse(x,r),.10,.20,{vitesse:r});
         if(trouves.size===n)break;
       }
     }
     if(profil==='110-1'&&!trouves.has(4)&&x.length>64000){
       const offset=Math.max(0,x.length-64000);
       for(const r of [1,.94,1.08]){
-        await lire(recalerVitesse(x.subarray(offset),r),.16,.2,Math.round(offset/16),4,r);
+        await lire(recalerVitesse(x.subarray(offset),r),.16,.2,{offset:Math.round(offset/16),seul:4,vitesse:r});
         if(trouves.has(4))break;
       }
     }
@@ -253,17 +381,26 @@ async function analyse(x,profil,fin,decoder,cache){
   const parties=[];
   let partie=null;
   for(let i=0;i<e.length;i++)if(e[i]>Math.max(seuil,fond)){
-    if(!partie||i-partie.fin>(fond>seuil?20:15)){partie={debut:i,n:0};parties.push(partie);}
+    // Garder les deux côtés d'une consonne soufflée dans le même extrait.
+    // Au-delà d'une brève liaison, reprendre sur un nouveau groupe.
+    const ecart=partie?i-partie.fin:Infinity;
+    const pause=ecart>(fond>seuil?20:15);
+    if(pause&&(ecart>21||!frication(x,(partie.fin+i)*10))){
+      partie={debut:i,n:0};parties.push(partie);
+    }
     partie.fin=i;partie.n++;
   }
   const lus=new Set(),cles=new Set(),dernier=profils.get(profil).length-1;
-  function ajouter(liste,origine,limite){
+  function ajouter(liste,origine,finGroupe){
     // passage() renvoie les observations dans l’ordre des instants de début.
     // Chaque groupe repris garde son propre repère, sans doubler une case.
     let ancre=null;
-    for(const [index,debut,f] of liste){
+    for(const [index,debut,f,sifflement] of liste){
       let i=index;
-      if(i===dernier&&limite!==null&&origine+f>limite)continue;
+      if(i===dernier&&(sifflement||fond>seuil)&&origine+f>finGroupe){
+        const t=origine+f;
+        if(!sifflement||t>finGroupe+100||!(frication(x,t)||frication(x,t,true)))continue;
+      }
       if(profil==='1-7'&&[0,1,2,4,5].includes(i))ancre=i<3?3:6;
       if(profil==='1-7'&&i===3){
         const t=origine+debut;
@@ -273,12 +410,18 @@ async function analyse(x,profil,fin,decoder,cache){
         repetitions.push(t);
       }
       lus.add(i);
+      // Fin acoustique du dernier mot accepté, en millisecondes dans cet extrait.
+      resultat.finMot=Math.max(resultat.finMot||0,origine+f);
     }
   }
+  // Sur وَالْفَتْح, attendre la fin soufflée avant de relire la pause.
+  // Chaque trame fait 20 ms, la première contient la dernière voix forte.
+  const marge=profil==='110-1'?51:9;
   for(const p of parties){
     if(p.n<6)continue;
-    const stop=fin||x.length-(p.fin+1)*320>=2560;
-    const a=Math.max(0,(p.debut-6)*320),b=Math.min(x.length,(p.fin+9)*320);
+    const stop=fin||x.length>=(p.fin+marge)*320;
+    const a=Math.max(0,(p.debut-6)*320);
+    const b=Math.min(x.length,(p.fin+marge)*320);
     const y=x.subarray(a,b);
     if(y.length<2880)continue;
     const cle=profil+'/'+a+'/'+b;
@@ -290,12 +433,14 @@ async function analyse(x,profil,fin,decoder,cache){
       if(cache&&stop)cache.set(cle,{x:y.slice(),indices});
     }
     if(stop)cles.add(cle);
-    ajouter(indices,Math.floor(a/16),fond>seuil?(p.fin+1)*20+10:null);
+    // Même dans le silence, le décodeur peut prédire un sīn dans la
+    // marge ajoutée. Un sīn faible n'est accepté que sur une frication.
+    ajouter(indices,Math.floor(a/16),(p.fin+1)*20+10);
   }
   // La découpe selon le bruit peut séparer une liaison douce. Relire le
   // contexte initial, sans compléter la fin dans le silence ou doubler un mot.
   const borne=parties.at(-1)?.fin;
-  if(fond>seuil&&borne!==undefined&&!lus.has(dernier)&&(fin||x.length-(borne+1)*320>=2560)){
+  if(fond>seuil&&borne!==undefined&&!lus.has(dernier)&&(fin||x.length>=(borne+marge)*320)){
     let debut=-1,finBrute=-1,continu=true,difference=false;
     for(let i=0;i<e.length;i++)if(e[i]>seuil){
       if(debut<0)debut=i;
@@ -313,7 +458,13 @@ async function analyse(x,profil,fin,decoder,cache){
   return resultat;
 }
 
+let complements;
 export async function ecouter(x,profil,fin,decoder,cache){
+  // Conserver les profils des leçons. Charger les autres à la première
+  // récitation ciblée, sans coût pour les exercices de mots isolés.
+  if(!profils.has(profil)&&/^(?:6[7-9]|[7-9][0-9]|10[0-9]|11[0-4])-[0-9]+$/.test(profil)){
+    await (complements??=import('./versets.mjs').then(m=>m.ajouter(profils)).catch(e=>{complements=null;throw e;}));
+  }
   const res=await analyse(x,profil,fin,decoder,cache);
   if(profil==='110-1'&&fin&&x.length>16000&&!res.indices.includes(4)&&x.some(a=>Math.abs(a)>.015)){
     const y=new Float32Array(x.length);let v=0;

@@ -320,6 +320,7 @@ async function cloudPull(){ // arbitre entre l'état local et le nuage du compte
     const _refonteConnue=+S._refonte||0;   // ce que CET appareil a déjà vu, avant tout arbitrage
     _refonteVue=_refonteServeur;           // pour la livraison (§7) : la fraîcheur exigée d'un colis
     _syncPret=true;  // le nuage est LU : cet appareil a le droit de parler (voir cloudSaveNow)
+    window.AlaqPartageOral?.reprendre();
     /* ⚠️ Un horodatage ne vaut que si l'état local appartient déjà à ce compte (_uid) : comparer
        des dates n'a de sens qu'au sein d'un même compte. Sinon le nuage fait foi (propriété
        inconnue : voir la fenêtre de migration), et la branche else n'écrit dans le nuage que

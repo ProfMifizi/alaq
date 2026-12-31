@@ -67,10 +67,10 @@ function pass(son=true){
  locked=true;next.disabled=false;msg.className='ok';msg.textContent='Bravo !'
  if(son){reward.currentTime=0;reward.play().catch(()=>{})}
 }
-const listen='<div><button class="listen" aria-label="Écouter">'+globalThis.AlaqEcoute.dessin()+'</button><div class="credit">al-Ḥuṣarī</div></div>'
+const listen='<div><button class="listen" aria-label="Écouter">'+globalThis.AlaqEcoute.dessin()+'</button></div>'
 let ligneOrdre;
 function init(a,b=0){annulerSuiteNas();ligneOrdre?.nettoyage();ligneOrdre=null;next.onclick=advance;
- epoch++;work.inert=false;stop();releaseOral();reward.pause();$('#lens')?.remove();n=a;t=b;locked=true;done.clear()
+ epoch++;work.inert=false;stop();releaseOral();reward.pause();n=a;t=b;locked=true;done.clear()
  msg.className='';msg.textContent='';next.disabled=true;next.textContent='CONTINUER';work.scrollTop=0
  $('#step').dataset.rang=n+'.'+(t+1)
  $('#step').textContent=review?'Rattrapage · '+queue.length+' à revoir':''
@@ -88,10 +88,8 @@ function lettresDuMot(mot){
    i.plage=plage
    i.dataset.lettre=groupe[0][0]
    i.dataset.mot=texte.data
-   if(!mot.closest('#lens')){
-    i.setAttribute('role','button');i.tabIndex=0
-    i.setAttribute('aria-label',groupe[0][0])
-   }
+   i.setAttribute('role','button');i.tabIndex=0
+   i.setAttribute('aria-label',groupe[0][0])
    mot.append(i)
  }
 }
@@ -164,48 +162,27 @@ function activerLettres(box,pick){
   const observer=new ResizeObserver(()=>{if(!box.isConnected)observer.disconnect();else cadrer()})
   observer.observe(box);box.querySelectorAll('.word').forEach(m=>observer.observe(m))
  }
- let lens,chosen,pointer
- function locate(e){
-   const x=e.clientX,y=e.clientY,el=document.elementFromPoint(x,y)?.closest('.word')
-   const avant=chosen
-   chosen=null
-   if(el){
-     let distance=Infinity
-     for(const i of el.children){
-       const r=i.plage.getBoundingClientRect()
-       const d=Math.max(0,r.left-x,x-r.right)
-       if(d<distance){chosen=i;distance=d}
-     }
-   }
-   if(!chosen){lens.hidden=true;return}
-   lens.hidden=false
-   if(chosen!==avant){
-     const mot=document.createElement('span')
-     mot.className='word'
-     mot.textContent=el.firstChild.data
-     lens.replaceChildren(mot)
-     lettresDuMot(mot)
-     const cible=mot.children[[...el.children].indexOf(chosen)]
-     cadrerEncre(cible)
-     cible.className='gold'
-     if(lens.scrollWidth>innerWidth)lens.style.fontSize=Math.floor(56*(innerWidth-34)/mot.offsetWidth)+'px'
-   }
-   lens.style.top=Math.max(0,y-140)+'px'
-   lens.style.left=Math.max(0,Math.min(innerWidth-lens.offsetWidth,x-lens.offsetWidth/2))+'px'
- }
- function fermerLoupe(){lens?.remove();lens=null;chosen=null;pointer=null}
+ // Garder le texte à sa place. La position au relâchement permet
+ // d’ajuster la lettre sous le doigt sans recopier le mot dans une bulle.
+ let pointer=null
  box.onpointerdown=e=>{
-   if(locked&&next.disabled||!e.target.closest('.word')||lens)return
+   if(locked&&next.disabled||!e.target.closest('.word')||pointer!==null)return
    e.preventDefault();pointer=e.pointerId;box.setPointerCapture(pointer)
-   lens=document.createElement('div');lens.id='lens';lens.lang='ar';lens.setAttribute('aria-hidden','true')
-   document.body.append(lens);locate(e)
  }
- box.onpointermove=e=>{if(lens&&pointer===e.pointerId)locate(e)}
  box.onpointerup=e=>{
-   if(!lens||pointer!==e.pointerId)return
-   locate(e);const cible=chosen;fermerLoupe();choisir(cible)
+   if(pointer!==e.pointerId)return
+   pointer=null
+   const x=e.clientX,mot=document.elementFromPoint(x,e.clientY)?.closest('.word')
+   if(!mot||!box.contains(mot))return
+   let cible=null,distance=Infinity
+   for(const i of mot.children){
+     const r=i.plage.getBoundingClientRect()
+     const d=Math.max(0,r.left-x,x-r.right)
+     if(d<distance){cible=i;distance=d}
+   }
+   choisir(cible)
  }
- box.onpointercancel=box.onlostpointercapture=e=>{if(pointer===e.pointerId)fermerLoupe()}
+ box.onpointercancel=box.onlostpointercapture=e=>{if(pointer===e.pointerId)pointer=null}
 }
 function melanger(tableau){
  for(let j=tableau.length-1;j;j--){
@@ -222,7 +199,6 @@ function reperer(){
    variante:'mots',modele:{type:'audio',cadre:{},libelle:'Écouter'},classe:'grid',id:'grid',lang:'ar',
    options:banque,carte:([verset,j])=>({texte:V[verset-1][j],classe:'tile'})
  })
- modele.insertAdjacentHTML('afterend','<div class="credit">al-Ḥuṣarī</div>')
  const bons=boutons.filter((b,i)=>banque[i][0]===v)
  const q=AlaqChoix.monter({quitter:stop,motsEcoutes:true,boutons,bons,next,actif:()=>epoch===ecran,
   modifier:selection=>{msg.textContent=selection.length?selection.length+' / 3':''},
@@ -282,13 +258,11 @@ function oral(){
  const v=n-1,words=V[v-1]
  work.innerHTML='<h1>Écoute le verset '+v+'</h1>'
  releaseOral=oralLocal({box:work,words,split:v===5?2:0,stopModel:stop,model:(b,cb)=>play(url(v),cb),finish:ok=>next.disabled=!ok,skip:()=>init(8)})
- work.insertAdjacentHTML('beforeend','<small>Al-Ḥuṣarī · Quran Foundation</small>')
 }
 addEventListener('pagehide',()=>{stop();releaseOral()})
 
 function hunt(){
  work.innerHTML='<h1>Écoute le nom de la lettre, puis touche cette lettre.</h1>'+listen+'<div id="book" lang="ar">'+V.map((_,i)=>'<div class="line">'+verset(i+1)+'</div>').join('')+'</div>'
- $('.credit').remove()
  function say(){
   locked=true;msg.textContent=''
   play(names[order[t]],ok=>{if(!next.disabled)return;locked=!ok;if(!ok)msg.textContent='Touche le haut-parleur pour réessayer.'})
@@ -308,7 +282,7 @@ function hunt(){
  })
  $('.listen').onclick=say;say()
 }
-function advance(){apresSonNas(()=>voice,avancerNas)}
+function advance(){continuerNas(stop,avancerNas)}
 function avancerNas(){
  if(n===6||n===7){stop();releaseOral();work.inert=true;next.disabled=true;reward.currentTime=0;reward.play().catch(()=>{});later(()=>init(n+1),540);return}
  if(review)queue.shift()

@@ -100,7 +100,7 @@ function feedback(t='',good=false){msg.innerHTML=fmt(t);msg.classList.toggle('go
 function fault(){reponseSerieNas(false);{ratesNas.add(n);lost.add(n);miss.add(n);$('#drops').textContent=7-lost.size}}
 function action(t,f,on=true){next.textContent=t;next.disabled=!on;next.onclick=f}
 function pass(ok=true){done=true;clear();action(ok?'CONTINUER':"J’AI COMPRIS",advance);$('#fill').style.width=n/13*100+'%'}
-function advance(){apresSonNas(()=>voice,avancerNas)}
+function advance(){continuerNas(stop,avancerNas)}
 function avancerNas(){
  visited.add(n)
  if(!review&&n<13)return show(n+1)

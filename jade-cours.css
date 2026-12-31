@@ -1,0 +1,45 @@
+/* Les fiches gardent les boutons du lecteur audio et les vrais exemples de chaque disque. */
+.jc-head,.jc-nav,.jc-ex,.jc-ligne,.jc-lien,.jc-option,.jc-film h2,.jc-outils,.jc-formes{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.jc-head{margin:5px 0 16px}
+.jc-head h1{font-size:clamp(17px,5.1cqw,22px);font-weight:900;letter-spacing:-.4px;margin:0 auto 0 0}
+.jc-head>button:first-child{margin-left:-7px}
+.jc-icon,.jc-select,.jc-unit,.jc-lien,.jc-outils button{border:0;background:none;color:var(--jp-or);font-size:14px;min-height:44px}
+.jc-select{color:var(--jp-jade);background:var(--jp-fond);border-radius:14px;border:1px solid #55c5ae;padding:6px 11px}
+.jc-icon{display:inline-grid;place-items:center;width:44px;padding:4px;flex:none}
+.jc-icon .art{width:33px;height:33px}
+.jc-nav{background:radial-gradient(ellipse at 74% 14%,#0d7162,transparent 58%),linear-gradient(112deg,#093e41,#04524f);border:1.5px solid #389784;border-radius:20px;box-shadow:0 4px #143e39;padding:10px 6px;margin-bottom:21px}
+.jc-unit{display:grid;place-items:center;gap:2px;color:#fff4e1;font-size:19px;padding:4px}
+.jc-unit small,.jc-nav .jp-ic{color:#aff6e1}
+.jc-unit small{font-size:14px}.jc-nav .jc-icon:last-child .jp-ic{transform:rotate(180deg)}
+.jc-nav .jc-icon:disabled,.jc-option:disabled{opacity:.34}
+.jc-lien{width:100%;margin-bottom:10px;padding:5px}
+.jc-lien:first-child{justify-content:center;gap:9px}
+.jc-option,.jc-film,.jc-ligne,.jc-vide,#view-cours .jc-fiche .sgn-card{width:100%;border-radius:17px;border:1.4px solid var(--jp-bord);background:var(--jp-carte);padding:14px;margin:0 0 13px;color:var(--jp-txt);box-shadow:0 3px var(--jp-ombre)}
+.jc-option{margin:11px 0 0;min-height:54px}.jc-option[aria-pressed=true]{color:var(--jp-jade);background:var(--jp-fond);border-color:#52c9b3}
+.jc-ligne small,.jc-film small,.jc-option small{display:block;color:var(--jp-muet);font-size:14px;font-weight:700}
+.jc-ligne bdi,.jc-film bdi,.jc-option bdi,.jc-unit bdi,.jc-formes bdi,.jc-ex bdi,.jc-verset,.jc-fiche .sgn-head bdi{font:500 24px/1.5 var(--quran)}
+.jc-nav bdi{font-size:21px}
+.jc-ligne>span{margin-right:auto}.jc-ligne{padding:9px}
+.jc-ligne bdi{font-size:26px}
+.jc-film h2{font-size:18px;margin:0 0 10px}.jc-film h3{margin:13px 0 8px;font-size:15px;color:var(--jp-jade)}
+.jc-cherche{border:1px solid var(--jp-bord);border-radius:15px;min-height:47px;font:700 16px var(--ui);color:var(--jp-txt);background:var(--jp-carte);width:100%;padding:0 14px;margin-bottom:15px}
+.jc-cherche::placeholder{color:var(--jp-muet)}
+.jc-ex,.jc-outils,.jc-formes{justify-content:center;gap:17px}
+.jc-formes{background:var(--bg);border-radius:14px;padding:7px}
+.jc-formes bdi,.jc-ex bdi,.jc-verset{font-size:30px}
+#view-cours .jc-fiche .sgn-card{--teinte:var(--jp-jade);border-top:3px solid var(--teinte);overflow-wrap:anywhere;line-height:1.5}
+#view-cours .jc-fiche .sgn-card:nth-child(4n+2){--teinte:var(--jp-bleu)}
+#view-cours .jc-fiche .sgn-card:nth-child(4n+3){--teinte:var(--jp-or)}
+#view-cours .jc-fiche .sgn-card:nth-child(4n){--teinte:#d8b8ff}
+.clair #view-cours .jc-fiche .sgn-card:nth-child(4n){--teinte:#7053a3}
+#view-cours .jc-fiche .sgn-head{color:var(--teinte);font-size:18px;line-height:1.45;font-weight:900;margin-bottom:7px}
+#view-cours .jc-fiche .sgn-desc,.jc-fiche p{font-size:15px;line-height:1.52;color:var(--jp-muet);margin:9px 0 0}
+.jc-fiche .exOnze{display:grid;gap:7px}
+.jc-fiche .exOnzeMot{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;background:var(--bg);color:var(--jp-txt);padding:9px;border-radius:12px;border:1px solid var(--jp-bord)}
+.jc-fiche .spk,.jc-outils .spk{color:var(--jp-or);width:23px}
+.jc-fiche .exOnzeMot small{grid-column:2;font-weight:700;font-size:13px;color:var(--jp-muet)}
+.jc-fiche .exOnzeMot .ar{font:500 25px/1.6 var(--quran)}
+.jc-fiche :is(.attache,.prefixe){color:var(--jp-jade)}
+.jc-fiche .nomBleu{color:var(--jp-bleu)}
+.jc-fiche :is(.qualPrune,.indigo){color:#d8b8ff}.clair .jc-fiche :is(.qualPrune,.indigo){color:#7053a3}
+@container(max-width:335px){.jc-head{gap:3px}.jc-select{font-size:13px;padding:6px}.jc-head h1{font-size:16px}.jc-ligne{padding-inline:3px}}

@@ -71,7 +71,7 @@ function playLetter(l,kind,b,cb){
  globalThis.AlaqEcoute.lier(voice,b);voice.play().then(()=>{if(token===serial)b?.classList.add('playing')}).catch(recover)
 }
 function feedback(s='',good=false){msg.classList.toggle('good',good);msg.innerHTML=s}
-const parcours=parcoursDisqueNas({course,render,signal,piste:()=>voice,erreur:()=>reponseSerieNas(false),next})
+const parcours=parcoursDisqueNas({course,render,signal,arreter:stop,erreur:()=>reponseSerieNas(false),next})
 const {start,advance,mistake,action}=parcours
 function passed(text='CONTINUER'){
  done=true;clearHints();action(text,advance);progress(1)

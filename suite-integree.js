@@ -1,5 +1,4 @@
-// Les transitions attendent aussi les sons dont le chargement est en cours.
-// Une réinitialisation annule la transition, une piste en erreur ne bloque pas la leçon.
+// Seuls les enchaînements automatiques attendent la fin de la voix.
 // Une note par manche évaluée, figée au premier passage.
 /* VOYAGE SERIES NAS 1 */
 function reponseSerieNas(ok,intermediaire=false){window.__serieNas?.reponse(ok,intermediaire)}
@@ -13,7 +12,14 @@ function correctionNas(suite){
  else suite()
 }
 let attenteNas=0
-function annulerSuiteNas(){clearTimeout(attenteNas);attenteNas=0}
+function annulerSuiteNas(){if(attenteNas)clearTimeout(attenteNas);attenteNas=0}
+// Un appui sur Continuer interrompt aussi les reprises de la piste.
+// Couper avant le palier de série et avant la consigne du nouvel écran.
+function continuerNas(arreter,suite){
+ annulerSuiteNas()
+ arreter()
+ passerSerieNas(suite)
+}
 function apresSonNas(lire,suite){
  if(attenteNas)return
  const limite=Date.now()+30000
@@ -58,7 +64,7 @@ function publierMotsNas(collecte,lexique){
 
 // Le plan du disque fournit les cartes et leurs identifiants. Le premier
 // passage et les reprises gardent le même suivi, même en cas de double erreur.
-function parcoursDisqueNas({course,render,signal,piste,erreur,next}){
+function parcoursDisqueNas({course,render,signal,arreter,erreur,next}){
  const visites=new Set(),pertes=new Set(),reprises=new Map()
  const gouttes=document.getElementById('drops')
  const partie={start,advance,mistake,action}
@@ -76,7 +82,7 @@ function parcoursDisqueNas({course,render,signal,piste,erreur,next}){
   erreur();ratesNas.add(q.id);pertes.add(q.n);reprises.set(q.id,q)
   gouttes.textContent=Math.max(0,7-pertes.size)
  }
- function advance(){apresSonNas(piste,avancer)}
+ function advance(){continuerNas(arreter,avancer)}
  function avancer(){
   const {queue,base,pos}=partie
   if(!queue[pos])return

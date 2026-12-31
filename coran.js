@@ -5,7 +5,7 @@
    marque-pages et dernière lecture, copier et partager un verset. (journal : coran.js · le lecteur du Coran, 03/11)
    Depuis le 18/11 (préviews _apercu-coran-v12 à v18, validées par Myriam) : la barre du haut (⏮ ⏭ changent de sourate, ▶ ■,
    le récitateur, ×1, le cercle de l'épi), deux écritures (simple / mushaf de Médine et ses couleurs du tajwīd), les erreurs
-   « à revoir » surlignées et modifiables, mémoriser mot à mot, la lecture qui compte pour la série (3 min = le jour et +10 graines,
+   « à revoir » surlignées et modifiables, mémoriser mot à mot, la lecture qui compte pour la série (3 min = +10 graines, 5 min = le jour,
    une fois par jour), l'écran de fin et les 7 épis en fermant, l'enchaînement d'une sourate à la suivante.
    Script CLASSIQUE, chargé sous bulles-tutoriels.js et avant coque.js. Ouvert au doigt (ui/parametres.js › ISLAM_CASES) : il
    ne sert jamais au premier rendu, mais il reste classique comme tous les écrans de la coque (aucun import, aucun export).
@@ -52,10 +52,35 @@ var K_ECRITURE='alaq_coran_ecriture', K_JOUR='alaq_coran_jour', K_TJ='alaq_coran
 var TJ_CL=/^(ham_wasl|laam_shamsiyah|slnt|idgham_wo_ghunnah|idgham_mutajanisayn|idgham_mutaqaribayn|ghunnah|ikhafa|ikhafa_shafawi|idgham_ghunnah|idgham_shafawi|iqlab|madda_normal|madda_permissible|madda_obligatory|madda_necessary|qalaqah)$/;
 var LETTRE=/[ء-يٱ-ۓۺ-ۿ]/, MARQUE=/[ً-ٰٟۖ-ۭ]/, LOURDE=/[خصضغطقظ]/;
 /* LA LECTURE COMPTE POUR LA SÉRIE (Myriam, 17/11) : le TEXTE lu, 2 s par mot, une fois par passage, jamais plus vite que la
-   montre ; 3 minutes valident le jour (« un disque du parcours c'est environ 3 minutes »). Les graines : celles d'un disque
+   montre ; 5 minutes valident le jour, 3 minutes donnent les graines : celles d'un disque
    (GRAINES.lecon), une fois par jour, déclarées « REV-CORAN » — le serveur ne verse que par leçon et par jour, et son solde
    remplace celui du téléphone : un autre montant serait effacé à la synchro suivante. */
-var SEC_MOT=2, SEUIL_JOUR=180, CERCLE=119.4;
+var SEC_MOT=2, SEUIL_GRAINES=180, SEUIL_JOUR=300;
+var K_TAILLE='alaq_coran_taille', TAILLES=[27,30,34,38];
+var JADE=false, pageLecture=0, chargeTJ={}, planChoisi=false, fenetre=null;
+const pictos = {
+  ecriture:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M5 9h4m-4 4h4m6-4h4m-4 4h4"/>',
+  trad:'<path d="M2.5 5.3H15M8.8 2.4v2.9M12.6 5.6C11.3 11 8.3 14.5 3 17.4M5 9.4c1.6 2.9 3.2 4.7 6.1 6.3M12.5 21.3l4.6-11 4.6 11M14 18.1h6.2"/>',
+  valide:'<path stroke-width="3.3" d="m5 12 4.5 4.5L19 7"/>',
+  stylo:'<path d="m3 17 13-13a3 3 0 0 1 4 4L7 21l-5 1zM14 6l4 4M13 21h8"/>',
+  mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 19v3"/>',
+  down:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+  more:'<path d="M5 12h.2M12 12h.2M19 12h.2" stroke-width="4"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  back: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+  eye: '<path d="M2 12Q12-2 22 12Q12 26 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  memo: '<path d="M3 3l18 18M9.5 5.4 12 5c6 0 10 7 10 7l-3 4m-3 2c-1 .6-2.7 1-4 1-6 0-10-7-10-7s1.3-2.5 4-4.5M9 10a3 3 0 0 0 4 5"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  loupe:'<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>',
+  liste:'<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>'
+};
+const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+pictos[key]+'</svg>';
+
+function iconeEcriture(mushaf){ return mushaf?'<i class="lc-disque-tj" aria-hidden="true"></i>':icon('ecriture'); }
+function positionValide(n,k){ return Number.isInteger(n)&&n>=1&&n<=114&&Number.isInteger(k)&&k>=1&&k<=LISTE[n-1][4]; }
+function derniere(){ var d=lire(K_DERNIERE,null); return d&&positionValide(d.s,d.k)?[d.s,d.k]:null; }
+function favoris(){ var m=lire(K_MARQUES,[]); return Array.isArray(m)?m.filter(function(x){return Array.isArray(x)&&positionValide(x[0],x[1]);}):[]; }
+
 var NOTES=['amincir','épaissir','prolonger','ne pas prolonger','chedda','pas de chedda','mauvaise tachkīl','ghunna','qalqala','mal prononcé','oublié'];
 /* la précision, facultative, de deux notes (Myriam, 27/11) : la durée d'une prolongation, la voyelle attendue */
 var PRECISIONS={'prolonger':['2 temps','4 temps','6 temps'],'mauvaise tachkīl':['fatha','damma','kasra','fathatayn','dammatayn','kasratayn','soukoun']};
@@ -77,7 +102,6 @@ var STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="
 var PREC='<svg viewBox="0 0 24 24"><path d="M6 6h2.4v12H6zM19 6v12l-9-6z"/></svg>';
 var SUIV='<svg viewBox="0 0 24 24"><path d="M15.6 6H18v12h-2.4zM5 6v12l9-6z"/></svg>';
 var STYLO='<svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.5 5.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 7l3.5 3.5" stroke="currentColor" stroke-width="2"/></svg>';
-var OEIL='<svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/><path d="M4.5 4.5l15 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 var LIVRE='<svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5V20"/></svg>';
 var LOGO={wa:'<svg viewBox="0 0 24 24"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.6a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.8zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>',
   fb:'<svg viewBox="0 0 24 24"><path d="M13.5 21.5v-7.8h2.6l.4-3h-3V8.8c0-.9.3-1.5 1.5-1.5h1.6V4.6a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6v7.8z"/></svg>',
@@ -115,15 +139,46 @@ var GEN=0;                        // une seule voix : chaque verset lancé inval
 var CPT={dernier:0}, MINUT=null, SES={gain:0};   // le compteur de la lecture du jour ; ce que la séance a gagné
 var FLECHE='<svg class="cor-ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
 
-function coupeVoix(){ if(VOIX_A){ try{ VOIX_A.pause(); }catch(e){} } VOIX_A=null; var f=VOIX_FIN; VOIX_FIN=null; if(f)f(); }
+function coupeMot(){
+  if(!MOT_A)return;
+  try{ MOT_A.pause(); }catch(e){} MOT_A=null;
+}
+function coupeVoix(){ coupeMot(); if(VOIX_A){ try{ VOIX_A.pause(); }catch(e){} } VOIX_A=null; var f=VOIX_FIN; VOIX_FIN=null; if(f)f(); }
 
 /* ── les données ── */
-function charger(n,suite){
-  if(TXT[n])return suite();
-  fetch('coran/'+('00'+n).slice(-3)+'-v1.json').then(function(r){ if(!r.ok)throw 0; return r.json(); }).then(function(d){
-    TXT[n]={nom:LISTE[n-1][1],ar:LISTE[n-1][2],v:d.v}; suite();
-  }).catch(function(){ var c=T&&T.querySelector('.cor-corps'); if(c)c.innerHTML='<div class="cor-vide">Cette sourate demande une connexion la première fois.</div>'; });
+/* Le lecteur et les activités partagent texte, voix et cache local. */
+var textesEnCours={};
+function texte(n){
+  if(!positionValide(n,1))return Promise.reject(new RangeError('Numéro de sourate'));
+  if(TXT[n])return Promise.resolve(TXT[n]);
+  if(!textesEnCours[n])textesEnCours[n]=fetch(urlSourate(n)).then(function(r){
+    if(!r.ok)throw Error('Texte indisponible'); return r.json();
+  }).then(function(d){
+    if(!Array.isArray(d.v)||d.v.length!==LISTE[n-1][4])throw Error('Sourate incomplète');
+    return TXT[n]={nom:LISTE[n-1][1],ar:LISTE[n-1][2],v:d.v};
+  }).finally(function(){ delete textesEnCours[n]; });
+  return textesEnCours[n];
 }
+function charger(n,suite,tour){
+  if(TXT[n])return suite();
+  texte(n).then(suite,function(){
+    if(!T||!T.classList.contains('on')||tour!==pageLecture)return;
+    if(lecture)arret();
+    if(T.querySelector('.cor-lect').hidden)montreListe();
+    notice('Cette sourate demande une connexion la première fois.');
+  });
+}
+window.jadeTexte=texte;
+window.jadeSon=function(n,k){
+  if(!positionValide(n,k))return Promise.reject(new RangeError('Verset'));
+  return new Promise(function(ok,ko){
+    var voix=qari();
+    segmentsDe(voix,n,function(m){
+      if(qariId()!==voix.id)return ko(Error('Récitateur modifié'));
+      sourceVerset(n,k,m&&m[k],function(src,local){ ok({src:src,local:local}); });
+    });
+  });
+};
 /* l'horaire de chaque mot et le fichier de verset qu'il décrit : quran.com (public), pour les récitateurs qu'il couvre ;
    Al-Fātiḥa en al-Ḥuṣarī (et les autres voix hébergées) : les fichiers et repères de l'app, sans réseau */
 function segments(n,suite){ segmentsDe(qari(),n,suite); }
@@ -233,8 +288,8 @@ function entretienHors(){
 /* les marques : le bouton du récitateur (cette sourate est sur le téléphone pour CETTE voix) et les lignes de la liste */
 function marques(){
   if(!T)return; var v=qari(), M=metas(), ici=function(n){ var m=M[cleHors(v,n)]; return m&&!m.partiel&&Date.now()-m.t<SEPT_J?m:null; };
-  var li=T.querySelector('.cor-li'); if(li)li.classList.toggle('hc-ici',!!ici(E.sur));
-  T.querySelectorAll('.cor-liste .cor-srow').forEach(function(r){
+  var li=T.querySelector('.lc-voix small'); if(li)li.textContent=(ici(E.sur)?'✓ ':'')+'Récitateur ▾';
+  T.querySelectorAll('.cor-liste .ligne11').forEach(function(r){
     var m=ici(+r.dataset.s), s=r.querySelector('.hc-marque');
     if(!m){ if(s)s.remove(); return; }
     if(!s){ r.insertAdjacentHTML('beforeend','<span class="hc-marque" aria-label="Sur le téléphone">'+FLECHE+'<b></b></span>'); s=r.querySelector('.hc-marque'); }
@@ -299,7 +354,7 @@ function tjMots(h){
    تَأْمَ۬نَّا, 12:11) ; U+06E3 → U+06DC (le sīn de ٱلْمُصَۜيْطِرُونَ, 52:37). Et 32:3 : une balise ouverte cassée laisse un « > » et un
    U+066E à la place du ى de ٱفْتَرَىٰهُ. Balayé en passant les 77 645 mots du Coran dans la police : il n'y a pas d'autre cas.
    (journal : coran.js · le zéro rond sur un rond pointillé) */
-var SIGNES_MUSHAF=[['۟','۠'],['۫','۬'],['ۣ','ۜ'],['>ٮٰ','ىٰ']];
+var SIGNES_MUSHAF=[['۟','۠'],['۫','۬'],['ۣ','ۜ'],['َ>ٮٰ','َىٰ'],['ٮٰ','ىٰ']];
 function signesDuMushaf(h){ SIGNES_MUSHAF.forEach(function(p){ h=h.split(p[0]).join(p[1]); }); return h; }
 /* ⛔ LE PETIT ALIF ٲ (U+0672) DE QURAN.COM S'ÉCRIT ٰ (U+0670) (Myriam, 18/11 : ذَٰلِكَ, ٱلصَّلَوٰةَ sur un rond pointillé ◌, iPhone ET
    Mac). Après une lettre qui ne se lie pas (و ذ ر…), leur texte tajwīd met ٲ, que la police du mushaf dessine AVEC un rond
@@ -337,7 +392,9 @@ function aligneMots(tj,nous){
 }
 function lireTJ(n,tx){
   try{ var vs=JSON.parse(tx).verses, nous=TXT[n].v; if(!vs||vs.length!==nous.length)return null;
-    return vs.map(function(v,i){ return aligneMots(tjMots(String(v.text_uthmani_tajweed||'')),nous[i][0]); });
+    if(vs.some(function(v,i){return v.verse_key!==n+':'+(i+1);} ))return null;
+    var mots=vs.map(function(v,i){ return aligneMots(tjMots(String(v.text_uthmani_tajweed||'')),nous[i][0]); });
+    return mots.every(Boolean)?mots:null;
   }catch(e){ return null; }
 }
 function urlTj(n){ return 'coran-hors/tj/'+trois(n)+'.json'; }   // rangé avec les sons téléchargés, jamais demandé au réseau
@@ -370,18 +427,33 @@ function chargerTJ(n,suite){
   caches.open(HORS).then(function(c){ return c.match(urlTj(n)); }).then(function(r){ return r?r.text():null; })
     .then(function(tx){ var d=tx&&lireTJ(n,tx); if(d)rend(d); else reseau(); },reseau);
 }
-/* le texte de la sourate, et son mushaf si c'est l'écriture choisie (sans connexion ni copie : l'écriture simple, dite une fois).
-   Un réseau lent n'immobilise jamais l'écran : à 1,5 s la sourate s'ouvre en écriture simple, et son mushaf la repeint à son arrivée. */
+/* Le texte reste disponible pendant le chargement du mushaf. Un changement
+   de sourate ou d’écriture invalide l’affichage en attente, sans perdre le cache. */
 function preparer(n,suite){
-  charger(n,function(){
-    if(ECR.m!=='mushaf')return suite();
-    var fait=false, tard=setTimeout(function(){ if(!fait){ fait=true; suite(); } },1500);
-    chargerTJ(n,function(d){
-      if(!d&&!TJ_ERR[n]){ TJ_ERR[n]=1; try{ toast('L’écriture du mushaf demande une connexion'); }catch(e){} }
-      if(!fait){ fait=true; clearTimeout(tard); return suite(); }
-      if(d&&E.sur===n&&ECR.m==='mushaf'&&T&&!T.querySelector('.cor-lect').hidden)repeindre();
-    });
+  var tour=++pageLecture;
+  charger(n,function(){ if(tour===pageLecture&&T.classList.contains('on'))suite(); },tour);
+}
+function demanderMushaf(){
+  var n=E.sur;
+  if(ECR.m!=='mushaf'||TJ[n]||chargeTJ[n])return;
+  chargeTJ[n]=true; delete TJ_ERR[n]; peindreEcriture();
+  chargerTJ(n,function(d){
+    delete chargeTJ[n]; if(!d)TJ_ERR[n]=1;
+    if(E.sur!==n||ECR.m!=='mushaf'||!T.classList.contains('on')||T.querySelector('.cor-lect').hidden)return;
+    if(d)repeindre();
+    else{
+      peindreEcriture();
+      if(fenetre!=='ecriture')notice('Mushaf indisponible. L’écriture simple reste affichée.');
+    }
   });
+}
+function notice(message){
+  var b=T.querySelector('.lc-note');
+  clearTimeout(b.delai); b.textContent=message; b.hidden=false;
+  b.delai=setTimeout(function(){b.hidden=true;},3100);
+}
+function bouton(action,label,contenu,classes='',attributs=''){
+  return '<button type="button" class="'+classes+'" data-a="'+action+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" '+attributs+'>'+contenu+'</button>';
 }
 
 /* ═══ l'écran ═══ */
@@ -389,27 +461,38 @@ function monte(){
   if(T)return;
   T=document.createElement('div'); T.id='coran'; T.className='coran-plein';
   T.innerHTML=
-    '<div class="cor-vue cor-liste"></div>'+
-    '<div class="cor-vue cor-lect" hidden>'+
-      '<div class="cor-tete"><button class="cor-x" data-a="fermer" aria-label="Fermer le Coran">✕</button>'+
-        '<button class="cor-sour" data-a="moins" aria-label="Sourate précédente">'+PREC+'</button><button class="cor-titre" data-a="sourates"></button>'+
-        '<button class="cor-sour" data-a="plus" aria-label="Sourate suivante">'+SUIV+'</button>'+
-        '<button class="cor-mp" data-a="marques" aria-label="Marque-pages">'+RUBAN+'</button></div>'+
-      '<div class="cor-ctrl"><button class="cor-li" data-a="qari"><span class="cor-hcm" aria-label="Sur le téléphone">'+FLECHE+'</span><b class="cor-q1"></b></button>'+
-        '<button class="cor-jouer" data-a="jouer" aria-label="Écouter">'+PLAY+'</button><button class="cor-stop" data-a="stop" aria-label="Arrêter">'+STOP+'</button>'+
-        '<button class="cor-rep" data-a="ecoute" aria-label="Réglages de l’écoute">'+BOUCLE+'<span class="cor-repn">×1</span></button>'+
-        '<div class="cor-serie" role="img" aria-label="La lecture du jour"><svg viewBox="0 0 44 44"><circle class="fd" cx="22" cy="22" r="19"/><circle class="av" cx="22" cy="22" r="19"/></svg>'+icoImg('tb-epi')+'</div></div>'+
-      '<div class="cor-outils"><button class="cor-coche on" data-a="trad" aria-pressed="true"><span class="cor-bx">✓</span>Traduction</button>'+
-        '<div class="cor-outd"><button class="cor-ob cor-memo" data-a="memo" aria-pressed="false" aria-label="Mémoriser : cacher le texte">'+OEIL+'</button>'+
-        '<button class="cor-aa" data-a="ecriture" aria-label="L’écriture du Coran"><i></i><i></i><i></i>Aa</button>'+
-        '<button class="cor-ob cor-stylo" data-a="stylo" aria-pressed="false" aria-label="Marquer une erreur">'+STYLO+'</button></div></div>'+
-      '<div class="cor-zone"><div class="cor-corps"></div><div class="cor-rail"><div class="cor-piste"></div><div class="cor-pouce"><span class="cor-etiq"></span></div></div></div>'+
+    '<div class="cor-vue cor-liste" hidden></div>'+
+    '<div class="cor-vue cor-lect lc-lecteur" hidden>'+
+      '<div class="lc-entete">'+bouton('fermer','Retour',icon('back'),'lc-back')+
+        bouton('moins','Sourate précédente',PREC,'lc-prev')+bouton('sourates','Liste des sourates','','lc-index')+
+        bouton('plus','Sourate suivante',SUIV,'lc-next')+bouton('versets','Aller au verset','','lc-jump','aria-haspopup="dialog"')+'</div>'+
+      '<div class="lc-audio">'+bouton('qari','Choisir le récitateur','<small>Récitateur ▾</small><b class="cor-q1"></b>','lc-voix')+
+        bouton('jouer','Écouter à partir de ce verset',PLAY,'lc-play')+bouton('stop','Arrêter',STOP,'lc-stop')+
+        bouton('ecoute','Options d’écoute',BOUCLE+'<b class="cor-repn">×1</b>','lc-repeat')+
+        bouton('reglages','Série et options de lecture',icoImg('tb-epi')+'<i>'+icon('valide')+'</i>','lc-epi','aria-haspopup="dialog"')+'</div>'+
+      '<div class="lc-outils" role="group" aria-label="Outils de lecture">'+
+        bouton('trad','Traduction',icon('trad'),'lc-trad','aria-pressed="true"')+
+        bouton('memo','Mémoriser mot à mot',icon('memo'),'cor-memo','aria-pressed="false"')+
+        bouton('taille','Taille du texte arabe','Aa','lc-size')+
+        bouton('ecriture','Choisir l’écriture',iconeEcriture(false),'lc-taj','aria-haspopup="dialog"')+
+        bouton('stylo','Corriger une lettre ou un mot',icon('stylo'),'cor-stylo','aria-pressed="false"')+
+        bouton('reciter','Réciter le verset actif',icon('mic'),'lc-reciter')+'</div>'+
+      '<div class="cor-zone"><div class="cor-corps lc-cartes" tabindex="0" aria-label="Versets"></div><div class="cor-rail"><div class="cor-piste"></div><div class="cor-pouce"><span class="cor-etiq"></span></div></div></div>'+
     '</div>'+
+    '<div class="lc-note" role="status" hidden></div>'+
     '<div class="cor-bulle" role="tooltip"><i></i><span></span></div>'+
     '<div class="cor-voile" data-a="ferme"></div>'+
     feuilles();
   document.body.appendChild(T);
   T.addEventListener('click',clic);
+  T.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&fenetre&&!e.isComposing){e.preventDefault();e.stopPropagation();fermeFeuilles();}
+  });
+  document.addEventListener('visibilitychange',function(){CPT.dernier=Date.now();});
+  if(window.ResizeObserver)new ResizeObserver(function(){
+    if(!T.classList.contains('on')||T.querySelector('.cor-lect').hidden||!TXT[E.sur])return;
+    aller(E.sur,+(T.querySelector('.cor-carte[aria-current]')?.dataset.k||1));
+  }).observe(T.querySelector('.cor-zone'));
   T.addEventListener('change',change);
   T.addEventListener('input',saisie);
   var corps=T.querySelector('.cor-corps');
@@ -417,13 +500,19 @@ function monte(){
      suivant (au clic) et n'ouvre pas la bulle ; le stylo levé, un mot touché ouvre la feuille de l'erreur */
   corps.addEventListener('pointerdown',function(e){
     var l=e.target.closest('.rv-ligne');
-    if(l){ e.stopPropagation(); e.preventDefault(); ouvreErreur(null,l.dataset.e); return; }
+    if(l){ e.stopPropagation(); return; }
     if(MEMO&&!e.target.closest('button')&&e.target.closest('.cor-carte')){ e.stopPropagation(); return; }
     var w=e.target.closest('.cor-mot'); if(!w||!CRAYON)return;
-    e.stopPropagation(); e.preventDefault(); ouvreErreur(w,null);   // le stylo reste levé jusqu'à ce qu'on le retouche (Myriam, 27/11)
+    e.stopPropagation();   // le stylo reste levé jusqu'à ce qu'on le retouche (Myriam, 27/11)
   },true);
   corps.addEventListener('click',function(e){
-    if(!MEMO||e.target.closest('button, .rv-ligne'))return;
+    /* Ouvrir au clic. Au doigt, rendre le lecteur inerte dès pointerdown
+       reporterait ce même clic sur le voile et refermerait la correction. */
+    var l=e.target.closest('.rv-ligne'), w=e.target.closest('.cor-mot');
+    if(l||w&&CRAYON){
+      e.stopPropagation(); arret(); ouvreErreur(l?null:w,l?l.dataset.e:null); return;
+    }
+    if(!MEMO||e.target.closest('button'))return;
     var c=e.target.closest('.cor-carte'); if(!c)return; e.stopPropagation(); toucherMemo(c);
   },true);
   corps.addEventListener('pointerdown',function(e){ var m=e.target.closest('.cor-mot'); if(!m)return; montreBulle(m); joueMot(+m.dataset.k,+m.dataset.j,m); });
@@ -446,12 +535,9 @@ function monte(){
   E.playlist=[112,113,114];
 }
 function feuilles(){
-  return '<div class="cor-feuille fa"><h3>L’écriture du Coran<button data-a="ferme" aria-label="Fermer">✕</button></h3>'+
-      '<button class="cor-opt" data-ecr="simple"><b>Simple</b><small>Pour commencer à lire</small><span class="ex" lang="ar" dir="rtl">إِذَا السَّمَاءُ انفَطَرَتْ</span></button>'+
-      '<button class="cor-opt" data-ecr="mushaf"><b>Mushaf de Médine</b><small>Avec les signes du tajwīd</small><span class="ex h" lang="ar" dir="rtl">إِذَا ٱلسَّمَآءُ ٱنفَطَرَتْ</span></button>'+
-      '<button class="cor-sw" data-a="couleurs"><span>Couleurs du tajwīd</span><i></i></button><button class="cor-lien2" data-a="code">Le code couleur ›</button></div>'+
-    '<div class="cor-feuille fk"><h3>Le code couleur du tajwīd<button data-a="ferme-code" aria-label="Fermer">✕</button></h3><div class="cor-code">'+
-      CODE_TJ.map(function(c){ return '<i style="background:'+c[0]+'"></i><div><b>'+c[1]+'</b><span>'+c[2]+'</span></div>'; }).join('')+'</div></div>'+
+  return '<div class="cor-feuille lc-fenetre lc-lecteur" role="dialog" aria-modal="true" aria-labelledby="lc-titre">'+
+    '<section class="lc-feuille"><header><h2 id="lc-titre"></h2>'+bouton('ferme','Fermer',icon('close'),'lc-ferme')+'</header>'+
+    '<div class="lc-contenu"></div><div class="lc-actions"></div></section></div>'+
     '<div class="cor-feuille fz"><h3>À revoir<button data-a="ferme" aria-label="Fermer">✕</button></h3><div class="cor-er"></div></div>'+
     '<div class="cor-feuille fh"><h3>Écouter sans connexion<button data-a="ferme" aria-label="Fermer">✕</button></h3><div class="cor-hc"></div></div>'+
     '<div class="cor-feuille fe"><h3>Écouter<button data-a="ferme" aria-label="Fermer">✕</button></h3>'+
@@ -460,7 +546,6 @@ function feuilles(){
       '<div class="cor-ligne"><span>Répéter</span><span class="cor-pas" data-k="fois"><button data-d="-1" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="1" max="100"><button data-d="1" aria-label="Plus">+</button></span></div>'+
       '<div class="cor-ligne"><button class="cor-bascule bcl" data-a="boucle"><span class="cor-tg"><i></i></span>En boucle</button></div>'+
       '<button class="cor-grandbtn" data-a="ecouter">ÉCOUTER</button></div>'+
-    '<div class="cor-feuille fm"><h3>Marque-pages<button data-a="ferme" aria-label="Fermer">✕</button></h3><div class="cor-lm"></div></div>'+
     '<div class="cor-feuille fs"><h3>Sourate<button data-a="ferme" aria-label="Fermer">✕</button></h3><input class="cor-cherche2" placeholder="Chercher une sourate" aria-label="Chercher une sourate"><div class="cor-ls">'+listeLignes('mrow')+'</div></div>'+
     '<div class="cor-feuille fq"><h3>Récitateur<button data-a="ferme" aria-label="Fermer">✕</button></h3><div class="cor-lq"></div></div>'+
     '<div class="cor-feuille fc"><h3>Copier le verset<button data-a="ferme" aria-label="Fermer">✕</button></h3><div class="cor-cases">'+
@@ -479,40 +564,112 @@ function listeLignes(cls){
 }
 
 /* ── la liste des 114 ── */
-function montreListe(){
-  var d=lire(K_DERNIERE,null), h='<div class="cor-tete"><button class="cor-x" data-a="fermer" aria-label="Fermer">✕</button><span class="cor-titre fixe">Le Coran</span><button class="cor-mp" data-a="marques-liste" aria-label="Marque-pages">'+RUBAN+'</button></div>'+
-    '<div class="cor-scroll"><input class="cor-cherche2" placeholder="Chercher une sourate" aria-label="Chercher une sourate">'+
-    (d&&LISTE[d.s-1]?'<button class="cor-reprendre" data-s="'+d.s+'" data-k="'+d.k+'"><span class="cor-ico2">'+PLAY.replace('<svg','<svg width="18" height="18" fill="currentColor"')+'</span><span>Reprendre<small>'+esc(nomS(d.s))+' · verset '+d.k+'</small></span></button>':'')+
-    '<div class="cor-ls">'+listeLignes('srow')+'</div>'+credit()+'</div>';
-  T.querySelector('.cor-liste').innerHTML=h; marques();
-  T.querySelector('.cor-liste').hidden=false; T.querySelector('.cor-lect').hidden=true;
+function nomNormalise(s){
+  return String(s).replace(/[ٱأإآ]/g,'ا').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ء-ي]/g,'');
+}
+function correspond(n,q){
+  return /^\d+$/.test(q)?n===Number(q):[1,2,3,5].some(i=>nomNormalise(LISTE[n-1][i]).includes(q));
+}
+function chiffres(s){ return s.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)%16)); }
+function montreListe(saved=false){
+ const d=derniere(),[current,verse]=d||[],app=T.querySelector('.cor-liste');
+ const action=bouton('favoris',saved?'Toutes les sourates':'Mes marque-pages',saved?icon('liste'):RUBAN,'ico');
+ ++pageLecture;
+ app.hidden=false; T.querySelector('.cor-lect').hidden=true;
+ app.innerHTML=`<header class="sommet11">
+    <div class="head">${bouton('fermer','Retour',icon('back'),'ico')}<h2>${saved?'Mes marque-pages':'Les 114 sourates'}</h2>${action}</div>
+    <div class="cherche11">${icon('loupe')}
+     <input type="search" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Nom ou numéro de sourate" enterkeyhint="search" aria-label="Chercher une sourate" aria-controls="cor-resultats">
+     <button hidden aria-label="Effacer la recherche">${icon('close')}</button>
+    </div>
+   </header>
+   <div class="lc-liste-scroll">
+    ${saved||!d?'':'<button class="reprise11" data-s="'+current+'" data-k="'+verse+'">'+
+      '<span class="repriseIllu">'+(window.jadeDecor?jadeDecor.alcove()+jadeDecor.book():'')+'</span><span class="repriseTexte"><span>Reprendre '+icon('chevron')+'</span><b>'+esc(nomS(current))+'</b><small>Verset '+verse+' sur '+LISTE[current-1][4]+'</small></span></button>'}
+    <div id="cor-resultats"></div><div class="resultat11" role="status"></div>${credit()}
+   </div>`;
+ const $=q=>app.querySelector(q);
+ const field=$('.cherche11 input'),reset=$('.cherche11 button'),scroll=$('.lc-liste-scroll'),rows=$('#cor-resultats'),live=$('.resultat11');
+ const entries=saved?favoris():LISTE.map(c=>[c[0],null]);
+ app.dataset.favoris=String(saved);
+ function row([n,v]){
+   const active=n===current&&(!v||v===verse),c=LISTE[n-1];
+   const subtitle=v?'Verset '+v:c[4]+' versets';
+   const label=`<span class="sceau11">
+     <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round">
+      <path d="M24 2L30.5 8H40V17.5L46 24 40 30.5V40H30.5L24 46 17.5 40H8V30.5L2 24 8 17.5V8H17.5Z" stroke-width="2.4"/>
+      <circle cx="24" cy="24" r="13.8" stroke-opacity=".33" stroke-width="1.1"/>
+     </svg><b>${n}</b></span>
+     <span class="noms11"><b>${esc(c[1])}</b><small>${esc(c[3]||'')}</small></span>
+     <span class="arabe11"><span class="ar" lang="ar" dir="rtl">${esc(c[2])}</span><small>${subtitle}</small></span>`;
+   return '<button class="ligne11" data-s="'+n+'" data-k="'+(v||1)+'"'+(active?' aria-current="true"':'')+'>'+label+'</button>';
+ }
+ function afficher(){
+   const raw=chiffres(field.value.trim()),q=nomNormalise(raw);
+   const filtered=entries.filter(([n])=>correspond(n,q));
+   if($('.reprise11'))$('.reprise11').hidden=!!raw;
+   reset.hidden=!field.value;
+   const vide=saved&&!entries.length;
+   rows.innerHTML=filtered.map(row).join('')||`<div class="vide11">${vide?RUBAN:icon('loupe')}
+    <h3>${vide?'Aucun marque-page':'Aucune sourate trouvée'}</h3>
+    <p>${vide?'Dans le lecteur, touche le marque-page à côté du verset que tu veux retrouver ici.':'Essaie un autre nom en français ou en arabe, ou un numéro de 1 à 114.'}</p>
+    ${vide?bouton('favoris','Les 114 sourates','Les 114 sourates '+icon('chevron')):''}</div>`;
+   live.textContent=raw?filtered.length+(filtered.length===1?' résultat':' résultats'):'';
+   scroll.scrollTop=0; marques();
+ }
+ field.oninput=afficher;
+ field.onkeydown=e=>{
+   if(e.isComposing)return;
+   if(e.key==='Escape'){e.preventDefault();reset.click()}
+   if(e.key==='Enter'){e.preventDefault();field.blur();if(rows.querySelectorAll('.ligne11').length===1)rows.querySelector('.ligne11').click()}
+ };
+ reset.onclick=()=>{field.value='';afficher();field.focus({preventScroll:true})};
+ afficher();
 }
 /* le texte des 114 sourates en mémoire de l'appareil (sw.js le garde dès qu'il est lu) : lisible en avion. La récitation, elle, demande une connexion. */
 function urlSourate(n){ return 'coran/'+('00'+n).slice(-3)+'-v1.json'; }
-function credit(){ return '<p class="cor-credit">Texte arabe : Tanzil · Traduction du sens : Rachid Maach (QuranEnc) · Mot à mot : Alaq · Voix des mots : Quran data provided by Quran.Foundation</p>'; }
+function credit(tj){ return '<p class="cor-credit">Texte arabe : Tanzil · Traduction du sens : Rachid Maach (QuranEnc) · Mot à mot : Alaq · Voix des mots'+(tj?' et tajwīd':'')+' : Quran data provided by Quran.Foundation</p>'; }
 
 /* ── le lecteur ── */
 function montreLecteur(n,k){
+  if(!positionValide(n,k||1))return;
   preparer(n,function(){
-    E.sur=n; T.querySelector('.cor-liste').hidden=true; T.querySelector('.cor-lect').hidden=false;
-    var trad=lire(K_TRAD,true); T.classList.toggle('sans-trad',!trad);
-    var c=T.querySelector('.cor-coche'); c.classList.toggle('on',!!trad); c.setAttribute('aria-pressed',trad?'true':'false'); c.querySelector('.cor-bx').textContent=trad?'✓':'';
-    peindre(); marques(); anneau(); CPT.dernier=Date.now(); if(k)aller(n,k);
+    if(MEMO)memo(false); crayon(false); planChoisi=false;
+    E.sur=n; E.mode='sourate'; E.v=k||1; E.de=1; E.a=Math.min(3,TXT[n].v.length);
+    T.querySelector('.cor-liste').hidden=true; T.querySelector('.cor-lect').hidden=false;
+    traduction(!!lire(K_TRAD,true)); taille(lire(K_TAILLE,1));
+    peindre(); marques(); anneau(); CPT.dernier=Date.now(); aller(n,k||1);
   });
 }
+function traduction(on){
+  var c=T.querySelector('.lc-trad'); c.setAttribute('aria-pressed',String(on));
+  c.title=on?'Masquer la traduction':'Afficher la traduction'; T.classList.toggle('sans-trad',!on);
+}
+function taille(i){
+  if(!Number.isInteger(i)||!TAILLES[i])i=1;
+  T.style.setProperty('--lc-corps',TAILLES[i]+'px');
+  var b=T.querySelector('.lc-size'); b.dataset.taille=i; b.title='Taille du texte arabe, '+TAILLES[i]+' pixels'; b.setAttribute('aria-label',b.title);
+}
 function peindre(){
-  var t=TXT[E.sur], M=lire(K_MARQUES,[]), tj=(ECR.m==='mushaf'&&TJ[E.sur])||null;
+  var t=TXT[E.sur], M=favoris(), tj=(ECR.m==='mushaf'&&TJ[E.sur])||null;
   T.classList.toggle('cor-mushaf',!!tj);
-  T.querySelector('.cor-lect .cor-titre').innerHTML='<span class="cor-num">'+E.sur+'</span><span class="nm">'+esc(t.nom)+'</span><span class="a">'+t.ar+'</span><span class="car">▾</span>';
-  T.querySelector('.cor-corps').innerHTML=t.v.map(function(v,i){ var k=i+1, mq=M.some(function(m){ return m[0]===E.sur&&m[1]===k; });
-    return '<div class="cor-carte" data-k="'+k+'"><div class="cor-ch"><span class="cor-n">VERSET '+k+'</span>'+
-      '<button class="mq'+(mq?' on':'')+'" data-a="mq" data-k="'+k+'" aria-label="Marque-page, verset '+k+'">'+RUBAN+'</button>'+
-      '<button data-a="cp" data-k="'+k+'" aria-label="Copier le verset '+k+'">'+COPIER+'</button>'+
-      '<button data-a="pt" data-k="'+k+'" aria-label="Partager le verset '+k+'">'+PARTAGER+'</button>'+
-      '<button data-a="vj" data-k="'+k+'" aria-label="Écouter le verset '+k+'">'+SPK+'</button></div>'+
-      '<div class="cor-ct" lang="ar" dir="rtl">'+((tj&&tj[i])||v[0].map(esc)).map(function(w,j){ return '<span class="cor-mot" data-k="'+k+'" data-j="'+j+'">'+w+'</span>'; }).join(' ')+'</div>'+
-      '<div class="cor-tr">'+esc(v[2])+'</div></div>'; }).join('')+credit();
-  T.querySelector('.cor-corps').scrollTop=0; peindreErreurs(); majRail(); etiquette();
+  T.querySelector('.lc-index').innerHTML='<b>'+E.sur+'</b><span>'+esc(t.nom)+'</span><strong dir="rtl" lang="ar">'+esc(t.ar)+'</strong><b>▾</b>';
+  T.querySelector('.lc-prev').disabled=E.sur===1;
+  T.querySelector('.lc-next').disabled=E.sur===LISTE.length;
+  T.querySelector('.cor-corps').innerHTML=t.v.map(function(v,i){
+    var k=i+1,mq=M.some(function(m){return m[0]===E.sur&&m[1]===k;}), dk='data-k="'+k+'"';
+    return '<article class="cor-carte lc-carte" '+dk+' aria-label="Verset '+k+' sur '+t.v.length+'">'+
+      '<div class="lc-barre"><span>V. '+k+' <small>/ '+t.v.length+'</small></span>'+
+      (E.sur>=67&&window.jadeCoranExercice?bouton('train','S’entraîner sur le verset '+k,'S’entraîner'+icon('chevron'),'lc-train',dk):'')+
+      bouton('mq','Marque-page du verset '+k,RUBAN,'lc-mark',dk+' aria-pressed="'+mq+'"')+
+      bouton('vj','Écouter le verset '+k,SPK,'lc-verse',dk)+
+      bouton('plus-verset','Plus d’options pour le verset '+k,icon('more'),'lc-more',dk)+'</div>'+
+      '<div class="cor-ct lc-texte" lang="ar" dir="rtl">'+((tj&&tj[i])||v[0].map(esc)).map(function(w,j){
+        return '<span class="cor-mot lc-mot" '+dk+' data-j="'+j+'">'+w+'</span>';
+      }).join(' ')+'</div><div class="cor-tr lc-fr">'+esc(v[2])+'</div></article>';
+  }).join('')+credit(tj);
+  T.querySelector('.cor-corps').scrollTop=0;
+  peindreErreurs(); aller(E.sur,1); etiquette(); peindreEcriture(); demanderMushaf();
 }
 /* repeint la sourate (une autre écriture) sans perdre sa place ni le verset récité */
 function repeindre(){
@@ -522,19 +679,161 @@ function repeindre(){
 }
 function etiquette(){
   var v=qari();
-  T.querySelector('.cor-q1').innerHTML=esc(cap(v.fr)+(v.st==='j'?' · mujawwad':''))+'<span class="car">▾</span>';
-  T.querySelector('.cor-repn').textContent=E.boucle?'boucle':'×'+E.fois;
+  T.querySelector('.cor-q1').textContent=cap(v.fr)+(v.st==='j'?' · mujawwad':'');
+  T.querySelector('.cor-repn').textContent=E.boucle?'∞':'×'+E.fois;
+  T.querySelector('.lc-repeat').setAttribute('aria-label','Options d’écoute · '+(E.boucle?'en boucle':E.fois+' fois'));
 }
 
 /* ── l'écriture : le choix, les couleurs, le code couleur ── */
 function peindreEcriture(){
-  T.querySelectorAll('.cor-opt').forEach(function(o){ o.classList.toggle('on',o.dataset.ecr===ECR.m); });
-  var sw=T.querySelector('.cor-sw'); sw.classList.toggle('on',!!ECR.c); sw.classList.toggle('off',ECR.m!=='mushaf');
+  var mushaf=ECR.m==='mushaf',charge=!!(mushaf&&TJ[E.sur]),busy=!!(mushaf&&chargeTJ[E.sur]);
+  var b=T.querySelector('.lc-taj'); b.innerHTML=iconeEcriture(charge);
+  b.title=charge?'Écriture et couleurs du tajwīd':'Choisir l’écriture';
+  b.setAttribute('aria-label',b.title); b.classList.toggle('lc-pending',busy);
+  if(charge)b.setAttribute('aria-pressed',String(!!ECR.c)); else b.removeAttribute('aria-pressed');
+  if(fenetre!=='ecriture')return;
+  var aide=busy?'Chargement du mushaf…':mushaf&&TJ_ERR[E.sur]?'Mushaf indisponible. Touche « Mushaf de Médine » pour réessayer.':'Cette écriture facilite la lecture.';
+  panneauJade('ecriture',charge?'Écriture et tajwīd':'Choisir l’écriture','<div class="lc-choix">'+
+    bouton('simple','Écriture simple',iconeEcriture(false)+'Écriture simple','','aria-pressed="'+(!charge&&!busy)+'"')+
+    bouton('mushaf','Mushaf de Médine',iconeEcriture(true)+'Mushaf de Médine','','aria-pressed="'+(charge||busy)+'" aria-busy="'+busy+'"')+'</div>'+
+    (charge?bouton('couleurs','Couleurs du tajwīd','<i></i> Couleurs du tajwīd '+(ECR.c?'✓':''),'lc-couleurs','aria-pressed="'+!!ECR.c+'"')+
+      '<h3>Le code couleur</h3>'+CODE_TJ.map(function(c){return '<div class="lc-code"><i style="background:'+c[0]+'"></i><div><b>'+c[1]+'</b> · '+c[2]+'</div></div>';}).join(''):
+      '<p role="status">'+aide+'</p>'),bouton('ferme','Revenir au texte','Revenir au texte'));
 }
 function choisirEcriture(m){
-  ECR.m=m; ecrire(K_ECRITURE,ECR); peindreEcriture();
-  if(!TXT[E.sur]||T.querySelector('.cor-lect').hidden)return;
-  preparer(E.sur,repeindre);
+  if(ECR.m===m&&(m==='simple'||chargeTJ[E.sur]||TJ[E.sur]))return;
+  ECR.m=m; ecrire(K_ECRITURE,ECR);
+  if(m==='mushaf'&&!TJ[E.sur])demanderMushaf(); else repeindre();
+}
+function panneauJade(id,titre,contenu,actions=''){
+  var p=T.querySelector('.lc-fenetre'), corps=p.querySelector('.lc-contenu');
+  var meme=p.dataset.sheet===id&&fenetre===id, y=meme?corps.scrollTop:0;
+  p.dataset.sheet=id; fenetre=id;
+  p.querySelector('#lc-titre').textContent=titre;
+  corps.innerHTML=contenu; p.querySelector('.lc-actions').innerHTML=actions;
+  ouvreFeuille('jade'); corps.scrollTop=y;
+  if(!meme)p.querySelector('.lc-ferme').focus({preventScroll:true});
+}
+function atteindre(k){
+  if(!positionValide(E.sur,k))return;
+  fermeFeuilles(); arret(); planChoisi=false; aller(E.sur,k);
+}
+function choixVerset(){
+  const n=E.sur, v=premierVisible(), cartes=TXT[n].v;
+  const $=q=>T.querySelector('.lc-fenetre '+q);
+  const total=cartes.length, long=total>40, pas=30;
+  let page=null;
+  const premiere=k=>1+pas*Math.floor((k-1)/pas);
+  const derniere=i=>Math.min(total,i+pas-1);
+  const tranche=i=>i===derniere(i)?String(i):i+' – '+derniere(i);
+  panneauJade('jump','Aller au verset','<div class="lc-numero"><label for="lc-saisie">'+esc(nomS(n))+
+    (long?'<small>Verset '+v+' sur '+total+'</small>':' · 1 à '+total)+'</label>'+
+    '<div class="lc-entree"><input type="text" inputmode="numeric" enterkeyhint="go" id="lc-saisie" aria-label="Numéro de verset de 1 à '+total+'" placeholder="'+(long?'N°':v)+'" autocomplete="off" autocorrect="off" spellcheck="false">'+
+    '<button type="button" class="lc-aller" aria-label="Aller au numéro saisi" disabled>'+icon('back')+'</button></div></div>'+
+    '<div class="lc-reperes" hidden></div><div class="lc-grille"></div>');
+  const grid=$('.lc-grille'),input=$('#lc-saisie'),aller=$('.lc-aller'),nav=$('.lc-reperes');
+  const numero=()=>Number(input.value);
+  function vue(debut,focus=false){
+    page=debut;
+    const parGroupes=long&&!page;
+    nav.hidden=!long;
+    grid.classList.toggle('lc-plages',parGroupes);
+    grid.classList.toggle('lc-trente',long&&!parGroupes);
+    if(parGroupes){
+      nav.innerHTML='<b>Par groupe de 30</b>';
+      grid.innerHTML=Array.from({length:Math.ceil(total/pas)},(_,j)=>{
+        const i=j*pas+1,fin=derniere(i),actif=i===premiere(v);
+        const lib=i===fin?'Verset '+i:'Versets '+i+' à '+fin;
+        return '<button type="button" class="lc-plage" data-debut="'+i+'" aria-label="'+lib+(actif?', position actuelle':'')+'"'+(actif?' aria-current="location"':'')+'>'+tranche(i)+'</button>';
+      }).join('');
+    }else{
+      const a=debut||1,b=long?derniere(a):total;
+      if(long)nav.innerHTML='<button type="button" data-debut="0" class="lc-groupes">'+icon('back')+'Groupes</button>'+
+        '<strong aria-live="polite">'+tranche(a)+'</strong><div>'+
+        '<button type="button" aria-label="Groupe précédent" data-debut="'+(a-pas)+'" '+(a===1?'disabled':'')+'>'+icon('chevron')+'</button>'+
+        '<button type="button" aria-label="Groupe suivant" data-debut="'+(a+pas)+'" '+(b===total?'disabled':'')+'>'+icon('chevron')+'</button></div>';
+      grid.innerHTML=Array.from({length:b-a+1},(_,i)=>bouton('atteindre',String(a+i),String(a+i),'lc-pick','data-pick="'+(a+i)+'" aria-pressed="'+(a+i===v)+'"')).join('');
+    }
+    grid.scrollTop=0;
+    const actuel=grid.querySelector('[aria-current],[aria-pressed=true]');
+    if(actuel&&actuel.offsetTop+actuel.offsetHeight>grid.clientHeight)
+      grid.scrollTop=actuel.offsetTop-(grid.clientHeight-actuel.offsetHeight)/2;
+    if(focus)(actuel||grid.firstElementChild).focus({preventScroll:true});
+  }
+  function choisir(e){
+    const cible=e.target.closest('[data-debut]');
+    if(!cible||cible.disabled)return;
+    const a=Number(cible.dataset.debut);
+    input.value='';validerSaisie();
+    if(a&&a===total)atteindre(a);else vue(a||null,true);
+  }
+  grid.onclick=nav.onclick=choisir;
+  function validerSaisie(){
+    const k=numero(),valide=k>=1&&k<=total;
+    input.setAttribute('aria-invalid',!!input.value&&!valide);
+    aller.disabled=!valide;
+    aller.setAttribute('aria-label',valide?'Aller au verset '+k:'Aller au numéro saisi');
+    grid.querySelector('.lc-match')?.classList.remove('lc-match');
+    if(!valide)return;
+    const cible=grid.querySelector((!page&&long?'[data-debut="'+premiere(k):'[data-pick="'+k)+'"]');
+    if(cible){
+      cible.classList.add('lc-match');
+      if(cible.offsetTop<grid.scrollTop||cible.offsetTop+cible.offsetHeight>grid.scrollTop+grid.clientHeight)
+        grid.scrollTop=cible.offsetTop-4;
+    }
+  }
+  input.oninput=()=>{
+    input.value=input.value.replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[۰-۹]/g,x=>String(x.charCodeAt(0)-1776)).replace(/\D/g,'');
+    validerSaisie();
+  };
+  aller.onclick=()=>atteindre(numero());
+  input.onkeydown=e=>{
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();e.stopPropagation();
+    if(!aller.disabled)atteindre(numero());
+    else notice('Choisis un numéro de 1 à '+total+'.');
+  };
+  vue(null);
+
+}
+
+function menuVerset(k){
+  cible=k;
+  var dk='data-k="'+k+'"';
+  panneauJade('plus',nomS(E.sur)+' · verset '+k,'<div class="lc-menu">'+
+    bouton('cp','Copier le verset',COPIER+'Copier le verset','',dk)+
+    bouton('pt','Partager le verset',PARTAGER+'Partager le verset','',dk)+
+    (window.jadeCoranExercice&&E.sur>=67?bouton('reciter','Réciter ce verset',icon('mic')+'Réciter ce verset','',dk):'')+
+    bouton('annoter','Corriger un mot de ce verset',icon('stylo')+'Corriger un mot','',dk)+
+    bouton('hors','Écouter hors connexion',icon('down')+'Écouter hors connexion','',dk)+'</div>');
+}
+function progression(){
+  var j=jour(), serie=S.streak||0, temps=Math.floor(j.s/60)+':'+String(Math.floor(j.s%60)).padStart(2,'0');
+  return '<span class="lc-suivi"><span class="lc-objectif">'+icoImg('tb-epi')+'<span><b>'+serie+' jour'+(serie===1?'':'s')+' de série</b><small>'+
+    (j.s>=SEUIL_JOUR?'Objectif de lecture atteint ✓':S.lastDay===j.d?'Série du jour validée ✓':'Lis 5 minutes pour valider ta journée.')+
+    '</small></span>'+icon('chevron')+'</span><span class="lc-temps"><span>Lecture du jour</span><strong>'+temps+' / 5:00</strong></span>'+
+    '<progress max="'+SEUIL_JOUR+'" value="'+Math.min(j.s,SEUIL_JOUR)+'" aria-label="Objectif de lecture en secondes"></progress>'+
+    '<small>'+(j.g?'+'+GRAINES.lecon+' graines gagnées':GRAINES.lecon+' graines après 3 minutes')+'</small></span>';
+}
+function reglages(){
+  panneauJade('reglages','Ma lecture',bouton('bilan','Détails de la série et lecture du jour',progression(),'lc-bilan')+
+    '<h3>Options de lecture</h3><div class="lc-menu">'+
+    bouton('marques','Mes marque-pages',RUBAN+'Mes marque-pages · '+favoris().length)+
+    bouton('notes','Mes corrections',icon('stylo')+'Mes corrections · '+erreursCoran().l.length)+
+    bouton('hors','Écouter hors connexion',icon('down')+'Écouter hors connexion')+
+    bouton('ecriture','Choisir l’écriture',iconeEcriture(ECR.m==='mushaf'&&TJ[E.sur])+'Choisir l’écriture')+
+    '</div><p>Le texte et sa traduction restent lisibles hors connexion après chargement. Les voix se chargent à la demande.</p>');
+}
+function bilan(){
+  var fin=S.lastDay?daysGap(S.lastDay,today()):Infinity;
+  var semaine=Array.from({length:7},function(_,i){
+    var d=new Date(); d.setDate(d.getDate()+i-6);
+    var ok=6-i>=fin&&6-i<fin+(S.streak||0);
+    return '<span class="'+(ok?'lc-acquis':'')+'" aria-label="'+d.toLocaleDateString('fr-FR')+' · '+(ok?'dans la série':'hors série actuelle')+'">'+
+      icoImg('tb-epi')+'<b>'+d.toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)+'</b></span>';
+  }).join('');
+  panneauJade('bilan','Lecture du jour',progression()+'<h3>Ma série sur les 7 derniers jours</h3><div class="lc-semaine">'+semaine+'</div>'+
+    '<p>Chaque passage lu compte jusqu’à deux secondes par mot. En mémorisation, seuls les mots révélés comptent.</p>',bouton('ferme','Continuer','Continuer'));
 }
 
 /* ── les erreurs « à revoir » : choisies au stylo, surlignées sur la lettre, modifiables et supprimables ── */
@@ -627,7 +926,8 @@ function garderErreur(supprimer){
 function memo(on){
   MEMO=!!on; if(MEMO)crayon(false);
   var b=T.querySelector('.cor-memo'); b.classList.toggle('on',MEMO); b.setAttribute('aria-pressed',MEMO?'true':'false');
-  T.classList.toggle('cor-memo-on',MEMO); T.querySelectorAll('.cor-mot.mz-vu').forEach(function(m){ m.classList.remove('mz-vu'); });
+  b.innerHTML=icon(MEMO?'eye':'memo'); b.title=MEMO?'Afficher tout le texte':'Mémoriser mot à mot'; b.setAttribute('aria-label',b.title);
+  CPT.dernier=Date.now(); T.classList.toggle('cor-memo-on',MEMO); T.querySelectorAll('.cor-mot.mz-vu').forEach(function(m){ m.classList.remove('mz-vu'); });
 }
 function toucherMemo(c){
   var ms=[].slice.call(c.querySelectorAll('.cor-ct .cor-mot')), caches=ms.filter(function(m){ return !m.classList.contains('mz-vu'); });
@@ -638,29 +938,44 @@ function toucherMemo(c){
 /* ── la lecture du jour : le cercle de l'épi ── */
 function jour(){ var j=lire(K_JOUR,null), t=today(); return j&&j.d===t?j:{d:t,s:0,g:0}; }
 function anneau(j){
-  var el=T&&T.querySelector('.cor-serie'); if(!el)return;
-  var p=Math.min(1,(j||jour()).s/SEUIL_JOUR);
-  el.querySelector('.av').style.strokeDashoffset=(CERCLE*(1-p)).toFixed(1); el.classList.toggle('plein',p>=1);
+  var el=T&&T.querySelector('.lc-epi'); if(!el)return;
+  j=j||jour(); var p=Math.min(1,j.s/SEUIL_JOUR);
+  el.style.setProperty('--avance',p*360+'deg');
+  el.dataset.valide=String(p>=1); el.dataset.secondes=Math.floor(j.s);
+  el.title=(p===1?'Objectif de lecture atteint':Math.floor(j.s/60)+' min '+String(Math.floor(j.s%60)).padStart(2,'0')+' s sur 5 minutes')+' · Options de lecture';
+  el.setAttribute('aria-label','Épi · '+el.title);
 }
-/* max : ce que le texte autorise ; le temps écoulé depuis le dernier crédit borne le reste */
+function visible(){
+  return T&&T.classList.contains('on')&&!T.querySelector('.cor-lect').hidden&&!document.hidden&&!fenetre&&!T.closest('[inert]')&&T.querySelector('.cor-corps').clientHeight>0&&TXT[E.sur];
+}
+/* Deux seuils indépendants. La marque g des anciennes lectures reste acquise.
+   Seule validerJour() de l'application peut avancer la série. */
 function crediter(max){
-  var now=Date.now(), c=Math.min((now-CPT.dernier)/1000,max); if(!(c>0))return 0;
-  CPT.dernier=now; var j=jour(); j.s+=c;
-  if(j.s>=SEUIL_JOUR&&!j.g){ j.g=1; ecrire(K_JOUR,j); recompense(); }
+  var now=Date.now(), c=Math.min((now-CPT.dernier)/1000,max,(now-new Date(now).setHours(0,0,0,0))/1000);
+  CPT.dernier=now; if(!(c>0)||!visible())return 0;
+  var j=jour(); j.s+=c;
+  if(j.s>=SEUIL_GRAINES&&!j.g){
+    var g=gagnerGraines(GRAINES.lecon);
+    if(g){
+      j.g=1; SES.gain+=g; ecrire(K_JOUR,j);
+      try{ SYNC.graines('REV-CORAN',false,false); }catch(e){}
+    }
+  }
+  if(j.s>=SEUIL_JOUR&&!j.valide){
+    SES.serie=validerJour(); j.valide=true; save();
+  }
+  if(g||j.valide&&j.s-c<SEUIL_JOUR){try{refreshStats();}catch(e){}}
   ecrire(K_JOUR,j); anneau(j); return c;
-}
-function recompense(){
-  try{
-    validerJour();
-    var g=gagnerGraines(GRAINES.lecon); SES.gain+=g;
-    if(g){ try{ SYNC.graines('REV-CORAN',false,false); }catch(e){} }
-    save(); try{ refreshStats(); }catch(e){}
-  }catch(e){}
 }
 /* chaque seconde : les versets à l'écran (60 % au moins) ont chacun leur budget (2 s par mot) ; un verset sorti de l'écran,
    ou réécouté, recompte ; le texte caché ne compte que par ses vérifications */
 function tic(){
-  if(!T||!T.classList.contains('on')||T.querySelector('.cor-lect').hidden||document.hidden||MEMO||!TXT[E.sur])return;
+  if(CPT.jour!==today()){
+    CPT.jour=today(); SES.gain=0; SES.serie=false; anneau();
+    if(fenetre==='reglages')reglages(); else if(fenetre==='bilan')bilan();
+  }
+  if(!visible()){ CPT.dernier=Date.now(); return; }
+  if(MEMO)return;
   var corps=T.querySelector('.cor-corps'), cr=corps.getBoundingClientRect(), vis=[];
   T.querySelectorAll('.cor-carte').forEach(function(c){
     var r=c.getBoundingClientRect(), h=Math.max(0,Math.min(r.bottom,cr.bottom)-Math.max(r.top,cr.top));
@@ -670,7 +985,7 @@ function tic(){
     c._joue=joue;
     if(ratio>=0.6&&c._budget>0)vis.push(c);
   });
-  if(!vis.length)return;
+  if(!vis.length){ CPT.dernier=Date.now(); return; }
   var reste=crediter(Math.min(1.2,vis.reduce(function(s,c){ return s+c._budget; },0)));
   vis.forEach(function(c){ var p=Math.min(c._budget,reste); c._budget-=p; reste-=p; });
 }
@@ -679,13 +994,14 @@ function finLecture(g){
   try{
     var mn=Math.max(1,Math.floor(jour().s/60)), F=function(id){ return document.getElementById(id); };
     F('fin-icon').textContent=''; F('fin-title').textContent='Lecture terminée !'; F('fin-extra').innerHTML='';
-    F('fin-cases').innerHTML='<div class="cases">'+caseHTML('c-reus',LIVRE,'Lecture',mn+' min')+caseHTML('c-grain',ICO_GRAIN_FIN,'Graines','+'+g)+
+    F('fin-cases').innerHTML='<div class="cases">'+caseHTML('c-reus',LIVRE,'Lecture',mn+' min')+(g?caseHTML('c-grain',ICO_GRAIN_FIN,'Graines','+'+g):'')+
       caseHTML('c-assid',ICO_EPI_FIN,'Assiduité',(S.streak||0)+' j')+'</div>';
     var fs=document.querySelector('#finish .fin-score'); if(fs)fs.style.display='none';
     fillFinishConstance();
-    pendingStreak=feteJourPending; feteJourPending=false; backTo='islam';
+    pendingStreak=feteJourPending; feteJourPending=false; backTo=JADE?'coran':'islam';
     F('finish').classList.add('on');
     try{ confettiBurst(); playSfx('fin-lecon'); }catch(e){}
+    return true;
   }catch(e){}
 }
 
@@ -712,8 +1028,7 @@ function cacheBulleBientot(){ clearTimeout(_bulleT); _bulleT=setTimeout(cacheBul
 function joueMot(k,j,el){
   try{ stopAudio(); }catch(e){}
   if(lecture)suspendre(); else coupeVoix();
-  if(MOT_A){ try{ MOT_A.pause(); }catch(e){} }
-  eteindreMots();
+  coupeMot(); eteindreMots();
   var a=new Audio(urlMot(E.sur,k,j)); MOT_A=a; MOT_EL=el; el.classList.add('dit');
   /* le mot reste allumé aussi longtemps que sa bulle : cacheBulle() retire les deux (Myriam, 03/11) */
   var fin=function(){ if(MOT_A===a)MOT_A=null; };
@@ -721,18 +1036,53 @@ function joueMot(k,j,el){
 }
 
 /* la barre de défilement : la position, et le verset sous le pouce */
-function premierVisible(){ var corps=T.querySelector('.cor-corps'), cs=corps.querySelectorAll('.cor-carte'), top=corps.scrollTop+4; for(var i=0;i<cs.length;i++) if(cs[i].offsetTop+cs[i].offsetHeight>top) return i+1; return 1; }
+function premierVisible(){
+  var corps=T.querySelector('.cor-corps'), cs=corps.getElementsByClassName('cor-carte');
+  var top=corps.scrollTop+Math.min(64,corps.clientHeight*.1), a=0, b=cs.length;
+  while(a<b){var m=(a+b)>>1; if(cs[m].offsetTop<=top)a=m+1; else b=m;}
+  return Math.max(1,a);
+}
+function position(k){
+  var active=T.querySelector('.cor-carte[aria-current]'), c=T.querySelector('.cor-carte[data-k="'+k+'"]');
+  if(!c||c===active)return;
+  if(active)active.removeAttribute('aria-current');
+  c.setAttribute('aria-current','location');
+  var b=T.querySelector('.lc-jump'); b.textContent='V. '+k+' ▾';
+  b.title='Aller au verset · '+k+' sur '+TXT[E.sur].v.length; b.setAttribute('aria-label',b.title);
+  var rec=T.querySelector('.lc-reciter'), ok=E.sur>=67&&!!window.jadeCoranExercice;
+  rec.title=ok?'Réciter le verset '+k:'Récitation guidée disponible pour les sourates 114 à 67';
+  rec.setAttribute('aria-label',rec.title); rec.setAttribute('aria-disabled',String(!ok));
+}
 function majRail(){
   var corps=T.querySelector('.cor-corps'), rail=T.querySelector('.cor-rail'), pouce=T.querySelector('.cor-pouce');
-  var h=rail.clientHeight, ratio=corps.clientHeight/Math.max(1,corps.scrollHeight);
+  rail.style.display=''; var h=rail.clientHeight, ratio=corps.clientHeight/Math.max(1,corps.scrollHeight);
   rail.style.display=ratio>=1?'none':''; var ph=Math.max(40,h*ratio); pouce.style.height=ph+'px';
   var max=corps.scrollHeight-corps.clientHeight; pouce.style.top=(max>0?(h-ph)*corps.scrollTop/max:0)+'px';
-  pouce.querySelector('.cor-etiq').textContent='verset '+premierVisible();
+  var k=premierVisible(); position(k); pouce.querySelector('.cor-etiq').textContent='verset '+k;
 }
-function noteDerniere(){ if(!TXT[E.sur]||T.querySelector('.cor-lect').hidden)return; ecrire(K_DERNIERE,{s:E.sur,k:premierVisible()}); }
-function aller(s,k){ var c=T.querySelector('.cor-carte[data-k="'+k+'"]'); if(c)T.querySelector('.cor-corps').scrollTop=c.offsetTop-8; }
-
-/* ── l'écoute ── */
+function noteDerniere(){
+  if(!TXT[E.sur]||T.querySelector('.cor-lect').hidden||!T.classList.contains('on'))return;
+  ecrire(K_DERNIERE,{s:E.sur,k:premierVisible()});
+}
+var ancrage=0;
+function aller(s,k){
+  var c=T.querySelector('.cor-carte[data-k="'+k+'"]'); if(!c||s!==E.sur)return;
+  var corps=T.querySelector('.cor-corps'),fin=corps.querySelector('.cor-carte:last-of-type');
+  corps.style.paddingBottom=Math.max(24,corps.clientHeight-fin.offsetHeight-corps.querySelector('.cor-credit').offsetHeight-18)+'px';
+  corps.scrollTop=Math.max(0,c.offsetTop-12); majRail(); noteDerniere();
+  /* Au premier affichage de la police, Safari mesure d’abord les lignes avec
+     la police de secours. Recaler uniquement si le lecteur n’a pas défilé. */
+  var ticket=++ancrage, tour=pageLecture, initial=corps.scrollTop;
+  if(document.fonts)document.fonts.ready.then(function(){
+    if(ticket!==ancrage||tour!==pageLecture||!c.isConnected||Math.abs(corps.scrollTop-initial)>1)return;
+    var y=Math.max(0,c.offsetTop-12);
+    if(Math.abs(y-initial)>1){
+      corps.style.paddingBottom=Math.max(24,corps.clientHeight-fin.offsetHeight-corps.querySelector('.cor-credit').offsetHeight-18)+'px';
+      corps.scrollTop=y; majRail(); noteDerniere();
+    }
+  });
+}
+/* ── la file d’écoute ── */
 function file(){
   var n=TXT[E.sur].v.length, f=[];
   if(E.mode==='verset')f=[[E.sur,E.v]];
@@ -742,8 +1092,8 @@ function file(){
   return f;
 }
 /* suite : « la sourate » écoutée une fois enchaîne sur la suivante, comme une application de lecture (■ arrête) */
-function ecouter(f,fois,boucle){
-  var suite=!f&&E.mode==='sourate'&&!fois&&!E.boucle&&E.fois===1;
+function ecouter(f,fois,boucle,enchainer){
+  var suite=enchainer||!f&&E.mode==='sourate'&&!fois&&!E.boucle&&E.fois===1;
   f=f||file(); if(!f.length)return; try{ stopAudio(); }catch(e){}
   lecture={f:f,i:0,tour:1,fois:fois||E.fois,boucle:boucle===undefined?E.boucle:boucle,pl:!fois&&E.mode==='playlist',suite:suite,pause:false,a:null};
   session(true); suivant();
@@ -772,7 +1122,7 @@ function jouerVerset(s,k,info){
 }
 function jouerSource(s,k,info,src,local){
   coupeVoix(); var a=new Audio(src); VOIX_A=a; lecture.a=a;
-  T.querySelector('.cor-jouer').innerHTML=lecture.pause?PLAY:PAUSE;
+  boutonLecture();
   /* la carte est relue à chaque fois : une autre écriture repeint les versets pendant la récitation */
   var carte=function(){ return E.sur===s&&T?T.querySelector('.cor-carte[data-k="'+k+'"]'):null; }, allume=-1, vue=null, c0=carte();
   /* ⛔ seule la voix EN COURS fait avancer la lecture : une voix arrêtée qui signale sa fin ou une erreur réseau en retard sautait un
@@ -790,14 +1140,22 @@ function jouerSource(s,k,info,src,local){
   a.onended=function(){ if(!actuelle())return; var fn=VOIX_FIN; VOIX_FIN=null; VOIX_A=null; if(fn)fn(); lecture.a=null; lecture.erreurs=0; lecture.i++; suivant(); };
   /* ⛔ hors connexion (l'avion) : le fichier d'un verset est introuvable. Deux échecs de suite : on s'ARRÊTE et on le dit, au lieu de défiler tous les versets en silence (et sans fin en boucle) */
   a.onerror=function(){ if(!actuelle())return; var fn=VOIX_FIN; VOIX_FIN=null; VOIX_A=null; if(fn)fn(); lecture.a=null; lecture.erreurs=(lecture.erreurs||0)+1;
-    if(lecture.erreurs>=2){ arret(); try{ toast('Pas de connexion : la récitation se charge en ligne'); }catch(e){} return; }
-    lecture.i++; setTimeout(suivant,200); };
-  if(!lecture.pause){ var p=a.play(); if(p&&p.catch)p.catch(function(){}); }
+    if(lecture.erreurs>=2||lecture.f.length===1){ arret(); notice('La récitation est indisponible. Vérifie la connexion.'); return; }
+    var enCours=lecture; lecture.i++; setTimeout(function(){if(lecture===enCours&&!lecture.a&&!lecture.pause)suivant();},200); };
+  if(!lecture.pause){ var p=a.play(); if(p&&p.catch)p.catch(function(e){
+    if(actuelle()&&e.name==='NotAllowedError'){suspendre();notice('Touche le bouton de lecture pour reprendre.');}
+  }); }
 }
-function suspendre(){ if(!lecture||lecture.pause)return; lecture.pause=true; if(lecture.a){ try{ lecture.a.pause(); }catch(e){} } T.querySelector('.cor-jouer').innerHTML=PLAY; }
-function reprendre(){ if(!lecture||!lecture.pause)return; lecture.pause=false; T.querySelector('.cor-jouer').innerHTML=PAUSE;
+function boutonLecture(){
+  var b=T.querySelector('.lc-play'), enCours=lecture&&!lecture.pause;
+  b.innerHTML=enCours?PAUSE:PLAY;
+  b.title=enCours?'Mettre en pause':lecture?'Reprendre l’écoute':'Écouter à partir de ce verset';
+  b.setAttribute('aria-label',b.title);T.classList.toggle('lc-ecoute',!!enCours);
+}
+function suspendre(){ if(!lecture||lecture.pause)return; lecture.pause=true; if(lecture.a){ try{ lecture.a.pause(); }catch(e){} } boutonLecture(); }
+function reprendre(){ if(!lecture||!lecture.pause)return; coupeMot(); lecture.pause=false; boutonLecture();
   if(lecture.a){ VOIX_A=lecture.a; var p=lecture.a.play(); if(p&&p.catch)p.catch(function(){}); } else suivant(); }
-function arret(){ lecture=null; GEN++; coupeVoix(); session(false); if(T){ T.querySelector('.cor-jouer').innerHTML=PLAY; if(TXT[E.sur])etiquette(); } }
+function arret(){ lecture=null; GEN++; coupeVoix(); session(false); if(T){ boutonLecture(); if(TXT[E.sur])etiquette(); } }
 /* les boutons de l'écran verrouillé et des écouteurs passent par notre pause, jamais à côté ; rendus quand la lecture s'arrête */
 function session(on){
   try{ var ms=navigator.mediaSession; if(!ms)return;
@@ -834,11 +1192,24 @@ function copie(tx,btn,fait){
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(tx).then(fin,fin); return; } }catch(e){}
   fin();
 }
-function listeMarques(){
-  var M=lire(K_MARQUES,[]), D=lire(K_DERNIERE,null), h='';
-  if(D&&LISTE[D.s-1])h+='<button class="cor-mrow" data-s="'+D.s+'" data-k="'+D.k+'"><span class="ico">'+PLAY.replace('<svg','<svg width="18" height="18" fill="currentColor"')+'</span><span>Reprendre<small>'+esc(nomS(D.s))+' · verset '+D.k+'</small></span></button>';
-  h+=M.length?M.map(function(m){ return '<button class="cor-mrow" data-s="'+m[0]+'" data-k="'+m[1]+'"><span class="ico plein">'+RUBAN+'</span><span>'+esc(nomS(m[0]))+'<small>verset '+m[1]+'</small></span></button>'; }).join(''):'<div class="cor-vide">Touche le ruban d’un verset pour y poser un marque-page.</div>';
-  T.querySelector('.cor-lm').innerHTML=h;
+function listeMarques(notes){
+  var items=notes?erreursCoran().l.filter(e=>positionValide(e.s,e.k)):favoris();
+  var lignes=items.map(function(e){
+    var s=notes?e.s:e[0], k=notes?e.k:e[1], titre=nomS(s)+' · verset '+k;
+    return bouton('retour-verset',titre,'<span>'+esc(titre)+(notes?'<small>'+esc(e.n)+(e.p?' · '+esc(e.p):'')+'</small>':'')+'</span>'+icon('chevron'),'lc-goto','data-s="'+s+'" data-k="'+k+'"');
+  });
+  panneauJade('favoris',notes?'Mes corrections':'Mes marque-pages',
+    (items.length>1?'<input class="lc-filtre" type="search" placeholder="Rechercher une sourate" aria-label="Rechercher une sourate" autocomplete="off">':'')+
+    (lignes.join('')||'<p>'+(notes?'Active « Corriger » puis touche le mot à revoir.':'Touche le ruban d’un verset pour le retrouver ici.')+'</p>')+
+    '<p class="lc-rien" hidden>Aucun résultat.</p>');
+  var input=T.querySelector('.lc-filtre');
+  if(input)input.oninput=function(){
+    var q=nomNormalise(chiffres(input.value)), total=0;
+    T.querySelectorAll('.lc-goto').forEach(function(b){
+      b.hidden=!correspond(+b.dataset.s,q)&&!nomNormalise(b.textContent).includes(q); if(!b.hidden)total++;
+    });
+    T.querySelector('.lc-rien').hidden=!!total;
+  };
 }
 function listeQari(){
   var cur=qariId();
@@ -846,19 +1217,43 @@ function listeQari(){
 }
 
 /* ── les gestes ── */
-function ouvreFeuille(c){ T.classList.add('f-'+c); }
-function fermeFeuilles(){ T.classList.remove('f-hors','f-ecoute','f-marques','f-sourates','f-qari','f-copie','f-partage','f-ecriture','f-code','f-erreur'); ERR_ED=null; }
+var retourFocus=null;
+function ouvreFeuille(c){
+  if(!T.querySelector('.cor-vue[inert]'))retourFocus=document.activeElement;
+  cacheBulle(); T.querySelector('.lc-note').hidden=true; CPT.dernier=Date.now();
+  T.querySelectorAll('.cor-vue').forEach(function(x){x.inert=true;});
+  Array.from(T.classList).filter(x=>x.startsWith('f-')).forEach(x=>T.classList.remove(x));
+  if(c!=='jade')fenetre=c;
+  T.classList.add('f-'+c);
+}
+function fermeFeuilles(){
+  Array.from(T.classList).filter(x=>x.startsWith('f-')).forEach(x=>T.classList.remove(x));
+  T.querySelectorAll('.cor-vue').forEach(function(x){x.inert=false;});
+  fenetre=null; ERR_ED=null; CPT.dernier=Date.now();
+  T.querySelector('.lc-fenetre').removeAttribute('data-sheet');
+  if(retourFocus&&retourFocus.isConnected)retourFocus.focus({preventScroll:true});
+  retourFocus=null;
+}
+function exercice(kind,k){
+  if(E.sur<67||!window.jadeCoranExercice){notice('La récitation guidée est disponible pour les sourates 114 à 67.');return;}
+  var n=E.sur; atteindre(k); fermer(true); window.jadeCoranExercice(kind,n,k);
+}
+function lireDepuis(k){
+  if(planChoisi)return ecouter();
+  var f=[];
+  for(var i=k;i<=TXT[E.sur].v.length;i++)f.push([E.sur,i]);
+  ecouter(f,1,false,true);
+}
 function clic(e){
   var el=e.target.closest('[data-a]'), a=el&&el.dataset.a, b;
   if(e.target.closest('.cor-reseaux button')){ reseau(e.target.closest('.cor-reseaux button').dataset.r); return; }
-  if((b=e.target.closest('.cor-opt'))){ choisirEcriture(b.dataset.ecr); return; }
   if((b=e.target.closest('.cor-tm button'))&&ERR_ED){ ERR_ED.m=b.dataset.tm==='mot'; if(ERR_ED.m&&!ERR_ED.n)ERR_ED.n='oublié'; peindreChoixErreur(); return; }
   if((b=e.target.closest('.cor-lettres button'))&&ERR_ED){ ERR_ED.m=false; ERR_ED.l=b.dataset.l; ERR_ED.r=+b.dataset.r; ERR_ED.a=b.dataset.aLettre; peindreChoixErreur(); return; }
   if((b=e.target.closest('.cor-notes button'))&&ERR_ED){ ERR_ED.n=b.dataset.n; peindreChoixErreur(); return; }
   if((b=e.target.closest('.cor-prec button'))&&ERR_ED){ ERR_ED.p=ERR_ED.p===b.dataset.p?'':b.dataset.p; peindreChoixErreur(); return; }
   if(e.target.closest('.cor-seg button')){ E.mode=e.target.closest('.cor-seg button').dataset.m; panneau(); return; }
   if(e.target.closest('.cor-pas button')){ var p=e.target.closest('.cor-pas'), kk=p.dataset.k; E[kk]=borne(kk,E[kk]+(+e.target.closest('.cor-pas button').dataset.d)); p.querySelector('input').value=E[kk]; etiquette(); return; }
-  var s=e.target.closest('.cor-srow, .cor-mrow, .cor-reprendre');
+  var s=e.target.closest('.ligne11, .cor-mrow, .reprise11');
   if(s){ var fs=e.target.closest('.fs'); fermeFeuilles(); arret(); montreLecteur(+s.dataset.s,s.dataset.k?+s.dataset.k:0); return; }
   var qr=e.target.closest('.cor-qrow');
   if(qr){ var id=qr.dataset.q; S.qari=id; try{ saveLocal(); }catch(x){} var rejoue=!!lecture&&!lecture.pause; fermeFeuilles(); marques(); /* en cours : on continue avec la nouvelle voix ; en pause : la lecture est abandonnée */ if(rejoue){ var L=lecture; arret(); lecture=L; session(true); suivant(); } else arret(); return; }
@@ -867,12 +1262,26 @@ function clic(e){
     case 'fermer': coranFermer(); break;
     case 'moins': case 'plus': var n2=E.sur+(a==='plus'?1:-1); if(n2>=1&&n2<=114){ arret(); montreLecteur(n2,0); } break;
     case 'stop': arret(); break;
-    case 'memo': memo(!MEMO); break;
-    case 'stylo': if(MEMO)memo(false); crayon(!CRAYON); break;
-    case 'ecriture': peindreEcriture(); ouvreFeuille('ecriture'); break;
-    case 'couleurs': ECR.c=ECR.c?0:1; ecrire(K_ECRITURE,ECR); T.classList.toggle('cor-tjc',!!ECR.c); peindreEcriture(); break;
-    case 'code': ouvreFeuille('code'); break;
-    case 'ferme-code': T.classList.remove('f-code'); break;
+    case 'memo': memo(!MEMO); if(MEMO)notice('Touche un verset pour révéler un mot à la fois.'); break;
+    case 'stylo': var av=premierVisible(); if(MEMO)memo(false); crayon(!CRAYON); aller(E.sur,av); if(CRAYON)notice('Touche le mot à corriger.'); break;
+    case 'annoter': atteindre(+el.dataset.k); if(MEMO)memo(false); crayon(true); aller(E.sur,+el.dataset.k); notice('Touche le mot à corriger.'); break;
+    case 'ecriture': fenetre='ecriture'; peindreEcriture(); break;
+    case 'simple': case 'mushaf': choisirEcriture(a); break;
+    case 'couleurs': if(ECR.m==='mushaf'&&TJ[E.sur]){ECR.c=ECR.c?0:1; ecrire(K_ECRITURE,ECR); T.classList.toggle('cor-tjc',!!ECR.c); peindreEcriture();} break;
+    case 'taille': var ici=premierVisible(), i=(+el.dataset.taille+1)%TAILLES.length; taille(i); ecrire(K_TAILLE,i); aller(E.sur,ici); break;
+    case 'favoris': montreListe(T.querySelector('.cor-liste').dataset.favoris!=='true'); break;
+    case 'versets': choixVerset(); break;
+    case 'atteindre': atteindre(+el.dataset.pick); break;
+    case 'reglages': reglages(); break;
+    case 'bilan': bilan(); break;
+    case 'plus-verset': menuVerset(+el.dataset.k); break;
+    case 'notes': listeMarques(true); break;
+    case 'retour-verset': fermeFeuilles(); arret(); montreLecteur(+el.dataset.s,+el.dataset.k); break;
+    case 'train': exercice('choix',+el.dataset.k); break;
+    case 'reciter': exercice('oral',+el.dataset.k||premierVisible()); break;
+    case 'hors':
+      var verse=+el.dataset.k||premierVisible();
+      arret(); fermeFeuilles(); ouvreHors(function(){ ecouter([[E.sur,verse]],1,false); }); break;
     case 'err-ok': garderErreur(false); break;
     case 'err-x': garderErreur(true); break;
     case 'hc-dl': (function(n,v){ telecharger(v,n,function(){ if(HC_N===n&&T.classList.contains('f-hors'))peindreHors(); }); })(HC_N,qari()); break;
@@ -881,14 +1290,21 @@ function clic(e){
     case 'ferme': fermeFeuilles(); break;
     case 'sourates': ouvreFeuille('sourates'); break;
     case 'qari': listeQari(); ouvreFeuille('qari'); break;
-    case 'marques': case 'marques-liste': listeMarques(); ouvreFeuille('marques'); break;
-    case 'trad': var on=!el.classList.contains('on'); el.classList.toggle('on',on); el.setAttribute('aria-pressed',on?'true':'false'); el.querySelector('.cor-bx').textContent=on?'✓':''; T.classList.toggle('sans-trad',!on); ecrire(K_TRAD,on); majRail(); break;
-    case 'mq': var k=+el.dataset.k, M=lire(K_MARQUES,[]), i=M.findIndex(function(m){ return m[0]===E.sur&&m[1]===k; }); if(i>=0)M.splice(i,1); else M.push([E.sur,k]); ecrire(K_MARQUES,M); el.classList.toggle('on',i<0); break;
+    case 'marques': listeMarques(false); break;
+    case 'trad': var v=premierVisible(), on=T.classList.contains('sans-trad'); traduction(on); ecrire(K_TRAD,on); aller(E.sur,v); break;
+    case 'mq': var k=+el.dataset.k, M=favoris(), i=M.findIndex(function(m){return m[0]===E.sur&&m[1]===k;});
+      if(i>=0)M.splice(i,1); else M.push([E.sur,k]); ecrire(K_MARQUES,M);
+      el.setAttribute('aria-pressed',String(i<0)); el.classList.toggle('lc-ajout',i<0); break;
     case 'vj': arret(); ecouter([[E.sur,+el.dataset.k]],1,false); break;
-    case 'jouer': if(lecture){ if(lecture.pause)reprendre(); else suspendre(); } else if(demanderHors())ouvreHors(function(){ ecouter(); }); else ecouter(); break;
+    case 'jouer':
+      if(lecture){ if(lecture.pause)reprendre(); else suspendre(); }
+      else{
+        var debut=premierVisible(); if(demanderHors())ouvreHors(function(){ lireDepuis(debut); }); else lireDepuis(debut);
+      }
+      break;
     case 'ecoute': E.v=premierVisible(); panneau(); ouvreFeuille('ecoute'); break;
     case 'boucle': E.boucle=!E.boucle; T.querySelector('.bcl').classList.toggle('on',E.boucle); etiquette(); break;
-    case 'ecouter': fermeFeuilles(); arret(); if(demanderHors())ouvreHors(function(){ ecouter(); }); else ecouter(); break;
+    case 'ecouter': planChoisi=true; fermeFeuilles(); arret(); if(demanderHors())ouvreHors(function(){ ecouter(); }); else ecouter(); break;
     case 'cp': cible=+el.dataset.k; T.querySelectorAll('.cor-cases input').forEach(function(x){ x.checked=!!CK[x.dataset.c]; }); apercuCopie(); ouvreFeuille('copie'); break;
     case 'copier-go': copie(texteVerset(cible,CK),el,'COPIÉ ✓'); break;
     case 'pt': cible=+el.dataset.k; T.querySelector('.cor-lien-u').textContent=lienVerset(E.sur,cible); T.querySelector('[data-a="lien-c"]').textContent='COPIER LE LIEN'; ouvreFeuille('partage'); break;
@@ -913,20 +1329,38 @@ function change(e){
 }
 function saisie(e){
   if(!e.target.matches('.cor-cherche2'))return;
-  var v=e.target.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  e.target.parentNode.querySelectorAll('.cor-srow, .cor-mrow').forEach(function(r){ var x=r.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); r.style.display=x.indexOf(v)>=0?'':'none'; });
+  var q=nomNormalise(chiffres(e.target.value));
+  e.target.parentNode.querySelectorAll('.cor-mrow').forEach(function(r){r.hidden=!correspond(+r.dataset.s,q);});
 }
 
 /* ── l'entrée et la sortie ── s, k : une sourate et un verset (les piliers et la prière y renvoient) ; sans eux, la liste */
-window.coranOuvrir=function(s,k){
-  monte(); ECR=lire(K_ECRITURE,null)||{m:'simple',c:1}; ERR=erreursCoran().l; T.classList.toggle('cor-tjc',!!ECR.c);   // relus à chaque ouverture
-  entretienHors(); montreListe(); T.classList.add('on'); fermeFeuilles(); texteAuto();
-  SES.gain=0; CPT.dernier=Date.now(); clearInterval(MINUT); MINUT=setInterval(tic,1000);
-  if(typeof s==='number'&&s>=1&&s<=114)montreLecteur(s,typeof k==='number'&&k>0?k:0);
-};
-window.coranFermer=function(){
-  if(!T)return; arret(); cacheBulle(); fermeFeuilles(); crayon(false); if(MEMO)memo(false);
-  var ouvert=T.classList.contains('on'); T.classList.remove('on'); noteDerniere(); clearInterval(MINUT); MINUT=null;
-  var g=SES.gain; SES.gain=0; if(ouvert&&g>0)finLecture(g);
-};
+function ouvrir(s,k,jade,saved){
+  monte(); JADE=jade;
+  ECR=lire(K_ECRITURE,null)||{m:'simple',c:1}; ERR=erreursCoran().l; T.classList.toggle('cor-tjc',!!ECR.c);
+  if(T.classList.contains('on')){arret(); noteDerniere();}
+  entretienHors(); T.classList.add('on'); fermeFeuilles(); texteAuto();
+  SES.gain=0; SES.serie=false; CPT.jour=today(); CPT.dernier=Date.now(); clearInterval(MINUT); MINUT=setInterval(tic,1000);
+  T.querySelector('.lc-note').hidden=true;
+  if(positionValide(s,1)){
+    T.querySelector('.cor-lect').hidden=true;
+    T.querySelector('.cor-liste').hidden=false;
+    T.querySelector('.cor-liste').innerHTML=bouton('fermer','Retour',icon('back'),'lc-retour')+'<p class="cor-vide">Chargement…</p>';
+    montreLecteur(s,positionValide(s,k)?k:1);
+  }else montreListe(!!saved);
+}
+function fermer(silencieux){
+  if(!T||!T.classList.contains('on'))return;
+  ++pageLecture; noteDerniere(); arret(); cacheBulle(); fermeFeuilles(); crayon(false); if(MEMO)memo(false);
+  T.classList.remove('on'); clearInterval(MINUT); MINUT=null;
+  var g=SES.gain, serie=SES.serie; SES.gain=0; SES.serie=false;
+  if(silencieux)return;
+  if((g>0||serie)&&finLecture(g))return;
+  if(JADE&&window.jadeRetourCoran)window.jadeRetourCoran();
+}
+window.coranOuvrir=function(s,k){ouvrir(s,k,false,false);};
+window.coranFermer=function(){fermer(false);};
+window.jadeSommaire=function(saved){ouvrir(null,null,true,saved);};
+window.jadeOuvrir=function(n,k){ouvrir(n,k,true,false);};
+window.jadeDerniere=function(){return derniere()||[1,1];};
+window.jadeListe=LISTE;
 })();

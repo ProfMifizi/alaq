@@ -44,11 +44,19 @@ self.onmessage=({data:d})=>{
     if(prise===d.prise){prise=-1;cache.clear();}
     return;
   }
+  if(prise!==d.prise)cache.clear();
   prise=d.prise;
   file=file.then(async()=>{
     if(prise!==d.prise)return;
     const x=Float32Array.from(d.pcm,v=>v/32768);
     try{
+      // Recherche libre. Restituer les phonèmes locaux, sans noter les mots.
+      if(d.profil==='__sons'){
+        if(x.length>384000)throw Error('Extrait trop long');
+        const sons=x.length<4000||!x.some(v=>Math.abs(v)>.0015)?[]:await lire(x);
+        if(prise===d.prise)postMessage({id:d.id,resultat:sons.map(([s])=>s)});
+        return;
+      }
       const resultat=await ecouter(x,d.profil,d.fin,async(...args)=>{
         if(prise!==d.prise)throw Error('Interruption');
         return lire(...args);

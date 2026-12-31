@@ -101,9 +101,8 @@ function render(){annulerSuiteNas();
  lecteurAlaq.monter({corps:work,pas:{type:'dictee-mots',mode:'mots',
   manches:[{mot,son:source,pieges:[...keys[id]]}]},
   ecriture:{zone:work,bouton:next,message:msg,rang:review?0:r,nombre:review?1:course.filter(x=>x===n).length,
-   indice,amorce:verse?'مِن ':'',ecoute:verse?'Réécouter le verset':'Réécouter le mot',
+   indice,amorce:verse?'مِن ':'',ecoute:verse?'Réécouter le verset 114:4':'Réécouter le mot',
    explication:n===5?'un mois':n===6?'l’aube':verse?'Les mêmes mots : seule la fin change.':'',
-   credit:verse?'Al-Ḥuṣarī · Quran Foundation · 114:4':'',
    ecouteRequise:!ready,sansModele:ready,piste:a=>player=a,pret:()=>ready=true,
    toucher:clearHints,aide:fn=>aideEcriture=fn,
    erreur:()=>{reponseSerieNas(false);ratesNas.add(i);miss.add(i);lost.add(n);$('#drops').textContent=Math.max(0,7-lost.size)},
@@ -115,7 +114,7 @@ function render(){annulerSuiteNas();
    }
   }})
 }
-function advance(){apresSonNas(()=>player,avancerNas)}
+function advance(){continuerNas(stop,avancerNas)}
 function avancerNas(){
  if(!done)return
  if((review||i===14)&&!queue.length){

@@ -593,7 +593,13 @@ function _ton(o){ _TONS.add(o); o.onended=function(){ _TONS.delete(o); }; return
 function _coupeTons(){ _TONS.forEach(function(o){ try{ o.stop(); }catch(e){} }); _TONS.clear(); }
 /* iOS : le moteur WebAudio se tait quand le téléphone est en mode silencieux, alors que les voix (<audio>) sonnent ; la marque
    sonore n'était donc entendue que si une voix venait de jouer. « playback » la range avec les voix (Safari 16.4+). */
-function sessionAudio(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'; }catch(e){} }
+function sessionAudio(){
+  try{
+    const session=navigator.audioSession;
+    // Un geste pendant la récitation ne doit pas refermer l’entrée du micro.
+    if(session&&session.type!=='playback'&&session.type!=='play-and-record')session.type='playback';
+  }catch(e){}
+}
 /* ⛔ LA MARQUE SONORE PASSE PAR UN LECTEUR <audio>, comme les voix (Myriam, 14/12 : muette en silencieux, et la fin de leçon parfois
    muette sonnerie allumée). Sur iPhone, le moteur Web Audio obéit à l'interrupteur silencieux (la session « playback » ne l'en a pas
    sorti sur son téléphone), et après une longue leçon il peut se dire « running » sans plus rien faire sortir : le repli ne partait

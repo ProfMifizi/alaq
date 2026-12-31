@@ -222,12 +222,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='voyage-retours-web-446';
+const BUILD='jade-web-452';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2026-12-30T19:46';
+const BUILD_DATE='2026-12-31T08:29';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -235,7 +235,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=446;
+const BUILD_NUM=452;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -431,6 +431,10 @@ function returnFromPlayer(){
      Sans rappels.js, ou en le quittant à moitié, rien ne change. */
   try{ if(typeof rappelAuRetour==='function'&&rappelAuRetour())return; }catch(e){}
   if(window.__alaqPuits?.reprendre())return;
+  if(window.jadeMots?.retour())return;
+  if(window.jadeFinExercices?.())return;
+  if(backTo==='coran'){ backTo=null;window.jadeRetourCoran();return; }
+  if(backTo==='reviser'&&window.jadeRetourPuits){backTo=null;window.jadeRetourPuits();return;}
   if(backTo==='reviser'){ backTo=null; showTab('reviser'); }
   else if(backTo==='cours'){ backTo=null; showTab('cours'); }
   else if(backTo==='islam'){ backTo=null; refreshStats(); showTab('islam'); }   // la fin d'une lecture du Coran (coran.js)
@@ -731,6 +735,11 @@ function monterVoyageAutonome(doc,disque){
       validation=nom==='VALIDER';
       if(!validation){
         annulerEffet();passage=true;effacer();evenement('suite');
+        if(cible===cta&&nom==='CONTINUER'){
+          for(const piste of voix)piste.pause();
+          voix.clear();
+          stopAudio({ecran:true});
+        }
         // Une ancienne récompense lancée sur Continuer ne doit pas rejouer.
         vue.queueMicrotask(()=>{passage=false});
       }
@@ -859,6 +868,9 @@ function monterVoyageAutonome(doc,disque){
     rang.innerHTML='<button type="button" class="p-flag" aria-label="Signaler un problème">⚑</button>';
     pied.before(rang);
     const drapeau=rang.firstChild;
+    // Un oral peut déjà être monté au chargement du disque.
+    const pauseOrale=doc.querySelector('.commun .pause-orale');
+    if(pauseOrale)drapeau.before(pauseOrale);
     const etape=doc.getElementById('step');
     function ecran(){
       if(boite.querySelector('.nas-correction'))return 'On corrige tes erreurs';
@@ -2510,7 +2522,7 @@ document.addEventListener('voyage:finFermee',ev=>{
   ev.preventDefault();halte(p);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&boite()?.classList.contains('vp-actif'))couper()});
-window.__alaqPuits={soif,fermer,commencer,reprendre};
+window.__alaqPuits={soif,fermer,commencer,reprendre,bilanJade:p=>{bilan=p}};
 })();
 
 /* Seuls les touchers sur une affiche chargent le lecteur. Le passage au format paysage

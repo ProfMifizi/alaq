@@ -84,7 +84,7 @@ function playLetterAnim(btn,L,c){
   });
   T(function(){W.innerHTML=L;Bar.style.width='0';Ro.textContent='';},t);
 }
-function coursSignsHTML(){
+function coursSignsHTML(contenuSeul){
   var SIGNS=[
     {t:'Les voyelles courtes ('+arReveal('ḥarakāt','حَرَكَات')+')', d:'Un petit signe donne un son bref.', c:[['مَ','a'],['مِ','i'],['مُ','ou']]},
     {t:'Les prolongations ('+arReveal('madd','مَدّ')+')', d:'Une lettre (ا ي و) étire la voyelle, deux fois plus longue.', c:[['مَا','â'],['مِي','î'],['مُو','û']]},
@@ -94,12 +94,13 @@ function coursSignsHTML(){
        (journal : ui/reviser.js · le tanwīn مًا) */
     {t:'Le '+arReveal('tanwīn','تَنْوِين'), d:'Un « n » à la fin (indéfini) : dhammatayn, kasratayn, fathatayn.', c:[['مٌ','oun'],['مٍ','in'],['مًا','an']]},
   ];
-  return '<div class="ccard acc'+(tachkilOpen?' open':'')+'">'+
+  const signeAvant=contenuSeul?'':'<div class="ccard acc'+(tachkilOpen?' open':'')+'">'+
     '<button class="acc-h" onclick="tachkilToggle()">'+
       '<span style="flex:1;display:flex;align-items:center;gap:10px;min-width:0">'+
         icoCreme('menu-cours','prm-ic')+' <span class="acc-tt">'+arReveal('Tachkīl','تَشْكِيل')+' · les signes de lecture</span>'+
       '</span><span class="acc-chev">'+(tachkilOpen?'▾':'▸')+'</span></button>'+
-    '<div class="acc-b">'+SIGNS.map(function(g){
+    '<div class="acc-b">';
+  return signeAvant+SIGNS.map(function(g){
       return '<div class="sgn-card"><div class="sgn-head">'+g.t+'</div>'+
         '<div class="sgn-chips">'+g.c.map(function(x){
           /* ⛔ une puce sans prise est désactivée, jamais jouée : elle enseigne le signe à l'œil
@@ -109,7 +110,7 @@ function coursSignsHTML(){
             '><span class="chip-ar">'+x[0]+'</span><span class="chip-ro">'+x[1]+'</span></button>';
         }).join('')+'</div>'+
         '<div class="sgn-desc">'+g.d+'</div></div>';
-    }).join('')+'</div></div>';
+    }).join('')+(contenuSeul?'':'</div></div>');
 }
 // A : un mot de la Fātiḥa contenant la lettre
 /* la lettre EXACTE d'abord, la famille ensuite : letterKey confond ا أ إ آ ٱ, et أ rendait اللَّهِ, sans hamza

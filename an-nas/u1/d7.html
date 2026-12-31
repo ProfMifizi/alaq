@@ -29,7 +29,6 @@ let releaseOral=()=>{}
 function recorder(one,words,src){
  title(one?'Lis et dis':'Lis à voix haute')
  releaseOral=oralLocal({box:work,words,available:!one||!!audio[src],stopModel:stop,model:(b,cb)=>play(src,b,ok=>{state();cb(ok)}),skip:()=>{quiet=true;render()},finish:ok=>action('CONTINUER',ok?advance:null)})
- if(!one)credit()
 }
 addEventListener('pagehide',()=>{stop();releaseOral()})
 
@@ -108,7 +107,6 @@ function cleanup(){
  stop();releaseOral();if(game)M.arreter(game);game=null;lit=false
  lecteurAlaq.repos();work.removeAttribute('data-moteur')
 }
-function credit(){el('note','<small>Al-Ḥuṣarī · Quran Foundation</small>')}
 function hunt(){
  title('Retrouve ce mot dans le verset')
  const cible=k?[1,4][opts]:3,son=k?[7,8][opts]:5
@@ -117,7 +115,6 @@ function hunt(){
    options:V[k],carte:v=>({classe:'chip',type:'ar',visuel:ar(v)})
  })
  const rec=sound('Écouter le verset',b=>play(k?'110':'113',b))
- credit()
  AlaqChoix.monter({quitter:stop,
    boutons:bs,bons:[bs[cible]],next,toucher:touch,actif:()=>box.isConnected,
    verdict({ok}){
@@ -155,7 +152,6 @@ function oral(){
      pass()
    }
  })
- if(!one)credit()
  function lire(){
    selection.modele(true)
    play(src,speaker,ok=>{
@@ -202,7 +198,7 @@ function render(){annulerSuiteNas();
  $('#fill').style.width=100*idx/queue.length+'%'
  ;({b:bubbles,o:oral,v:hunt,d:meaning,m:meaning}[type]||cards)()
 }
-function advance(){apresSonNas(()=>player||AlaqChoix.pisteMot(),avancerNas)}
+function advance(){continuerNas(stop,avancerNas)}
 function avancerNas(){
  visited.add(id)
  if(++idx<queue.length)return render()

@@ -54,7 +54,7 @@ function action(t,fn){next.textContent=t;next.disabled=!fn;next.onclick=fn||null
 function ready(t='CONTINUER'){done=true;action(t,advance);help=()=>next}
 function fault(t,b){reponseSerieNas(false);msg.textContent=t;if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
  {ratesNas.add(q);lost.add(n);miss.add(q);$('#drops').textContent=Math.max(0,7-lost.size)}}
-function advance(){apresSonNas(()=>voice||AlaqChoix.pisteMot(),avancerNas)}
+function advance(){continuerNas(stop,avancerNas)}
 function avancerNas(){
  if(++pos===list.length){
  if(miss.size){review=true;list=[...miss];miss.clear();pos=0;return correctionNas(render)}

@@ -24799,8 +24799,8 @@ const lettresMuettes = {
 
     b.innerHTML =
       '<div class="q-title">' + lier(ech$1(pas.consigne), pas.lies) + '</div>' +
-      '<div class="lm-outils"><button type="button" class="lm-spk" id="lmSpk" aria-label="Écouter le verset">' + hautParleurSVG() + '</button>' +
-        (pas.recitant ? '<span class="lm-nom">' + ech$1(pas.recitant) + '</span>' : '') + '</div>' +
+      '<div class="lm-outils"><button type="button" class="lm-spk" id="lmSpk" aria-label="Écouter le verset"' + (pas.recitant ? ' aria-describedby="lmRecitant"' : '') + '>' + hautParleurSVG() + '</button>' +
+        (pas.recitant ? '<span hidden id="lmRecitant">' + ech$1(pas.recitant) + '</span>' : '') + '</div>' +
       '<div class="lm-ligne" id="lmLigne" dir="rtl" lang="ar">' + (Array.isArray(pas.groupes) ? htmlGroupes(mots, pas.groupes, null, (u, m) => balisageMot(u, m)) : balisage(mots)) + '</div>' +
       (plusieurs ? '<div class="lm-compte" id="lmCompte" aria-live="polite"></div>' : '');
 

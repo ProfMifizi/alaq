@@ -117,7 +117,9 @@ function renderParams(){
     /* le récitateur se choisit ici seulement : la même feuille que le Qorān, un seul S.qari */
     '<div class="ccard"><div class="ctt"><h3><img class="prm-ic" src="'+ico('prm-voix')+'" alt=""> Récitateur</h3></div>'+
       '<button class="prm-row" onclick="openQari()">'+escHTML(qariCur().fr)+'<span style="color:var(--muted)">›</span></button>'+
+      '<p class="prm-row prm-lit">Exercices d’An-Nās<span>Al-Ḥuṣarī · Quran Foundation</span></p>'+
     '</div>'+
+    '<div id="partage-oral" class="ccard" hidden></div>'+
     '<div class="ccard"><div class="ctt"><h3><img class="prm-ic" src="'+ico('prm-objectif')+'" alt=""> Objectif quotidien</h3></div>'+
       '<div class="prm-goals">'+['5','10','15','20'].map(function(m){
         return '<button class="prm-goal'+(obj===m?' sel':'')+'" onclick="prmObjectif(\''+m+'\')">'+m+' min</button>';
@@ -142,6 +144,7 @@ function renderParams(){
     '</div>';
     _armerLectureFile();
     _armerEssaiOral();
+    window.AlaqPartageOral?.reglages(document.getElementById('partage-oral'))
   }
 
 /* LA FILE D'ENVOI, INVISIBLE POUR LES ÉLÈVES : sept tapotements sur le numéro de version, chacun

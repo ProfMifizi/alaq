@@ -453,6 +453,7 @@ html:where([data-atelier=registre]).clair .orl-mot.vu{background:#F3E4CB}
 :where([data-atelier=decouverte]) #work .input .aux{width:clamp(50px,17cqw,64px)}
 :where([data-atelier=decouverte]) #work .choices.col{flex-shrink:1;min-height:0}
 :where([data-atelier=decouverte]) main.loupe-on :is(.letter,.card):has(>.glyph){padding:0!important;min-height:44px!important}
+:where([data-atelier=decouverte]) main.loupe-on #meet > .letter:has(>.glyph){flex-shrink:1}
 @container(height < 670px){
  :where([data-atelier=decouverte]) #work:has(.choices.col){gap:14px}
  :where([data-atelier=decouverte]) main.loupe-on #work.dict{gap:9px}
@@ -547,6 +548,13 @@ html:where([data-atelier=registre]).clair .orl-mot.vu{background:#F3E4CB}
 :where([data-atelier=lecture]) .credit{font-size:14px;color:var(--info);margin-top:4px}
 :where([data-atelier=lecture]) [lang=ar]{direction:rtl;font:500 min(10cqw,38px)/1.8 var(--ar)}
 :where([data-atelier=lecture]) #verse{margin:auto 0;font-size:min(12.9cqw,44px);text-wrap:balance;padding:8px 0}
+/* Au zoom, resserrer les lignes du verset sur les petits écrans sans réduire les lettres. */
+@container (height < 680px) {
+  :where([data-atelier=lecture]) main.loupe-on #verse:has(> .word){line-height:1.32;padding-block:0}
+}
+@container (height < 500px) {
+  :where([data-atelier=lecture]) main.loupe-on #verse:has(> .word){line-height:1.16}
+}
 :where([data-atelier=lecture]) .word,:where([data-atelier=lecture]) .line button{white-space:nowrap;display:inline-block;margin:0 .09em}
 :where([data-atelier=lecture]) i{font-style:normal;cursor:pointer;touch-action:none}
 :where([data-atelier=lecture]) .gold,:where([data-atelier=lecture]) .gold button,:where([data-atelier=lecture]) .gold i{color:var(--gold2)}
@@ -571,7 +579,6 @@ html:where([data-atelier=registre]).clair .orl-mot.vu{background:#F3E4CB}
 @keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 :where([data-atelier=lecture]) #hand{position:absolute;left:45%;top:3%;font-size:28px;pointer-events:none;animation:tap .75s infinite}
 @keyframes tap{50%{transform:scale(.7)}}
-:where([data-atelier=lecture]) #lens{position:fixed;z-index:5;pointer-events:none;font-size:56px;padding:0 15px;border-radius:20px;background:var(--bg);border:2px solid var(--gold)}
 :where([data-atelier=lecture]) #msg{font-size:15px;min-height:27px}
 :where([data-atelier=lecture]) .ok{color:var(--gold2)!important}
 
@@ -662,7 +669,6 @@ html:where([data-atelier=registre]).clair .orl-mot.vu{background:#F3E4CB}
 :where([data-atelier=lecture]) #hand{left:10%;top:12%}
 :where([data-atelier=lecture]) h1 b[lang]{font-size:35px}
 :where([data-atelier=lecture]) .word{position:relative;cursor:pointer;touch-action:none}
-:where([data-atelier=lecture]) #lens .word{margin:0}
 :where([data-atelier=lecture]) #grid .tile,:where([data-atelier=lecture]) #book .line button{position:relative}
 :where([data-atelier=lecture]) .word i{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 var(--droite) 0 var(--gauche))}
 :where([data-atelier=lecture]) .word i:is(.gold,.hint,.bad)::before{content:attr(data-mot)}
@@ -1357,4 +1363,3 @@ html[data-atelier="lecture"][data-alaq-disque="4"][data-voyage-disque] #work #bo
 html[data-atelier="lecture"][data-alaq-disque="4"] #work #grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:100%}
 html[data-atelier="lecture"][data-alaq-disque="4"] #work #grid .tile{min-width:0;font:inherit;line-height:1.85}
 html[data-atelier="lecture"][data-alaq-disque="4"] #work #grid .tile:disabled{opacity:1}
-html[data-atelier="lecture"][data-alaq-disque="4"] #lens{max-width:100vw}
