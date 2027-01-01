@@ -1448,12 +1448,98 @@ function startQuranRecite(){
   const qs=SR.verses.map(function(v,vi){return {type:'recite',vi:vi};});
   launchQuranReview(qs);
 }
+/* Réécoute de la séance d’Al-Fātiḥa. Les prises ne font partie ni du
+   profil ni de la file des exercices, dont l'application peut garder copie. */
+let reecouteFatiha=null;
+function ouvrirReecouteFatiha(file){
+  const prises=new Map(),etat=S;
+  const lecteur=document.getElementById('player'),bilan=document.getElementById('finish');
+  const actif=()=>file===QUEUE&&etat===S&&reecouteFatiha===session;
+  let bouton,piste,url,libelle;
+  function couper(){
+    if(!piste)return;
+    piste.onended=piste.onerror=piste.onpause=null;
+    piste.pause();piste.removeAttribute('src');piste.load();
+    if(_curAudio===piste)_curAudio=null;
+    piste=null;
+    if(url)URL.revokeObjectURL(url);
+    url=null;bouton.textContent=libelle;
+  }
+  function fermer(){
+    veille.disconnect();
+    window.removeEventListener('pagehide',fermer);
+    document.removeEventListener('visibilitychange',suspendre);
+    document.removeEventListener('voyage:finFermee',fermer);
+    couper();prises.clear();bouton?.remove();
+    if(reecouteFatiha===session)reecouteFatiha=null;
+  }
+  function suspendre(){if(document.hidden)couper();}
+  function ecouter(){
+    if(!actif()||!bilan.classList.contains('on'))return fermer();
+    if(piste)return couper();
+    stopAudio();
+    const ordre=[...prises.keys()].sort((a,b)=>a-b);
+    const son=piste=new Audio();
+    _curAudio=son;
+    function echec(){
+      if(piste!==son)return;
+      couper();toast('Réécoute indisponible. Réessaie.');
+    }
+    // Garder le même élément pour enchaîner les prises sous WebKit.
+    function suite(){
+      if(piste!==son)return;
+      if(!actif()||!bilan.classList.contains('on'))return fermer();
+      if(!ordre.length||document.hidden)return couper();
+      const vi=ordre.shift();
+      if(url)URL.revokeObjectURL(url);
+      bouton.textContent='Arrêter · verset '+(vi+1);
+      try{
+        url=URL.createObjectURL(prises.get(vi));son.src=url;
+        son.play()?.catch(echec);
+      }catch{echec();}
+    }
+    son.onended=suite;son.onerror=echec;
+    son.onpause=()=>{if(son.paused&&!son.ended&&piste===son)couper();};
+    suite();
+  }
+  const veille=new MutationObserver(()=>{
+    if(!actif()||!(bouton?bilan:lecteur).classList.contains('on'))fermer();
+  });
+  const session={
+    file,
+    memoriser(vi,son){
+      if(!actif()||bouton||file[qi]?.vi!==vi)return;
+      if(son?.size)prises.set(vi,son);else prises.delete(vi);
+    },
+    afficher(){
+      if(!actif()||!prises.size)return fermer();
+      bouton=document.createElement('button');
+      bouton.id='rec-fatiha';bouton.type='button';
+      libelle='Réécouter · '+prises.size+' sur '+SOURATES[0].verses.length;
+      bouton.textContent=libelle;bouton.onclick=ecouter;
+      document.getElementById('fin-extra').append(bouton);
+    },
+    fermer
+  };
+  for(const el of [lecteur,bilan])veille.observe(el,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pagehide',fermer);
+  document.addEventListener('visibilitychange',suspendre);
+  document.addEventListener('voyage:finFermee',fermer);
+  return session;
+}
+
 /* — enregistrement de la récitation (marche aussi sur iPhone) — */
 let _rec=null;
 function recPreparer(body,verset,mots){
   _rec?.nettoyage();
+  if(reecouteFatiha&&reecouteFatiha.file!==QUEUE)reecouteFatiha.fermer();
+  if(REVIEW&&curSourate===0&&QUEUE.length>1&&QUEUE.every(p=>p.type==='recite')){
+    reecouteFatiha??=ouvrirReecouteFatiha(QUEUE);
+  }
+  const seance=reecouteFatiha;
   const fermer=window.oralLocal({
     box:body, words:mots, suiviVocal:false, stopModel:stopAudio,
+    priseLocale:seance?son=>seance.memoriser(verset,son):undefined,
     libelleFin:'Je valide ma récitation', skip:recValidate,
     model(b,fin){
       const a=playVerse(verset);
@@ -1590,6 +1676,7 @@ function finishReview(){
   window._vfGraines=0; window._vfRecord=false;
   fillFinishConstance();
   document.getElementById('finish').classList.add('on');
+  reecouteFatiha?.afficher();
   /* ⚠️ chaque effet seul sous son try : un confetti qui lève ne doit jamais emporter le son ni la danse (Myriam, 03/11 : « des fois j'ai le son et la mascotte qui danse, des fois non ») */
   try{ confettiBurst(); }catch(e){}
   try{ reveilAudio(); }catch(e){}

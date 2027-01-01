@@ -432,7 +432,19 @@ function jouerFichier(nom,o){
   spkOff(); spkOn(o.el);
   const gen=_sndGen;
   let fini=false;
-  const termine=function(){ if(fini||gen!==_sndGen)return; fini=true; spkOff(); if(o.fin)o.fin(); };
+  const modele=o.el?.id==='spkBig'?o.el:null;
+  const libelle=modele?.getAttribute?.('aria-label')||'Écouter';
+  const termine=function(lu){
+    if(fini||gen!==_sndGen)return;
+    fini=true; spkOff();
+    if(modele&&lu!==true){
+      modele.dataset.relance='1';
+      modele.setAttribute('aria-label','Son indisponible. Toucher pour réessayer');
+    }
+    // Les anciennes activités demandent seulement la fin de l'attente.
+    // Le parcours des syllabes exige en plus une lecture terminée.
+    if(o.fin){if(o.confirmer)o.fin(lu===true);else o.fin();}
+  };
   /* ⛔ Aucune voix de machine : un son absent est un silence, et termine rend la main
      (CONTINUER s'allume). Le trou est signalé au portillon (outils/verifier-son.mjs). */
   if(!nom){ setTimeout(termine,120); return; }
@@ -455,7 +467,15 @@ function jouerFichier(nom,o){
       globalThis.AlaqEcoute?.lier(lecteur,o.el);
       let parti=false,clos=false;
       const actif=()=>!clos&&!fini&&gen===_sndGen&&_curAudio===lecteur;
-      const demarre=()=>{parti=true;};
+      const demarre=()=>{
+        if(!actif())return;
+        parti=true;
+        if(modele?.dataset.relance){
+          delete modele.dataset.relance;
+          modele.setAttribute('aria-label',modele.dataset.libelleEcoute||'Écouter');
+        }
+      };
+      if(modele&&!modele.dataset.relance)modele.dataset.libelleEcoute=libelle;
       const cloturer=()=>{
         clos=true;
         lecteur.removeEventListener?.('playing',demarre);
@@ -497,11 +517,27 @@ function jouerFichier(nom,o){
         },80);
       };
       lecteur.addEventListener('playing',demarre,{once:true});
-      lecteur.onended=()=>{if(actif()){cloturer();termine();}};
+      lecteur.onended=()=>{if(actif()){cloturer();termine(true);}};
       lecteur.onerror=echec;
       try{const p=lecteur.play();if(p&&p.catch)p.catch(echec);}catch(err){echec(err);}
-      // Ne pas interrompre un téléchargement en cours.
-      setTimeout(()=>{if(actif()&&!parti&&lecteur.paused&&lecteur.readyState===0)echec();},1400);
+      // Une demande Range peut rester ouverte, sans playing ni error.
+      // Garder le téléchargement tant qu'on n'a pas la copie locale complète.
+      setTimeout(async()=>{
+        if(!actif()||parti||lecteur.currentTime>0||lecteur.readyState!==0)return;
+        if(lecteur.paused)return echec();
+        if(!modele||secours||typeof caches==='undefined'||!url.startsWith(DOSSIER))return;
+        try{
+          const r=await caches.match(url);
+          if(r?.status!==200)return;
+          const copie=await r.blob();
+          if(!copie.size||!actif()||parti||lecteur.currentTime>0||lecteur.readyState!==0)return;
+          const chemin=URL.createObjectURL(copie);
+          setTimeout(()=>URL.revokeObjectURL(chemin),10000);
+          cloturer();lecteur.pause();
+          _curAudio=audioBeni(chemin);
+          lancer(_curAudio,true);
+        }catch{/* La lecture directe garde son délai habituel. */}
+      },1400);
     };
     lancer(a,false);
     /* ⚠️ 6 s, pas plus : ce filet borne l'attente de CONTINUER, et asmFini appelle la
@@ -513,7 +549,7 @@ function jouerFichier(nom,o){
 /* ── le vocabulaire : raccourcis d'une ligne vers la porte, sans logique — l'appel dit
    ce qu'il veut entendre, et les appelants existants n'ont pas eu à changer. */
 function speak(t){ jouer(t); }
-function sayLetterName(L,fin,el,relecture){ jouer(L,{fin:fin,el:el,relecture}); }
+function sayLetterName(L,fin,el,relecture,confirmer){ jouer(L,{fin,el,relecture,confirmer}); }
 function sayLetterSound(L,fin){ jouer('son:'+letterKey(L),{fin:fin}); }
 function jouerMot(ar,fin,el,relecture){ jouer(ar,{fin:fin,el:el,relecture}); }
 function spkAudio(t,el){ jouer(t,{el:el||document.getElementById('spkBig'),relecture:true}); }

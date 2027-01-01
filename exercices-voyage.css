@@ -160,6 +160,13 @@ html:not(.clair) #player:where(:not(:has(> .p-d6))) #p-body :is(.m-cell:not(.m-a
 }
 #player:where(:not(:has(> .p-d6))) #p-body :is(.spkbtn,.bigspeak,.dtm-spk,.vspk,.lnc-spk[role=button],.ov-spk,.speak,.lm-spk,:where(.terminaisons,.scb-relier,.scb-corr) .scb-spk-zone):not([disabled]) .spk {color:inherit}
 #player:where(:not(:has(> .p-d6))) #p-body .spkbtn svg {box-sizing:border-box;padding:clamp(8px,2.7vw,12px)}
+/* Si l'écoute échoue, garder la cible à sa place et permettre une relance au geste. */
+#player #spkBig.spkbtn[data-relance]{position:relative}
+#player #spkBig.spkbtn[data-relance] svg{visibility:hidden}
+#player #spkBig.spkbtn[data-relance]::after{
+  content:"Réessayer";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:13px;font-weight:800;line-height:1.15
+}
 #player:where(:not(:has(> .p-d6))) #p-body :is(.spkbtn,.bigspeak,.dtm-spk,.vspk,.lnc-spk[role=button],.ov-spk,.speak,.lm-spk,:where(.terminaisons,.scb-relier,.scb-corr) .scb-spk-zone):has(.spk.on) {
   background:#275976;color:#d4f4ff;box-shadow:0 3px 0 #18394a,0 0 0 4px #68bff22a
 }

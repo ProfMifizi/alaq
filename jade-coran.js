@@ -196,7 +196,22 @@ function setup(){
  else h+='<p class="note">Lis le verset, puis écris-le de mémoire.</p>';
 
  }
+ if(kind==='oral')h+=rowlink('fatiha','Enregistrer Al-Fātiḥa','7 versets · Réécoute à la fin',ic('mic'));
  page(t,h,'',footer(btn('begin','Commencer','primary')));
+}
+// Séance libre distincte du sélecteur des deux juz. Pas de prise automatique.
+function enregistrerFatiha(){
+ if(actif||state.kind!=='oral')return;
+ const avant=curSourate,origine=state,y=window.scrollY;
+ const file=SOURATES[0].verses.map((_,vi)=>({type:'recite',vi}));
+ const retour=()=>{
+   curSourate=avant;
+   if(app&&state===origine)afficher(y);
+ };
+ liberer();curSourate=0;
+ let lance=false;
+ try{lance=window.jadeLancerExercices(file,{sortie:retour,termine:retour})}
+ finally{if(!lance)curSourate=avant}
 }
 function quizsetup(){
  const {kind,picks,mode,filter}=state;
@@ -574,6 +589,7 @@ function action(e){
  case 'part':state.part=+b;return afficher(window.scrollY);
  case 'bridge':state.bridge=b==='bridge';state.part=0;return afficher();
  case 'begin':return demarrer();
+ case 'fatiha':return enregistrerFatiha();
  case 'connect':state={...state.avant,part:0,bridge:true};return demarrer();
  case 'quiz':return nouveau('quizsetup',{kind:b,picks:[114,113,112,111],mode:'both',filter:'all'});
  case 'pick':{const i=state.picks.indexOf(+b);if(i<0)state.picks.push(+b);else state.picks.splice(i,1);return state.refresh()}

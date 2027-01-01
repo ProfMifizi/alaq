@@ -110,20 +110,45 @@ function suivreParole(audio,source,retour,panne,profil,collecte,nombreMots) {
     base=Math.max(base,debut);
     lus=Math.max(lus,debutBloc);
   }
-  let tampon;
+  // Une seule source de PCM par prise. Un AudioWorklet peut avoir été
+  // installé sans jamais recevoir le flux du micro dans la WebView.
+  let tampon,controle,archive=false,positionArchive=0,lectureEnCours=false;
+  function brancheSimple(){
+    const noeud=audio.createScriptProcessor(1024,1,1);
+    noeud.onaudioprocess=e=>{
+      if(noeud===tampon)recevoir(e.inputBuffer.getChannelData(0),e.inputBuffer.sampleRate);
+    };
+    return noeud;
+  }
+  function detacher(noeud){
+    if(noeud.port){
+      noeud.port.onmessage=null;noeud.onprocessorerror=null;
+      noeud.port.close();
+    }else noeud.onaudioprocess=null;
+    try{source.disconnect(noeud);}catch{}
+    try{noeud.disconnect();}catch{}
+  }
+  function changerEntree(){
+    if(ferme||arret||archive||!tampon?.port)return;
+    try{
+      const ancien=tampon, autre=brancheSimple();
+      autre.connect(audio.destination);source.connect(autre);
+      tampon=autre;detacher(ancien);
+    }catch{if(!dernierSon)panne();}
+  }
   if(collecte){
     try{
       tampon=new AudioWorkletNode(audio,'collecte-alaq',{channelCount:1,channelCountMode:'explicit',outputChannelCount:[1]});
       tampon.port.onmessage=e=>recevoir(e.data,audio.sampleRate);
-      tampon.onprocessorerror=()=>{if(!arret&&!ferme)panne();};
+      tampon.onprocessorerror=changerEntree;
     }catch{tampon=null;}
   }
-  if(!tampon){
-    tampon=audio.createScriptProcessor(1024,1,1);
-    tampon.onaudioprocess=e=>recevoir(e.inputBuffer.getChannelData(0),e.inputBuffer.sampleRate);
-  }
-
+  if(!tampon)tampon=brancheSimple();
   source.connect(tampon);tampon.connect(audio.destination);
+  if(tampon.port&&profil)controle=setTimeout(()=>{
+    // Un élève silencieux ne doit pas faire abandonner une collecte active.
+    if(!total)changerEntree();
+  },750);
   async function envoyer(fin=false,reserve=null) {
     if(ferme||travail||entendus.size===nombreMots)return;
     const {pcm,position}=reserve||{pcm:extrait(),position:total};
@@ -194,7 +219,7 @@ function suivreParole(audio,source,retour,panne,profil,collecte,nombreMots) {
   const horizon=Math.ceil(audio.sampleRate*6/1024);
 
   function recevoir(x,frequence){
-    if(arret || ferme)return;
+    if(arret || ferme || archive)return;
     ajouterBloc(x,frequence);
   }
   function ajouterBloc(x,frequence){
@@ -242,37 +267,49 @@ function suivreParole(audio,source,retour,panne,profil,collecte,nombreMots) {
   function debrancher(){
     if(arret)return;
     arret=true;
-    if(tampon.port){
-      tampon.port.onmessage=null;tampon.onprocessorerror=null;
-      tampon.port.close();
-    }else tampon.onaudioprocess=null;
-    try{source.disconnect(tampon);tampon.disconnect();}catch{}
+    clearTimeout(controle);
+    if(!archive)detacher(tampon);
   }
   function annuler(){
     debrancher();ferme=true;blocs.length=0;session?.liberer();fins.length=0;actif?.abort();anneau.fill(0);
   }
-  // WebKit peut alimenter MediaRecorder sans livrer le moindre son au suivi.
-  // Uniquement dans ce cas, réutiliser la prise locale une fois le micro fermé.
-  // Ne jamais superposer ses résultats à ceux d'une autre lecture.
-  async function recuperer(prise){
+  // WebKit peut alimenter MediaRecorder sans livrer le son à Web Audio.
+  // Un fragment isolé n'a pas toujours son en-tête. Décoder la prise locale
+  // depuis le début et analyser uniquement les nouveaux échantillons.
+  async function recuperer(prise,finale){
     let limite;
     try{
       const piste=await Promise.race([
         prise.arrayBuffer().then(buffer=>audio.decodeAudioData(buffer)),
-        new Promise(ok=>{limite=setTimeout(ok,4000)})
+        new Promise(ok=>{limite=setTimeout(ok,finale?4000:1500)})
       ]);
-      if(ferme||!piste||!piste.numberOfChannels)return;
+      if(ferme||(!finale&&arret)||!piste?.numberOfChannels||(!archive&&dernierSon))return;
       const signal=piste.getChannelData(0);
-      blocs.length=0;reste=60*16000;anneau.fill(0);niveaux.length=0;
-      total=base=lus=phase=integrale=pic=repere=fond=0;
-      for(let i=0;i<signal.length;i+=1024)ajouterBloc(signal.subarray(i,i+1024),piste.sampleRate);
+      if(!archive){
+        // Garder le direct si le fragment est silencieux. Le niveau ne sert
+        // qu'au choix de la source, jamais à créditer un mot.
+        if(!signal.some(x=>Math.abs(x)>.0015))return;
+        archive=true;
+        if(!arret)detacher(tampon);
+        blocs.length=0;reste=60*16000;anneau.fill(0);niveaux.length=0;
+        total=base=lus=phase=integrale=pic=repere=fond=0;
+      }
+      for(let i=positionArchive;i<signal.length;i+=1024)
+        ajouterBloc(signal.subarray(i,i+1024),piste.sampleRate);
+      positionArchive=Math.max(positionArchive,signal.length);
     }catch{
-      // Garder la réécoute disponible même si ce codec ne peut pas être décodé.
+      // Certains codecs ne livrent un fichier décodable qu'à l'arrêt.
     }finally{clearTimeout(limite)}
   }
-  return {annuler,signalRecu:()=>dernierSon>0,wav:()=>priseWav(blocs),async finir(prise,apresCapture){
+  async function fragment(parts,type){
+    if(!profil||ferme||arret||lectureEnCours||(!archive&&dernierSon)||!audio.decodeAudioData)return;
+    lectureEnCours=true;
+    try{await recuperer(new Blob(parts,{type}),false);}
+    finally{lectureEnCours=false;}
+  }
+  return {annuler,fragment,signalRecu:()=>dernierSon>0,wav:()=>priseWav(blocs),async finir(prise,apresCapture){
     debrancher();
-    if(!ferme&&apresCapture&&!dernierSon&&prise&&audio.decodeAudioData)await recuperer(prise);
+    if(!ferme&&apresCapture&&(archive||!dernierSon)&&prise&&audio.decodeAudioData)await recuperer(prise,true);
     if(!ferme)apresCapture?.(entendus.size>0||effortAudible(blocs));
     if(!profil||ferme)return;
     if(travail)await travail;
@@ -283,7 +320,7 @@ function suivreParole(audio,source,retour,panne,profil,collecte,nombreMots) {
 }
 // Les révisions libres et les prises avec suivi utilisent le même plateau
 // et le même enregistreur. Aucun profil n'est déduit pour une prise libre.
-window.oralLocal=function({box,words,model,stopModel,skip,finish,available=true,split=0,
+window.oralLocal=function({box,words,model,stopModel,skip,finish,priseLocale,available=true,split=0,
                            suiviVocal=true,libelleFin}){
  const coran=!suiviVocal&&box.id==='p-body'&&window.jadePriseCoran?.();
  if(coran?.profil){
@@ -426,6 +463,7 @@ window.oralLocal=function({box,words,model,stopModel,skip,finish,available=true,
  const partage=!coran&&suiviVocal&&profil?prise.hote.AlaqPartageOral:null
  const envoyerPrise=partage?.debut(profil)
  let partagePossible=false
+ priseLocale?.(null)
  stop();cancel();clear();broken=false;recus.clear();mask(true);display('pending','Ouverture du micro…')
  const t=++turn
  const hote=prise.hote
@@ -483,7 +521,11 @@ window.oralLocal=function({box,words,model,stopModel,skip,finish,available=true,
    local.onstatechange=reprendre
    reprendre()
    let worklet=false
-   try{await local.audioWorklet.addModule(new URL('./an-nas/u1/oral/collecte.js',racineOrale).href);worklet=true}catch{}
+   let limiteModule
+   try{
+     const module=local.audioWorklet.addModule(new URL('./an-nas/u1/oral/collecte.js',racineOrale).href)
+     worklet=await Promise.race([module.then(()=>true),new Promise(ok=>{limiteModule=setTimeout(()=>ok(false),800)})])
+   }catch{}finally{clearTimeout(limiteModule)}
    if(turn!==t)return
    suivi=suivreParole(local,local.createMediaStreamSource(stream),r=>{if(turn===t)reveal(r)},()=>{if(turn===t){broken=true;note.textContent='Suivi indisponible. Tu peux finir ta récitation.'}},analyse,worklet,words.length)
  }catch{cancel()}
@@ -527,6 +569,7 @@ window.oralLocal=function({box,words,model,stopModel,skip,finish,available=true,
      const manqueSignal=suiviVocal&&!effort&&suivi&&!suivi.signalRecu()
      cancel()
      clip=URL.createObjectURL(son)
+     priseLocale?.(son)
      if(manqueSignal){
        display('','Le suivi n’a reçu aucun son. Tu peux réécouter ta prise ou réessayer.')
        return
@@ -561,10 +604,15 @@ window.oralLocal=function({box,words,model,stopModel,skip,finish,available=true,
    }
    r??=new hote.MediaRecorder(input)
    rec=r
-   r.ondataavailable=e=>{if(rec===r&&e.data?.size)parts.push(e.data)}
+   r.ondataavailable=e=>{
+     if(rec!==r||turn!==t||!e.data?.size)return
+     parts.push(e.data)
+     if(analyse&&!demandeArret)suivi?.fragment(parts,r.mimeType||parts[0].type)
+   }
    r.onerror=sansCodec
    r.onstop=()=>{if(demandeArret)terminer();else sansCodec()}
-   r.start()
+   if(analyse&&suivi)r.start(640)
+   else r.start()
  }catch{sansCodec()}
  if(turn!==t)return
  arreter=(normal=false)=>{

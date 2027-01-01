@@ -97,13 +97,14 @@ function render(){annulerSuiteNas();
  if(n===2)return hamza()
  $('h1').textContent=verse?'Écris la fin du verset.':n===8?'Écris en arabe.':'Écris le mot.'
  const r=i-course.indexOf(n),mot=word.replace(/^مِن /,'')
+ const image=n===5||n===6
  const indice=n===5?calendar:n===6?'<img alt="Illustration" src="'+dawn+'">':n===8?['dans','un mal','il a créé'][r]:''
  lecteurAlaq.monter({corps:work,pas:{type:'dictee-mots',mode:'mots',
   manches:[{mot,son:source,pieges:[...keys[id]]}]},
   ecriture:{zone:work,bouton:next,message:msg,rang:review?0:r,nombre:review?1:course.filter(x=>x===n).length,
-   indice,amorce:verse?'مِن ':'',ecoute:verse?'Réécouter le verset 114:4':'Réécouter le mot',
+   indice,amorce:verse?'مِن ':'',ecoute:image?'Aide audio, écouter le mot':verse?'Réécouter le verset 114:4':'Réécouter le mot',
    explication:n===5?'un mois':n===6?'l’aube':verse?'Les mêmes mots : seule la fin change.':'',
-   ecouteRequise:!ready,sansModele:ready,piste:a=>player=a,pret:()=>ready=true,
+   ecouteRequise:!ready,sansModele:ready&&!image,piste:a=>player=a,pret:()=>ready=true,
    toucher:clearHints,aide:fn=>aideEcriture=fn,
    erreur:()=>{reponseSerieNas(false);ratesNas.add(i);miss.add(i);lost.add(n);$('#drops').textContent=Math.max(0,7-lost.size)},
    juste:()=>reponseSerieNas(true),

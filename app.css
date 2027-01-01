@@ -4567,21 +4567,40 @@ html.gtexte #player.on:not(.loupe-on) #p-body:is(:has(> .agrid ~ #fs-c),:has(> .
 #player.on:not(.loupe-on) #p-body > .learn:has(> .ar-tap:only-child){width:min(164px,100%);margin-inline:auto;padding:0;overflow:visible}
 #player.on:not(.loupe-on) #p-body > .learn > .ar-tap:only-child{width:100%;min-height:122px}
 
-/* Réserver la largeur de six ou sept cibles et les intervalles. */
-@media(max-height:663px) and (orientation:portrait){
+/* Réserver la largeur de six ou sept cibles et les intervalles.
+   Le cadre commun utilise --vg-marge pour la réserve latérale. */
+@media(max-height:724px) and (orientation:portrait){
  #player.on:not(.loupe-on) #p-body:is(:has(> .agrid ~ #fs-c),:has(> .tapset.compact)){
-   padding-inline:calc(clamp(6px,calc(5vw - 10px),14px) / var(--grille-z))
+   --vg-marge:min(clamp(14px,4.6vw,22px),max(6px,calc(40vw - 121px)))
  }
 }
 /* Pour les 28 lettres, conserver une surface tactile de 44 pixels, même
    avec la barre d'adresse et le verdict. L'ordre de lecture ne change pas. */
-@media(max-height:663px) and (orientation:portrait){
+@media(max-height:724px) and (orientation:portrait){
  #player.on:not(.loupe-on) #p-body > :is(.agrid:not(.agrid-rl):has(~ #fs-c),.tapset.compact):has(>:nth-child(28):last-child){
    grid-template-columns:repeat(6,minmax(0,1fr));column-gap:calc(7px / var(--grille-z));
    grid-template-rows:repeat(5,minmax(0,1fr));min-height:calc(220px / var(--grille-z) + 4 * var(--grille-gap));max-height:332px
  }
 }
+/* Sur fenêtre très courte avec barre Android, espacer moins les rangées
+   pour garder la dernière rangée au-dessus du compteur. */
+@media(max-height:570px) and (orientation:portrait) and (max-width:409px){
+ #player.on:not(.loupe-on) #p-body:has(> .tapset.compact){
+   --grille-gap:calc(4px / var(--grille-z))
+ }
+ #player.on:not(.loupe-on) #p-body:has(> .tapset.compact) > .vg-consigne{
+   --vg-taille:calc(36px / var(--grille-z))!important
+ }
+}
+/* Sept colonnes seulement si chaque lettre garde sa cible de 44 px.
+   La grille avec les hamzas conserve sa rangée réservée plus bas. */
 @media(max-height:570px) and (orientation:portrait) and (min-width:372px){
+ #player.on:not(.loupe-on) #p-body > .agrid:not(.agrid-rl):has(~ #fs-c):has(>:nth-child(28):last-child){
+   grid-template-columns:repeat(7,minmax(0,1fr));
+   grid-template-rows:repeat(4,minmax(0,1fr));min-height:calc(176px / var(--grille-z) + 3 * var(--grille-gap));max-height:252px
+ }
+}
+@media(max-height:570px) and (orientation:portrait) and (min-width:410px){
  #player.on:not(.loupe-on) #p-body > :is(.agrid:not(.agrid-rl):has(~ #fs-c),.tapset.compact):has(>:nth-child(28):last-child){
    grid-template-columns:repeat(7,minmax(0,1fr));
    grid-template-rows:repeat(4,minmax(0,1fr));min-height:calc(176px / var(--grille-z) + 3 * var(--grille-gap));max-height:252px

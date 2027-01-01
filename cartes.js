@@ -461,15 +461,32 @@
     })
     let index=0,actif=false
     const cible=()=>cases.find(b=>b.dataset.syllabe===path[index])
-    cible()?.classList.add('lit')
+    function indiquerCible(){
+      const b=cible()
+      if(!b)return
+      b.classList.add('lit')
+      b.setAttribute('aria-current','step')
+    }
+    indiquerCible()
     for(const b of cases)b.onclick=async()=>{
       if(actif)return
       actif=true;b.classList.add('playing')
-      try{await son(b.dataset.syllabe,b)}finally{b.classList.remove('playing');actif=false}
-      if(!board.isConnected||b!==cible())return
+      // An-Nās résout après sa propre relance. Un échec explicite
+      // laisse la même syllabe à écouter, même à la dernière case.
+      let lu=false
+      try{lu=(await son(b.dataset.syllabe,b))!==false}
+      catch{lu=false}
+      finally{b.classList.remove('playing');actif=false}
+      if(!board.isConnected)return
+      if(!lu||b!==cible()){
+        if(!ici.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+          cible()?.animate?.([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:420})
+        return
+      }
+      b.removeAttribute('aria-current')
       b.classList.replace('lit','soft')
       if(++index===path.length)fin()
-      else cible()?.classList.add('lit')
+      else indiquerCible()
     }
     return {cible,board}
   }
