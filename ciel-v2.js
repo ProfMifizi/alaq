@@ -5,43 +5,18 @@
 (function(){
 'use strict';
 
-/* ---------- 1. la lanterne : icône fixe, halo à la couleur du rang ---------- */
+/* ---------- 1. le même globe de Division que le profil et la colonne ordinateur ---------- */
 function poserLanterne(){
   var l=document.getElementById('st-lamp'); if(!l) return;
-  var c='#D0870D';
-  try{ c=RANK_COLORS[rankFor(S.consScore).idx]||c; }catch(e){}
-  l.classList.add('lant-wrap');
   l.style.filter='';
-  l.style.setProperty('--rangc', c);
-  l.innerHTML=lampeDivision(rankFor().idx,32,cranDivision(today()));
+  l.innerHTML=lampeDivision(rankFor().idx,24,cranDivision(today()));
 }
 
 /* ---------- 2. le bandeau : deux lignes, et le parchemin ---------- */
 function dansAnNas(){ return !!(window.__alaqNas && window.__alaqNas.actif()); }
-function nomSourate(){
-  if(dansAnNas()) return 'AN-NĀS';
-  try{ var SR=SOURATES[(typeof curSourate!=='undefined'?curSourate:0)]||SOURATES[0];
-       return (SR.nom||'Al-Fātiḥa').toUpperCase(); }catch(e){ return 'AL-FĀTIḤA'; }
-}
-function phaseDe(U){ return U.ph || 'LECTURE'; }
 function refaireBandeaux(){
   if(dansAnNas()) return;
-  var B=window._homeBanners; if(!B||!B.length) return;
-  var titre='CHAPITRE 1 : SOURATE <span class="uh-nobr">'+nomSourate()+'</span>';      /* le nom ne se coupe jamais au trait d'union (Myriam, 25/11) */
-  for(var u=0;u<B.length;u++){
-    var U=UNITS[u]; if(!U) continue;
-    var lettres=(U.letters||[]).join(' ');
-    /* une unité dit son sujet : ses lettres, sinon son court ; la phase n'est qu'un dernier recours
-       (unités sans sujet). (journal : index.html · le bandeau affichait la phase) */
-    var sujet = lettres
-      ? 'Lettres <span class="uh-let">'+lettres+'</span>'
-      : (U.court ? arEnveloppe(insecables(U.court),'uh-let')
-                 : phaseDe(U).charAt(0)+phaseDe(U).slice(1).toLowerCase());
-    B[u]={ top:titre,
-      /* ⚠️ espace insécable avant le deux-points, sinon la 2de ligne s'ouvre sur « : ». L'espace qui suit
-         reste sécable : c'est là seulement que le titre peut se plier. */
-      title:'<span class="uh-l1">Unité '+U.no+'\u00A0: '+sujet+'</span>' };
-  }
+  // Le modèle de chaque unité est construit une seule fois dans renderHome.
   var bn=document.getElementById('unitBanner');
   if(bn){ bn._filled=0; if(typeof setBanner==='function') setBanner(+bn.dataset.u||0); }
   var bu=document.querySelector('.unit-head .uh-burger');
@@ -49,7 +24,7 @@ function refaireBandeaux(){
     bu.innerHTML='<img src="'+ico('tab-parchemin')+'" alt="">';
 }
 
-/* Le bandeau garde l’unité en cours. Les trois entrées ouvrent la même liste. */
+/* Le titre de la sourate ouvre le sommaire. */
 var feuille=null, origine;
 function prochaineEtape(){
   for(var i=0;i<12;i++){
@@ -175,7 +150,7 @@ function majPortail(){
   var avant=window[nom]; if(typeof avant!=='function') return;
   window[nom]=function(){
     var r=avant.apply(this,arguments);
-    try{ if(nom==='renderHome'){ refaireBandeaux(); poserPortail(); majPortail(); if(feuille&&feuille.classList.contains('on'))dessinerFeuille(true); } else poserLanterne(); }catch(e){}
+    try{ if(nom==='renderHome'){ refaireBandeaux(); poserPortail(); majPortail(); window.accueilJade?.rendre(); if(feuille&&feuille.classList.contains('on'))dessinerFeuille(true); } else poserLanterne(); }catch(e){}
     return r;
   };
 });

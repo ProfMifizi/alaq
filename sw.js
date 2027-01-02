@@ -9,7 +9,7 @@
    en commentaire, jamais u8/u8.js entre apostrophes, ni un nom de son entre guillemets
    doubles, ni de crochet fermant suivi d'un point-virgule dans l'en-tête d'AUDIOS.
    (journal : sw.js · en-tête historique) */
-const CACHE='alaq-v461-2027-01-01';  // L'APP : versionné, purgé à chaque livraison
+const CACHE='alaq-v466-2027-01-02';  // L'APP : versionné, purgé à chaque livraison
 /* MEDIA : cache à part, jamais purgé — un mp3 ne change pas de contenu, on ne le
    retélécharge pas à chaque livraison. */
 const MEDIA='alaq-medias';
@@ -17,7 +17,7 @@ const HORS_CORAN='alaq-coran-hors';   // coran.js : les sourates téléchargées
 /* IMGCACHE : versionné à part. ⚠️ Une image retouchée garde souvent son nom et reste en
    cache à vie : incrémenter IMGV, et activate jette l'ancien cache d'images.
    (journal : sw.js · images retouchées trois fois sous le même nom) */
-const IMGV=20;
+const IMGV=21;
 const IMGCACHE='alaq-images-v'+IMGV;
 /* LE BUNDLE supabase-js, PRÉ-CACHÉ. Sans lui SB reste nul : ni connexion ni synchro. Il était rangé
    dans MEDIA au premier passage RÉUSSI au réseau seulement — donc le premier démarrage HORS LIGNE
@@ -995,18 +995,18 @@ self.addEventListener('install',e=>{
 /* LA MARQUE SONORE (la signature, l'erreur, la clôture de leçon) : au téléphone dès l'installation, dans MEDIA, sans attendre le
    pré-chargement lourd. Elle était jetée à CHAQUE livraison (liste de purge de MEDIA) et ne revenait que par le réseau : la fin de
    leçon sonnait ou non selon la connexion. Hors de CORE (addAll est atomique) ; tout est avalé. (journal : sw.js · la marque sonore, 11/12) */
-const SFX=['audios-app-alaq/voyage/a1.wav','audios-app-alaq/voyage/a2.wav','audios-app-alaq/voyage/a3.wav','audios-app-alaq/voyage/accord.wav','audios-app-alaq/voyage/reprendre.wav','audios-app-alaq/voyage/selection.wav','audios-app-alaq/voyage/choc1.wav','audios-app-alaq/voyage/choc2.wav','audios-app-alaq/voyage/choc3.wav','audios-app-alaq/voyage/prime.wav','audios-app-alaq/voyage/disque.wav','audios-app-alaq/voyage/depot.wav','audios-app-alaq/voyage/collecte.wav','audios-app-alaq/voyage/clip.wav','audios-app-alaq/voyage/sec.wav','audios-app-alaq/voyage/eau.wav','audios-app-alaq/voyage/choix.wav','audios-app-alaq/voyage/saut.wav','audios-app-alaq/sfx-bonne-reponse.mp3','audios-app-alaq/sfx-erreur.mp3','audios-app-alaq/sfx-fin-lecon.mp3'];
+const SFX=['audios-app-alaq/voyage/labayka-archive-v2.wav','audios-app-alaq/voyage/a1.wav','audios-app-alaq/voyage/a2.wav','audios-app-alaq/voyage/a3.wav','audios-app-alaq/voyage/accord.wav','audios-app-alaq/voyage/reprendre.wav','audios-app-alaq/voyage/selection.wav','audios-app-alaq/voyage/choc1.wav','audios-app-alaq/voyage/choc2.wav','audios-app-alaq/voyage/choc3.wav','audios-app-alaq/voyage/prime.wav','audios-app-alaq/voyage/disque.wav','audios-app-alaq/voyage/depot.wav','audios-app-alaq/voyage/collecte.wav','audios-app-alaq/voyage/clip.wav','audios-app-alaq/voyage/sec.wav','audios-app-alaq/voyage/eau.wav','audios-app-alaq/voyage/choix.wav','audios-app-alaq/voyage/saut.wav','audios-app-alaq/sfx-bonne-reponse.mp3','audios-app-alaq/sfx-erreur.mp3','audios-app-alaq/sfx-fin-lecon.mp3'];
 async function garderSfx(){
   try{
     const m=await caches.open(MEDIA);
     /* une seule fois : la version d'avant le 11/12 a pu garder une ancienne prise sous ce nom (témoin dans MEDIA) */
     if(!(await m.match('temoin-sfx-11dec'))){ await Promise.all(SFX.map(u=>m.delete(u,{ignoreSearch:true}))); await m.put('temoin-sfx-11dec',new Response('1')); }
-    // Les deux prises de Voyage du 30 décembre sont arrivées sous leurs anciens noms.
+    // Actualiser séparément les deux prises de Voyage, y compris sur une ancienne installation.
     // Ne remplacer chacune qu'après une réponse complète, sans priver l'élève du son en cas de panne.
     await Promise.all(SFX.map(async u=>{
       try{
-        const marque=(u==='audios-app-alaq/voyage/collecte.wav'||u==='audios-app-alaq/voyage/disque.wav')
-          ? 'temoin-sfx-20261230-'+u.split('/').pop() : null;
+        const marque=u==='audios-app-alaq/voyage/disque.wav' ? 'temoin-sfx-20270101-disque.wav'
+          : u==='audios-app-alaq/voyage/collecte.wav' ? 'temoin-sfx-20261230-collecte.wav' : null;
         if(await m.match(u)&&(!marque||await m.match(marque)))return;
         const r=await fetch(u,{cache:'reload'});
         if(!r||!r.ok||r.status!==200)return;

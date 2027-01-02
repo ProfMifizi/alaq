@@ -166,7 +166,7 @@ function cielSync(){
   var home=document.getElementById('home');
   var visible=!!home && home.style.display!=='none';
   if(visible!==actif){ actif=visible; document.body.classList.toggle('ciel',visible); }
-  if(visible) peindre(accorder());
+  if(visible && !home.classList.contains('jade')) peindre(accorder());
 }
 var attente=false;
 window.addEventListener('scroll', function(){

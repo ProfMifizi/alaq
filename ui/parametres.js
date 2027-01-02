@@ -55,7 +55,7 @@ function showRank(){
   var r=rankFor(), m=document.getElementById('rankModal');
   if(!m){m=document.createElement('div');m.className='finish';m.id='rankModal';document.body.appendChild(m);}
   m.innerHTML=CROIX_RANG+'<h2 class="dv-name"><span class="arw">'+r.rank.ar+'</span> · '+nomDivision(r.rank)+'</h2>'+
-    '<div class="dv-track">'+RANKS.map(function(x,i){return lampeDivision(i,i===r.idx?40:30,i>r.idx?7:0,i===r.idx);}).join('')+'</div>'+
+    '<div class="dv-track">'+RANKS.map(function(x,i){return lampeDivision(i,40,i>r.idx?7:0,i===r.idx);}).join('')+'</div>'+
     '<div class="dv-count">'+epiDivision(r)+'</div></div>';
   m.classList.add('on');
 }

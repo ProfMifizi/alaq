@@ -28,6 +28,7 @@
    jamais une voix enregistrée ni une récitation. */
 let SND=(function(){try{return localStorage.getItem('alaq_snd')!=='off'}catch(e){return true}})();
 function toggleSound(){
+  if(SND)fermerAmbianceDisque('silence');
   SND=!SND;if(!SND&&typeof window!=='undefined')window.voyageStop?.();try{localStorage.setItem('alaq_snd',SND?'on':'off')}catch(e){}
 }
 
@@ -725,6 +726,90 @@ function reveilAudio(){
 try{ document.addEventListener('visibilitychange',function(){ if(!document.hidden){ reveilAudio(); pecherSfx(); } }); }catch(e){}
 /* iOS suspend un contexte audio resté sans geste : chaque toucher le réveille, pour que la clôture d'une leçon ou d'une révision soit toujours sonore (journal : son.js · le son de fin qui manque parfois, 03/11) */
 try{ document.addEventListener('pointerdown',reveilAudio,{capture:true,passive:true}); }catch(e){}
+// Le niveau de la boucle est réglé dans le WAV, y compris pour le lecteur
+// de secours des téléphones où HTMLMediaElement.volume est en lecture seule.
+let ambianceDisque=null, finAmbiance=null, tamponAmbianceDisque=null;
+function fermerAmbianceDisque(mode){
+  const a=ambianceDisque || finAmbiance;
+  ambianceDisque=null; // invalide aussi un décodage encore en attente
+  if(!a)return;
+  const duree=mode==='silence' ? 0 : mode==='autre' ? .035 : mode==='lecon' ? .16 : .40;
+  if(a.audio){
+    const audio=a.audio;
+    if(finAmbiance===a && duree===.40)return;
+    cancelAnimationFrame(a.raf);
+    const fin=()=>{audio.pause(); if(finAmbiance===a)finAmbiance=null};
+    if(duree<=.035 || audio.paused){fin();return}
+    const debut=performance.now(),v=audio.volume;
+    finAmbiance=a;
+    function descendre(){
+      const p=Math.min(1,(performance.now()-debut)/(duree*1000));
+      try{audio.volume=v*(1-p)*(1-p)}catch(_){fin();return}
+      if(p>=1)fin();else a.raf=requestAnimationFrame(descendre);
+    }
+    descendre();
+  }else if(a.source){
+    const t=a.source.context.currentTime, g=a.gain.gain;
+    // Un scroll déclenche parfois plusieurs fermetures. Ne jamais rallonger la queue.
+    if(a.fin!==undefined && a.fin<=t+duree)return a.fin;
+    a.fin=t+duree;
+    const v=g.value;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(duree ? v : 0,t);
+    // Même courbe douce que sur le lecteur de secours. Partir du niveau
+    // instantané évite toute remontée si la bulle est refermée pendant l'attaque.
+    if(duree)for(let i=1;i<=8;i++){
+      const p=i/8;
+      g.linearRampToValueAtTime(v*(1-p)*(1-p),t+p*duree);
+    }
+    a.source.stop(a.fin);
+    finAmbiance=a;
+    return a.fin;
+  }
+}
+async function ouvrirAmbianceDisque(bulle){
+  const reprise=fermerAmbianceDisque('autre');
+  if(!SND||document.hidden||!bulle?.isConnected)return;
+  const a=ambianceDisque={};
+  const url=DOSSIER+'voyage/labayka-archive-v2.wav';
+  const actif=()=>a===ambianceDisque && SND && !document.hidden && bulle.isConnected;
+  try{
+    const c=_sfxCtx;
+    if(!c||c.state==='closed')throw new Error('AudioContext');
+    const pret=c.state==='running'?null:c.resume();
+    if(!tamponAmbianceDisque)tamponAmbianceDisque=fetch(url).then(r=>{
+      if(!r.ok)throw Error('Labayka Allah');
+      return r.arrayBuffer();
+    }).then(b=>c.decodeAudioData(b)).catch(err=>{tamponAmbianceDisque=null;throw err});
+    const [son]=await Promise.all([tamponAmbianceDisque,pret]);
+    if(!actif())return;
+    const source=c.createBufferSource(), gain=c.createGain(), t=Math.max(c.currentTime,reprise||0);
+    source.buffer=son;
+    source.loop=true;
+    source.connect(gain);gain.connect(c.destination);
+    source.onended=()=>{
+      source.disconnect();gain.disconnect();
+      if(finAmbiance===a)finAmbiance=null;
+    };
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(1,t+.09);
+    source.start(t);
+    a.source=source;a.gain=gain;
+  }catch(e){
+    if(!actif())return;
+    try{
+      const audio=a.audio=new Audio(url);
+      audio.loop=true;
+      await audio.play();
+      if(!actif()&&finAmbiance!==a)audio.pause();
+    }catch(_){if(a===ambianceDisque)fermerAmbianceDisque('silence')}
+  }
+}
+try{
+  window.addEventListener('pagehide',()=>fermerAmbianceDisque('silence'));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)fermerAmbianceDisque('silence')});
+}catch(_){}
+
 function playSfx(name){ // récompense/erreur/clôture : son lecteur <audio> à lui, sinon le tampon WebAudio, sinon le pool, sinon SILENCE
   if(typeof window!=='undefined'&&window.voyageSon){
     if(name==='fin-lecon'){

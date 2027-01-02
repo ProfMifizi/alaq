@@ -7,7 +7,7 @@
 .jc-select{color:var(--jp-jade);background:var(--jp-fond);border-radius:14px;border:1px solid #55c5ae;padding:6px 11px}
 .jc-icon{display:inline-grid;place-items:center;width:44px;padding:4px;flex:none}
 .jc-icon .art{width:33px;height:33px}
-.jc-nav{background:radial-gradient(ellipse at 74% 14%,#0d7162,transparent 58%),linear-gradient(112deg,#093e41,#04524f);border:1.5px solid #389784;border-radius:20px;box-shadow:0 4px #143e39;padding:10px 6px;margin-bottom:21px}
+.jc-nav{background:radial-gradient(ellipse at 74% 14%,#0d5c4c,transparent 58%),linear-gradient(112deg,#022c25,var(--alaq-jade));border:1.5px solid #389784;border-radius:20px;box-shadow:0 4px #143e39;padding:10px 6px;margin-bottom:21px}
 .jc-unit{display:grid;place-items:center;gap:2px;color:#fff4e1;font-size:19px;padding:4px}
 .jc-unit small,.jc-nav .jp-ic{color:#aff6e1}
 .jc-unit small{font-size:14px}.jc-nav .jc-icon:last-child .jp-ic{transform:rotate(180deg)}

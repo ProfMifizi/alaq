@@ -172,11 +172,9 @@ function showNoHearts(){
   document.getElementById('noHearts').classList.add('on'); S.bigNext=1; save(); window.__alaqPuits?.soif(L); // la 1re recharge (révision OU reprise) donnera +3
 }
 function closeNoHearts(){ window.__alaqPuits?.fermer(); document.getElementById('noHearts').classList.remove('on'); }
-/* Le cœur de la barre du haut : à 0, l'écran « Plus de cœurs » ; sinon la rangée des Qatarāt, dessinée
-   avec l'icône du registre, les dépensées visibles mais éteintes (hors du décompte de contraste, comme
-   tout élément désactivé). (journal : index.html · le cœur de la barre du haut répond) */
+/* Le compteur ouvre le Puits via l’onglet Réviser, même à zéro.
+   Une leçon interrompue garde son écran showNoHearts et sa reprise. */
 function showHearts(){
-  if(S.hearts<=0){ showNoHearts(); return; }
   var m=document.getElementById('heartsModal');
   if(!m){ m=document.createElement('div'); m.className='finish'; m.id='heartsModal'; document.body.appendChild(m); }
   var rangee='';
@@ -184,7 +182,8 @@ function showHearts(){
     rangee+=icoImg('tb-coeur','','height:26px;margin:0 2px'+(i<=S.hearts?'':';filter:grayscale(1);opacity:.28'));
   var titre=S.hearts+(S.hearts>1?' gouttes d’eau':' goutte d’eau');
   var frac=S.hearts+' '+(S.hearts>1?'Qatarāt':'Qatra')+' / '+HEARTS_MAX+' Qatarāt';
-  var bas='<p class="succ-desc" style="margin:10px 4px 0;font-size:15.5px;line-height:1.55">Recharge tes Qatarāt au puits Zamzam du savoir ou attends demain, elles reviendront au complet sans le moindre effort.</p>';
+  var bas=S.hearts<HEARTS_MAX?'<p class="succ-desc" style="margin:12px 0 0">Révise au puits ou attends demain.</p>':'';
+  bas+='<button type="button" class="cta" style="max-width:300px;margin-top:22px" onclick="heartsReview()">RECHARGER</button>';
   m.innerHTML='<button class="sm-close" style="top:calc(14px + env(safe-area-inset-top,0px));right:14px" onclick="closeHearts()" aria-label="Fermer">✕</button>'+
     '<div style="max-width:340px;width:100%;margin:0 auto;text-align:center">'+
     '<div style="margin-bottom:10px">'+rangee+'</div>'+
@@ -192,9 +191,10 @@ function showHearts(){
     '<p class="succ-desc" style="margin:0;font-size:15px;font-weight:800;color:var(--gold2)">'+frac+'</p>'+
     bas+'</div>';
   m.classList.add('on');
+  m.querySelector('.cta').focus({preventScroll:true});
 }
 function closeHearts(){ var m=document.getElementById('heartsModal'); if(m)m.classList.remove('on'); }
-function heartsReview(){ closeHearts(); S.bigNext=1; save(); startReview(); } // même barème que « Plus de cœurs » : la 1re recharge rend +3
+function heartsReview(){ closeHearts(); showTab('reviser','vocab'); }
 function noHeartsReview(){ closeNoHearts(); startReview(_repriseL); }
 /* rouvre la leçon quittée, pas la première non terminée du parcours
    (journal : index.html · RECOMMENCER ne recommençait pas) */
@@ -222,12 +222,12 @@ function escHTML(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;'; }); }
 
 /* ⚠️ BUILD, BUILD_DATE, VERSION et BUILD_NUM restent dans ce fichier : outils/verifier-version.mjs les y lit. */
-const BUILD='drapeaux-web-461';
+const BUILD='oasis-web-466';
 window.BUILD=BUILD; // lisible par la page de diagnostic (le mouchard affiche quelle version tourne VRAIMENT)
 /* Date et heure de la livraison, affichées dans Paramètres › « Version de l’app » (journal : index.html · la date et l'heure de livraison) : ISO AAAA-MM-JJTHH:MM,
    heure de Paris (dateHeureFr la met en français). ⚠️ posée au moment de livrer, et sa date est celle
    du cache de sw.js (alaq-vNNN-AAAA-MM-JJ) : le portillon l'exige. */
-const BUILD_DATE='2027-01-01T22:55';
+const BUILD_DATE='2027-01-02T06:55';
 window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les harnais et le diagnostic
 /* VERSION est pour l'élève, décidée par Myriam au GO (mineur : du nouveau ou une étape de structure ;
    correctif : une réparation ; majeur : une autre app). BUILD_NUM est pour nous : le compteur du cache
@@ -235,7 +235,7 @@ window.BUILD_DATE=BUILD_DATE; // même raison que window.BUILD : lisible par les
    3.23 : la grammaire de l’annexion entre dans Réviser et dans le Cours, la première vidéo
    arrive, et la main qui montre le geste passe à 5 s partout (GO de Myriam, 26/09). */
 const VERSION='3.34';
-const BUILD_NUM=461;
+const BUILD_NUM=466;
 window.VERSION=VERSION; window.BUILD_NUM=BUILD_NUM; // lisibles par les harnais et le diagnostic
 
 /* ================= JOUEUR ================= */
@@ -1061,7 +1061,7 @@ function monterVoyageAutonome(doc,disque){
             if(bottom>innerHeight)window.scrollBy(0,bottom-innerHeight);
           });
         }
-        if(b)b.onclick=ev=>{ev.stopPropagation();discTipClose();afficher(n);};
+        if(b)b.onclick=ev=>{ev.stopPropagation();discTipClose('lecon');afficher(n);};
       };
       path.appendChild(node);
     });

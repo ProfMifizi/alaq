@@ -79,10 +79,6 @@ function streakInterrompre(){
     spkOff(document.getElementById('streakSpk')?.querySelector('.spk'));
   }
 }
-try{
-  document.addEventListener('visibilitychange',function(){ if(document.hidden)streakInterrompre(); });
-  window.addEventListener('pagehide',streakInterrompre);
-}catch(e){}
 function streakRecite(){
   clearTimeout(_streakDepart);
   if(document.hidden)return;
@@ -412,13 +408,43 @@ function rankFor(){
     prog:cible?Math.min(100,Math.round(100*n/cible)):100};
 }
 const RANK_COLORS=['#e0404f','#f08a24','#f5cf3a','#3fa662','#3c95de','#4555cc','#9a52cf'];
-function lampSVG(color,size){
-  size=size||20;
-  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 32 32">'+
-    '<rect x="13" y="2.5" width="6" height="2.6" rx="1.2" fill="'+color+'"/>'+
-    '<path d="M16 6c-4.6 0-7.5 3.4-7.5 8.2 0 4 2.2 7 4.6 8.3h5.8c2.4-1.3 4.6-4.3 4.6-8.3C23.5 9.4 20.6 6 16 6z" fill="none" stroke="'+color+'" stroke-width="2.1"/>'+
-    '<path d="M16 10.2c2 2.2 3 3.9 3 5.6a3 3 0 0 1-6 0c0-1.7 1-3.4 3-5.6z" fill="'+color+'"/>'+
-    '<path d="M11.5 24.6h9l1 2.9h-11z" fill="'+color+'"/></svg>';
+// Globe D. La couleur vient du rang de l’élève, indépendamment de l’unité affichée.
+// Un jeu de dégradés par globe évite que les sept rangs héritent de la première teinte.
+let numeroGlobe = 0;
+function lampSVG(color, size=20, filter='none', nom='Division'){
+  const id='dv-globe-'+(++numeroGlobe);
+  const i=RANK_COLORS.indexOf(color);
+  // Émail et verre, du reflet au bord. Les montures restent en or.
+  const [haut,ombre,reflet,email,bord,coeur,lumiere,verre]=[
+    ['#ff8065','#ae2038','#ffb683','#ff6560','#d43446','#fff9c5','#ffd878','#ff8852'],
+    ['#ffb250','#b5490b','#ffdd8f','#ff922b','#df6110','#fffac8','#ffe588','#ffae3c'],
+    ['#ffea62','#bb7807','#fff8a4','#ffdc31','#e39a08','#fffeda','#fff7a4','#ffe530'],
+    ['#70e39c','#0a684d','#b0ffb3','#38ce88','#0c895c','#eeffce','#acff92','#46e692'],
+    ['#78ddff','#1255a6','#a6f3ff','#45bcff','#1777d4','#e4fdff','#9befff','#4fceff'],
+    ['#849dff','#282b93','#b2caff','#616bff','#3737af','#f1f5ff','#b1caff','#758bff'],
+    ['#ce83ff','#681d9d','#efb6ff','#bc67ff','#9039c5','#fff1ff','#ebbeff','#d082ff']
+  ][i] || Array(8).fill(color);
+  return `<svg class="fanous dv-lamp" width="${size}" height="${size}" style="filter:${filter}" viewBox="-1.53 -2.65 99.06 123.82" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${nom}">
+<defs>
+<linearGradient id="${id}-or" x1=".19" x2=".64" y1="0" y2="1"><stop stop-color="#fff1a7"/><stop offset=".53" stop-color="#ffd162"/><stop offset="1" stop-color="#ee9126"/></linearGradient>
+<linearGradient id="${id}-rubis" x1=".19" x2=".64" y1="0" y2="1"><stop stop-color="${haut}"/><stop offset=".53" stop-color="${color}"/><stop offset="1" stop-color="${ombre}"/></linearGradient>
+<linearGradient id="${id}-corail" x1=".19" x2=".64" y1="0" y2="1"><stop stop-color="${reflet}"/><stop offset=".53" stop-color="${email}"/><stop offset="1" stop-color="${bord}"/></linearGradient>
+<radialGradient id="${id}-globe" cx=".49" cy=".51" r=".6"><stop stop-color="#fffef0"/><stop offset=".18" stop-color="${coeur}"/><stop offset=".42" stop-color="${lumiere}"/><stop offset=".72" stop-color="${verre}"/><stop offset="1" stop-color="${email}"/></radialGradient>
+</defs>
+<circle cx="48" cy="15" r="9" stroke="url(#${id}-or)" fill="none" stroke-width="7"/>
+<path d="M48 16C58 27 70 23 71 39H25C26 23 38 27 48 16" fill="url(#${id}-corail)"/>
+<path d="M24 39C5 51 3 82 26 96H70C93 82 91 51 72 39Z" fill="url(#${id}-rubis)"/>
+<path d="M27 40C7 54 8 82 29 94H67C88 82 89 54 69 40Z" fill="url(#${id}-globe)"/>
+<path d="M22 64Q23 56 29 51" fill="none" stroke="#ffefc0" stroke-linecap="round" stroke-width="4.6"/>
+<path d="M24 91Q26 106 48 113Q70 106 72 91" fill="url(#${id}-corail)"/>
+<rect x="17.5" y="36" width="61" height="9" rx="4.5" fill="#ca6429"/>
+<rect x="17.5" y="33" width="61" height="9" rx="4.5" fill="url(#${id}-or)"/>
+<path d="M23.5 35.6h17.69" fill="none" stroke="#fff5ba" stroke-linecap="round" stroke-width="2.8"/>
+<rect x="18" y="93" width="60" height="9" rx="4.5" fill="#ca6429"/>
+<rect x="18" y="90" width="60" height="9" rx="4.5" fill="url(#${id}-or)"/>
+<path d="M24 92.6h17.4" fill="none" stroke="#fff5ba" stroke-linecap="round" stroke-width="2.8"/>
+<circle cx="48" cy="110" r="6" fill="url(#${id}-or)"/>
+</svg>`;
 }
 function updRankBadge(){
   if(window.__ciel2 && window.__ciel2.lanterne){window.__ciel2.lanterne();return;}
@@ -677,7 +703,10 @@ function repareSerie(){
 }
 majJour(); repareSerie();
 badgesAttendre(); // un badge gagné mais pas vu (app fermée trop tôt) revient au lancement
-document.addEventListener('visibilitychange',function(){ if(!document.hidden)majJour(); });
+try{
+  document.addEventListener('visibilitychange',function(){ if(document.hidden)streakInterrompre(); else majJour(); });
+  window.addEventListener('pagehide',streakInterrompre);
+}catch(e){}
 window.addEventListener('focus',function(){ majJour(); repareSerie(); });
 setInterval(function(){ majJour(); repareSerie(); },60000);
 try{rollConstance();}catch(e){}
@@ -685,10 +714,10 @@ try{rollConstance();}catch(e){}
 (function(){ if(!S.v7){S.v7=1;S.hearts=HEARTS_MAX;S.heartDay=today();saveLocal();} })();
 
 function lampeDivision(i,taille,cran,halo){
-  var d=cran/7,c=RANK_COLORS[i];
-  var f='hue-rotate('+[-40,-12,14,100,172,198,244][i]+'deg) saturate('+[1.25,1.15,1.1,.92,1,1,.95][i]+') brightness('+[1,1.02,1.12,.98,1,.78,.92][i]+') grayscale('+d+') brightness('+(1-.5*d)+') var(--dv-out)'+
-    (halo!==false&&d<.3?' drop-shadow(0 0 7px '+c+')':'');
-  return '<img class="dv-lamp" alt="'+RANKS[i].tr+'" src="'+ico('tb-lanterne')+'" style="width:'+taille+'px;height:'+taille+'px;filter:'+f+'">';
+  const d=cran/7, c=RANK_COLORS[i];
+  let filtre='grayscale('+d+') brightness('+(1-.5*d)+') drop-shadow(0 1px 1px #46160a22)';
+  if(halo!==false && d<.3)filtre+=' drop-shadow(0 0 '+(taille<=24?4:7)+'px '+c+'88)';
+  return lampSVG(c,taille,filtre,RANKS[i].tr);
 }
 function repriseDivision(m){
   var d=division(), avant=d.avant||d.idx;

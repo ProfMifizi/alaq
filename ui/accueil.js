@@ -34,9 +34,15 @@ function discLabel(d,U){return d.label.indexOf('{L}')>=0?d.label.replace('{L}',U
 function discImg(d,unlocked){ return 'images-app-alaq/'+(unlocked?ICONES['disq-or']:ICONES['disq-verrou'])+d.img+'.png'; }
 /* Un disque touché ouvre une popup COMMENCER / REFAIRE ; re-toucher le disque ou toucher
    ailleurs la referme (journal : ui/accueil.js · discTip). */
-function discTipClose(){
+function discTipClose(mode){
+  window.fermerAmbianceDisque?.(mode);
   var t=document.querySelector('.disc-tip');
-  if(t){ var n=t._node; t.remove(); if(n)n.style.zIndex=''; }
+  if(t){
+    var n=t._node;
+    t.remove();
+    if(n){ n.style.zIndex=''; n.querySelector('.bubble')?.setAttribute('aria-expanded','false'); }
+    window.accueilJade?.fermerBulle();
+  }
 }
 function discTip(node,u,i,label,done){
   var old=document.querySelector('.disc-tip'), same=(old&&old._node===node);
@@ -44,7 +50,7 @@ function discTip(node,u,i,label,done){
   var tip=document.createElement('div'); tip.className='disc-tip'; tip._node=node;
   tip.innerHTML='<div class="dt-t"></div><button class="dt-go">'+(done?'REFAIRE':'COMMENCER')+'</button>';
   tip.querySelector('.dt-t').innerHTML=label;
-  tip.querySelector('.dt-go').onclick=function(ev){ev.stopPropagation();discTipClose();
+  tip.querySelector('.dt-go').onclick=function(ev){ev.stopPropagation();discTipClose('lecon');
     /* le lecteur est un module : lecteurPret() prévient s'il n'est pas encore là */
     if(!lecteurPret())return;
     startDisque(u,i);};
@@ -52,6 +58,9 @@ function discTip(node,u,i,label,done){
   /* .node est positionné : sans ceci, les disques suivants se peignent par-dessus la popup */
   node.style.zIndex='30';
   node.querySelector('.bwrap').appendChild(tip);
+  node.querySelector('.bubble').setAttribute('aria-expanded','true');
+  window.accueilJade?.bulle(node,tip);
+  window.ouvrirAmbianceDisque?.(tip);
 }
 document.addEventListener('click',function(e){
   var t=document.querySelector('.disc-tip');
@@ -111,11 +120,10 @@ function focusCurrentDisc(){
   },80);
 }
 function renderHome(){
+  window.fermerAmbianceDisque?.();
   const h=document.getElementById('home');
   h.innerHTML='';
   if(window.__alaqNas && window.__alaqNas.actif()){window.__alaqNas.accueil(h); return;}
-  const SR=SOURATES[(typeof curSourate!=='undefined'?curSourate:0)]||SOURATES[0];
-  const vN=(SR.verses?SR.verses.length:7);
   setTimeout(maybeShowHomeTut,300);
   setTimeout(function(){try{maybeGhufranPrompt();}catch(e){}},500);
   // ---- Bandeau UNIQUE façon Duolingo : un seul encadré collé en haut,
@@ -138,21 +146,18 @@ function renderHome(){
     const lettersAr=(U.letters||[]).join(' ');
     /* une unité dit son sujet : ses lettres, ou son `court` si elle n'en a pas
        (journal : ui/accueil.js · renderHome, « Les lettres » écrit en dur) */
-    const sujet=lettersAr
+    const sujet=U.no===12 ? 'La Fātiḥa entière' : lettersAr
       ? 'Lettres <span class="uh-let">'+lettersAr+'</span>'
-      : arEnveloppe(insecables(U.court||'Grammaire'),'uh-let');
-    const sujetSep=lettersAr
-      ? 'Les lettres <span class="us-let">'+lettersAr+'</span>'
-      : arEnveloppe(insecables(U.court||'Grammaire'),'us-let');
+      : arEnveloppe(insecables(U.court||U.ph||'Grammaire'),'uh-let');
     BANNERS.push({
-      top:'CHAPITRE '+toAr(SR.no||1)+' \u00b7 UNIT\u00c9 '+toAr(U.no),
-      title:'<span class="uh-l1">'+sujet+' \u2014 '+arReveal('sourate','\u0633\u0648\u0631\u0629')+' '+arReveal(SR.nom,SR.ar)+'</span><span class="uh-sub2"><span class="uh-ar">'+SR.ar+'</span> \u00b7 '+vN+' versets</span>'
+      top:'UNITÉ '+U.no+'/'+UNITS.length,
+      title:'<span class="uh-l1">'+sujet+'</span>'
     });
     const sec=document.createElement('div');sec.className='unit-sec';sec.dataset.u=u;sec.style.setProperty('--accent',unitAccent(u));
     // S\u00e9parateur fin et gris\u00e9 avant chaque unit\u00e9 (sauf la 1re, remplac\u00e9e par le bandeau).
     if(u>0){
       sec.insertAdjacentHTML('beforeend',
-        '<div class="unit-sep"><span class="us-t">UNIT\u00c9 '+toAr(U.no)+' \u00b7 '+sujetSep+'</span></div>');
+        '<div class="unit-sep"><span class="us-t">UNITÉ '+U.no+'</span></div>');
     }
     const path=document.createElement('div');path.className='path';
     const discs=discsFor(u);
@@ -186,6 +191,7 @@ function renderHome(){
         node.innerHTML='<div class="bwrap"><button class="bubble" disabled aria-label="'+discLabel(d,U).replace(/"/g,'')+'">'+
           '<span class="bi" style="opacity:.62">'+(d.img?'<img class="bimg" src="'+discImg(d,false)+'" alt="" onerror="iconFallback(this,\''+d.icon+'\')">':d.icon)+'</span></button></div>';
       }
+      node.dataset.picto=d.img||'';
       path.appendChild(node);
     });
     sec.appendChild(path);

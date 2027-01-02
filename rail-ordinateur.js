@@ -20,7 +20,7 @@
     var hearts=(typeof HEARTS_MAX!=='undefined')?HEARTS_MAX:7;
     var h='';
     h+='<div class="dr-card dr-rank" onclick="try{showRank()}catch(e){}"><span class="lamp lant-wrap" style="--rangc:'+col+'">'+lamp+'</span><div style="flex:1"><div class="dr-rank-ar">'+rank.ar+'</div><div class="dr-rank-fr">'+rank.fr[0].toUpperCase()+rank.fr.slice(1)+'</div><div class="dr-prog"><i style="width:'+r.prog+'%"></i></div></div></div>';
-    h+='<div class="dr-stats"><div><span class="dr-stx">'+icoImg('tb-epi','tbic')+' '+(S.streak||0)+'</span><small>série</small></div><div><span class="dr-stx">'+icoImg('tb-coeur','tbic')+' '+(S.hearts!=null?S.hearts:hearts)+'/'+hearts+'</span><small>Qatarāt</small></div></div>';
+    h+='<div class="dr-stats"><div><span class="dr-stx">'+icoImg('tb-epi','tbic')+' '+(S.streak||0)+'</span><small>série</small></div><div style="padding:0;display:grid"><button type="button" onclick="showHearts()" style="cursor:pointer;background:none;border:0;border-radius:inherit;color:inherit;font:inherit;padding:12px 8px"><span class="dr-stx">'+icoImg('tb-coeur','tbic')+' '+(S.hearts!=null?S.hearts:hearts)+'/'+hearts+'</span><small>Qatarāt</small></button></div></div>';
     if(nom) h+='<div class="dr-card"><div class="dr-h">Nom d’Allah</div><div class="dr-nom-ar">'+nom.ar+'</div><div class="dr-nom-fr">'+nom.fr+'</div></div>';
     h+='<div class="dr-card"><div class="dr-h">Parole du jour</div><div class="dr-parole-ar">'+par.ar+'</div><div class="dr-parole-fr">'+par.fr+'</div></div>';
     h+='<div class="dr-card"><div class="dr-h">À réviser</div><div class="dr-rev-n">'+due+' mot'+(due>1?'s':'')+'</div><button class="dr-rev-btn" onclick="showTab(\'reviser\')">Réviser</button></div>';

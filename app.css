@@ -20,6 +20,7 @@
    Garde : outils/verifier-css-externe.mjs, câblé dans le portillon.
    ═══════════════════════════════════════════════════════════════════════════ */
   :root{
+    --alaq-jade:#03372F;
     --bg:#252120; --panel:#322B28; --panel2:#3C342F; --line:#4A403A;
     --gold:#D0870D; --gold2:#E8A94F; --gold-d:#B5751F;
     --cream:#F2E9DA; --muted:#B9A99A;
